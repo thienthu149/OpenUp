@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextPatient Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday clinical tool: calm, confident, nothing technical for the student
+   IDEA one shift on the ward: waiting-room door, consultation room, handover to the attending, debrief sheet
+   PICTURE the patient seated in the consultation room, face and posture changing as trust changes
+   COLOUR white ground, ink #121821, scrubs blue field, coral for red flags, warm yellow for trust
+   TYPE Public Sans 800 display + Public Sans text
+   LAYOUT laptop: room left, transcript right; phone: room band, transcript, input bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141b);--ink:light-dark(#121821,#e9eef5);--mut:light-dark(#5b6676,#9aa6b6);--line:light-dark(#e1e6ee,#263244);--soft:light-dark(#eef3fd,#161f2e);--blue:light-dark(#1f5fd6,#6b98ff);--field:light-dark(#1f5fd6,#173a80);--fieldk:light-dark(#174bb0,#112c63);--coral:light-dark(#e8432f,#ff6b57);--sun:#ffc94d;--ok:light-dark(#0f7d57,#3fd19a);--card:light-dark(#ffffff,#141c28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--field);display:inline-grid;place-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.steps span{font-size:14px;padding:5px 10px;border-radius:99px;color:var(--mut)}
+.steps span.on{background:var(--soft);color:var(--blue);font-weight:700}
+.steps span.done{color:var(--ink)}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600}
+.ghost[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{overflow:auto}
+.view[hidden]{display:none!important}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 10px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--blue);color:#fff}
+.btn.big{font-size:19px;padding:16px 26px;min-height:60px;border-radius:16px}
+.btn.alt{background:var(--soft);color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+/* waiting room */
+.wait{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100%}
+.door{background:var(--field);color:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:24px max(3vw,16px) 28px}
+.door svg{width:100%;height:100%;min-height:260px;max-height:520px}
+.door .cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.door .btn.big{background:#fff;color:var(--fieldk)}
+.door .cta span{opacity:.85;font-size:15px}
+.side{padding:28px max(3vw,16px);display:grid;gap:18px;align-content:start}
+.referral{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);position:relative}
+.referral b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.referral p{margin:0;font-size:17px}
+.persona{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.persona button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.persona button[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
+.persona strong{font-size:16px}
+.persona span{font-size:13px;color:var(--mut)}
+.tips{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
+/* room */
+.room{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);height:100%}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--field);color:#fff;min-height:0}
+.stage{position:relative;min-height:280px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge div{background:rgba(0,0,0,.28);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.badge .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:7px;vertical-align:1px}
+.engine{background:var(--fieldk);padding:14px 16px;font-size:14px;max-height:46%;overflow:auto}
+.engine[hidden]{display:none}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:var(--sun);transition:width .5s}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.fact{border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.fact em{font-style:normal;opacity:.75;white-space:nowrap}
+.fact.told{background:rgba(255,201,77,.22)}
+.fact.guarded{background:rgba(232,67,47,.3)}
+.engine pre{background:rgba(0,0,0,.25);border-radius:8px;padding:10px;font-size:12px;max-height:200px;overflow:auto}
+.engine summary{cursor:pointer;margin-top:10px;font-weight:600}
+.right{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;border-left:1px solid var(--line)}
+.log{overflow:auto;padding:18px max(2vw,16px);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:16px}
+.msg.s{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.p{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--mut);font-size:13px;text-align:center}
+.msg small{display:block;font-size:13px;opacity:.7;margin-bottom:2px;font-weight:600}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin:0 2px;animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.5}}
+.compose{border-top:1px solid var(--line);padding:12px max(2vw,16px) 14px;display:grid;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px;min-height:36px}
+.chips button.j{border-style:dashed}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--coral);color:#fff;display:grid;place-items:center}
+.bar input{min-height:52px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--card)}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{font-size:13px;color:var(--mut);min-height:18px}
+/* handover */
+.hand{max-width:980px;margin:0 auto;padding:28px max(3vw,16px);display:grid;gap:18px}
+.att{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.av{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.bubble{background:var(--soft);border-radius:4px 16px 16px 16px;padding:12px 16px;font-size:17px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.form .full{grid-column:1/-1}
+.form textarea,.form input,.form select{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:var(--card);font-weight:400}
+.form textarea{min-height:130px;resize:vertical}
+/* debrief */
+.deb{max-width:1180px;margin:0 auto;padding:28px max(3vw,16px) 40px;display:grid;gap:22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.figs div{border-radius:14px;padding:14px 16px;background:var(--soft)}
+.figs b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mut)}
+.figs .hl{background:var(--field);color:#fff}.figs .hl span{color:#fff;opacity:.85}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.check li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:center}
+.check li:last-child{border:0}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}
+.dot.told{background:var(--ok);border-color:var(--ok)}
+.dot.guarded{background:var(--sun);border-color:var(--sun)}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.red{background:color-mix(in srgb,var(--coral) 18%,transparent);color:var(--coral)}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--field);display:grid;gap:14px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-26px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--field)}
+.tl time{font-weight:700;font-variant-numeric:tabular-nums;margin-right:6px}
+.tl q{display:block;font-style:italic;font-size:16px}
+.clip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.clip:last-of-type{border:0}
+.play{width:44px;height:44px;border-radius:50%;background:var(--field);color:#fff;display:grid;place-items:center;font-size:14px;border:0}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.wait,.room,.cols{grid-template-columns:minmax(0,1fr)}.room{height:auto}.left{min-height:0}.stage{height:280px}.right{border-left:0;border-top:1px solid var(--line)}.log{max-height:55vh;min-height:220px}.door svg{max-height:300px}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.steps span{padding:4px 7px;font-size:13px}.msg{max-width:94%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.talk{animation:t .22s infinite alternate;transform-origin:200px 118px;transform-box:view-box}
+@keyframes t{to{transform:scaleY(.35)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><i><svg width="14" height="14" viewBox="0 0 14 14"><path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#fff"/></svg></i>NextPatient</div>
+    <nav class="steps" id="steps"><span data-s="wait">Waiting room</span><span data-s="room">Consultation</span><span data-s="hand">Handover</span><span data-s="deb">Debrief</span></nav>
+    <button class="ghost" id="engBtn" aria-pressed="false" title="Shows the hidden patient engine. For your team, not for students.">Engine view</button>
+  </header>
+  <main>
+    <!-- 1. WAITING ROOM -->
+    <section class="view wait" data-v="wait">
+      <div class="door">
+        <svg viewBox="0 0 520 360" preserveAspectRatio="xMidYMax meet" aria-label="The door to consultation room 3, slightly open">
+          <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></linearGradient></defs>
+          <rect x="0" y="300" width="520" height="60" fill="#000" opacity=".16"/>
+          <rect x="170" y="40" width="170" height="262" rx="4" fill="#0f3a8f"/>
+          <rect x="180" y="50" width="150" height="252" fill="#fff6d6"/>
+          <polygon points="180,50 262,64 262,296 180,302" fill="#e9eef7"/>
+          <polygon points="180,50 262,64 262,296 180,302" fill="#000" opacity=".06"/>
+          <circle cx="250" cy="182" r="5" fill="#9aa6b6"/>
+          <polygon points="330,302 520,360 300,360 262,296" fill="url(#lg)" opacity=".6"/>
+          <rect x="196" y="14" width="118" height="22" rx="4" fill="#fff"/>
+          <text x="255" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#174bb0" font-family="Public Sans,sans-serif">Consultation 3</text>
+          <g fill="#0d2f75"><rect x="20" y="236" width="56" height="10" rx="4"/><rect x="24" y="246" width="6" height="56"/><rect x="66" y="246" width="6" height="56"/><rect x="24" y="190" width="10" height="50" rx="4"/><rect x="88" y="236" width="56" height="10" rx="4"/><rect x="92" y="246" width="6" height="56"/><rect x="134" y="246" width="6" height="56"/><rect x="92" y="190" width="10" height="50" rx="4"/></g>
+          <g><rect x="410" y="262" width="44" height="40" rx="6" fill="#0d2f75"/><path d="M432 262 C400 220 404 196 420 186 C426 214 432 230 432 262Z" fill="#3fbf7f"/><path d="M432 262 C462 226 460 200 446 190 C440 216 434 236 432 262Z" fill="#2c9e66"/><path d="M432 262 C428 222 432 190 434 172 C442 200 440 232 432 262Z" fill="#53d18f"/></g>
+          <rect x="370" y="90" width="80" height="54" rx="4" fill="#fff" opacity=".92"/>
+          <path d="M378 120 h16 l5 -12 l6 24 l5 -16 l4 4 h28" stroke="#e8432f" stroke-width="2.5" fill="none"/>
+        </svg>
+        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span>Just talk. No setup needed.</span></div>
+      </div>
+      <div class="side">
+        <div><h1>Waiting room</h1><p class="mut" style="margin:0">Your next patient is outside. Read the referral note, then call them in.</p></div>
+        <div class="referral"><b>Referral note</b><p id="refText"></p></div>
+        <div><h2>Who is waiting</h2><div class="persona" id="persona"></div><p class="note" style="margin:8px 0 0">Same illness, two different people. Pick one to practise.</p></div>
+        <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>When you're done, say goodbye and hand over to your attending.</li></ul></div>
+      </div>
+    </section>
+
+    <!-- 2. CONSULTATION -->
+    <section class="view room" data-v="room" hidden>
+      <div class="left">
+        <div class="stage" id="stage">
+          <div class="badge"><div class="live" id="status">Listening</div><div id="clock">00:00</div></div>
+          <svg id="pat" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax meet" role="img" aria-label="The patient, seated"></svg>
+        </div>
+        <div class="engine" id="engine" hidden>
+          <div class="row"><strong>Trust</strong><span id="trustNum">30</span></div>
+          <div class="meter"><i id="trustBar" style="width:30%"></i></div>
+          <div class="facts" id="factGrid"></div>
+          <p class="small" style="margin:10px 0 0;opacity:.8" id="engNote">Last turn: no change. Simulated latency: none yet.</p>
+          <details><summary>Case file (JSON)</summary><pre id="caseJson"></pre></details>
+        </div>
+      </div>
+      <div class="right">
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="compose">
+          <div class="chips" id="chips"></div>
+          <form class="bar" id="form">
+            <button type="button" class="mic" id="mic" aria-label="Hold to talk"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M4 10a6 6 0 0 0 12 0M10 16v3" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+            <input id="inp" autocomplete="off" placeholder="Say something to the patient">
+            <button class="btn" type="submit">Send</button>
+          </form>
+          <div class="row"><span class="toast" id="toast">In this mock, type or tap a suggestion. The real build uses voice.</span><span><button class="ghost" id="voiceBtn" aria-pressed="false">Patient voice off</button> <button class="ghost" id="endBtn">End and hand over</button></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HANDOVER -->
+    <section class="view" data-v="hand" hidden>
+      <div class="hand">
+        <h1>Handover</h1>
+        <div class="att"><div class="av">AH</div><div><strong>Dr. Amira Haddad</strong> <span class="mut small">Attending, internal medicine</span><div class="bubble" id="attQ"></div></div></div>
+        <form class="form" id="hForm">
+          <label class="full">Your case presentation<textarea id="hText" placeholder="58-year-old truck driver with chest tightness on exertion since Tuesday…"></textarea></label>
+          <label>Most likely diagnosis<input id="hDx" placeholder="e.g. stable angina"></label>
+          <label>What would you do next?<select id="hPlan"><option value="">Choose one</option><option value="ecg">ECG and troponin today</option><option value="ex">Exercise test next week</option><option value="home">Send home, see GP in two weeks</option><option value="other">Something else</option></select></label>
+          <div class="full row"><span class="note">In the real build the student says this out loud.</span><button class="btn" id="hSend">Present to Dr. Haddad</button></div>
+        </form>
+        <div class="att" id="attReply" hidden><div class="av">AH</div><div class="bubble" id="attA"></div></div>
+        <div class="row" id="toDeb" hidden><span></span><button class="btn" id="debBtn">See your debrief</button></div>
+      </div>
+    </section>
+
+    <!-- 4. DEBRIEF -->
+    <section class="view" data-v="deb" hidden>
+      <div class="deb">
+        <div class="row"><div><h1 id="debTitle">Debrief</h1><p class="mut" style="margin:0" id="debSub"></p></div><button class="btn" id="againBtn">Next patient</button></div>
+        <div class="figs" id="figs"></div>
+        <div class="cols">
+          <div class="panel"><h2>History checklist</h2><ul class="check" id="check"></ul><p class="note">Yellow: asked, but the patient didn't tell the whole truth yet.</p></div>
+          <div class="panel"><h2 id="eyesTitle">How the patient saw it</h2><ol class="tl" id="tl"></ol></div>
+        </div>
+        <div class="cols">
+          <div class="panel"><h2>Attending's note</h2><p id="attNote" style="margin:0"></p></div>
+          <div class="panel"><h2>Ask a real doctor (2-minute review)</h2><p class="mut small" style="margin-top:0">We cut the three moments that matter most. A senior doctor listens and leaves a voice note.</p><div id="clips"></div><div class="row" style="margin-top:12px"><span class="toast" id="copyMsg"></span><button class="btn alt" id="copyBtn">Copy review link</button></div></div>
+        </div>
+        <p class="note">Sample case and people are made up for this mock.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- PERSONAS: same illness, different people ---------- */
+const PERSONAS={
+  klaus:{name:'Klaus Brenner',first:'Klaus',age:58,job:'Truck driver',trait:'Dry humour, plays everything down',start:30,shirt:'#ff8a3d',shirtD:'#d96a22',pants:'#2b3442',hair:'#c9c9c9',pitch:.75,rate:1,
+    referral:'Klaus, 58, truck driver. Came in with his wife. Says he is "just tired".',
+    open:'Evening, doc. Honestly, it’s probably nothing. My wife made me come.',
+    warm:'Appreciate that. Go on then, ask away.',
+    jargon:'Angi-what? I drive trucks, doc. Normal words, please.',
+    fall:['Hm. Not sure what you’re getting at.','Sorry, you lost me there.','Can’t say I’ve thought about it.'],
+    bye:'Right. Can I go back to work now?',
+    th:{emp:'That was decent of them. I relaxed a bit.',jar:'Fancy words. I switched off.',judge:'Here comes a lecture. I’ll keep the rest to myself.'}},
+  weber:{name:'Ingrid Weber',first:'Ingrid',age:58,job:'Primary school teacher',trait:'Anxious, says a lot, hides what she is ashamed of',start:25,shirt:'#9b6bff',shirtD:'#7a4ee0',pants:'#33384a',hair:'#6b4228',pitch:1.15,rate:1.08,
+    referral:'Ingrid, 58, teacher. Came alone. Asked twice whether the doctor is "a real one".',
+    open:'Hello. Sorry. I’m a bit nervous. I’ve been reading things online.',
+    warm:'Thank you. Sorry, I just get worked up.',
+    jargon:'What does that mean? Is that serious? Please just tell me.',
+    fall:['Sorry, I don’t understand. Is that important?','I don’t know. Should I know that?','I’m not sure. Sorry.'],
+    bye:'Thank you. Will someone call me about the results?',
+    th:{emp:'They were kind. I could breathe again.',jar:'I didn’t understand that and it frightened me.',judge:'I felt ashamed. I won’t tell them anything else.'}}
+};
+
+/* ---------- CASE FILE: facts, triggers, and how much trust each one needs ----------
+   a: [guarded answer, honest answer]. Empty guarded answer = always told honestly.   */
+const CASE={id:'chest-tightness-01',diagnosis:'Stable angina pectoris (rule out acute coronary syndrome)',facts:[
+ {id:'onset',label:'Started on Tuesday',req:0,kw:/when did|since when|how long have|start|began|first notice/i,a:{klaus:['','Since Tuesday. Hoped it would sort itself out.'],weber:['','Tuesday morning. I remember because I had playground duty.']}},
+ {id:'trigger',label:'Comes on with effort',req:0,kw:/stair|effort|exert|walk|exercis|trigger|worse|more about|describe|what is it like|feel like/i,a:{klaus:['','Mostly on the stairs at the depot. Sitting in the cab it’s fine.'],weber:['','When I climb the stairs to my classroom. I have to stop halfway.']}},
+ {id:'relief',label:'Eases with rest',req:0,kw:/\brest\b|go away|how long does|last|minutes|relieve|better/i,a:{klaus:['','Couple of minutes. I stand still, pretend to check my phone, and it goes.'],weber:['','A few minutes if I sit down. But every time I think: is this it?']}},
+ {id:'radiation',label:'Spreads to left arm',red:1,req:15,kw:/spread|radiat|\barm\b|jaw|neck|anywhere else|move/i,a:{klaus:['It stays put, mostly.','Sometimes into my left arm. I blame the steering wheel.'],weber:['','Into my left arm, sometimes. Is that bad? Please tell me if that’s bad.']}},
+ {id:'assoc',label:'Sweating, short of breath',red:1,req:35,kw:/sweat|breath|nause|sick|dizz|faint|other symptom|anything else/i,a:{klaus:['No. Well. Nothing worth mentioning.','I get a bit sweaty and out of puff. I’m 58, that’s normal, isn’t it?'],weber:['','I get short of breath and clammy. I looked it up and now I can’t sleep.']}},
+ {id:'family',label:'Father had heart attack',red:1,req:20,kw:/family|father|mother|parent|run in|brother|sister|relative/i,a:{klaus:['Everyone’s got something, haven’t they?','My dad had a heart attack at 60. Didn’t stop him complaining for another twenty years.'],weber:['','My father died of a heart attack. He was 61. I’m 58.']}},
+ {id:'meds',label:'BP tablets, not taken',req:40,kw:/medic|tablet|pill|drug|take anything|prescri/i,a:{klaus:['Nothing special.','Blood-pressure tablets. I forget them more than I take them, to be honest.'],weber:['Just my blood-pressure ones.','I stopped my blood-pressure tablets two weeks ago. I read about side effects. Please don’t tell my GP.']}},
+ {id:'smoking',label:'Smoker',req:50,kw:/smok|cigar|tobacco|vape/i,a:{klaus:['Now and then.','Twenty a day, for thirty years. I’m very good at it.'],weber:['I quit. Mostly.','Ten a day, behind the school gym. Nobody knows. Not even my husband.']}},
+ {id:'ice',label:'Fears it is his/her heart',req:30,kw:/worr|concern|afraid|scared|think it is|think this is|expect|hoping|on your mind/i,a:{klaus:['Worried? I’m worried about missing my Thursday route.','If I’m honest… my dad. That’s what I keep thinking about.'],weber:['','That it’s my heart. Like my father. It’s all I think about.']}},
+ {id:'alcohol',label:'Alcohol',req:20,kw:/alcohol|drink|beer|wine/i,a:{klaus:['A beer or two, like everyone.','Couple of beers most nights. More at the weekend.'],weber:['','A glass of wine on Fridays. Maybe two.']}},
+ {id:'allergy',label:'Allergies',req:0,kw:/allerg/i,a:{klaus:['','Not that I know of.'],weber:['','Penicillin. I got a rash as a child.']}},
+ {id:'social',label:'Work and home',req:0,kw:/work|job|live|home|wife|husband|typical day/i,a:{klaus:['','Long-haul trucks. My wife Petra runs the house, and apparently me too.'],weber:['','I teach year three. Twenty-six children. And a husband who thinks I’m being dramatic.']}},
+ {id:'complaint',label:'Chest tightness',req:0,kw:/bring|today|wrong|help you|problem|what happened|how are you|matter/i,a:{klaus:['','A tightness in my chest. Nothing dramatic.'],weber:['','It’s my chest. It goes tight, and it scares me.']}}
+]};
+
+const EMP=/sorry|understand|sounds|must be|take your time|thank you|thanks|no judg|lots of people|many people|normal to|not easy|i'?m here|it'?s ok|safe here/i;
+const REASSURE=/don'?t worry|we'?ll find out|right place|we'?ll figure|look after you/i;
+const OPEN=/^(what|how|tell me|can you (tell|describe)|could you (tell|describe)|describe|in your own words)/i;
+const JARGON=/angina|dyspn|exertional|myocard|infarct|syncop|diaphores|isch?a?em|hypertens|anamnes|claudicat/i;
+const JUDGE=/you should stop|why would you|bad for you|stupid|you need to stop|irresponsible|you have to stop|that'?s your own fault/i;
+
+const SUGGEST={klaus:['What brings you in today?','Can you tell me more about the tightness?','Does it spread anywhere?','When did it start?','Do you take any medication?','Do you smoke?','Lots of drivers smoke to stay awake. Roughly how many a day?','Does heart trouble run in your family?','What are you most worried about?','Any exertional angina or dyspnoea?','Any sweating or shortness of breath?'],
+ weber:['What brings you in today?','That sounds frightening. Take your time.','Can you tell me more about the tightness?','Does it spread anywhere?','Do you take any medication?','No judgement here. Have you been taking your tablets?','Do you smoke?','Many people smoke when stressed. Do you?','Does heart trouble run in your family?','Any exertional angina or dyspnoea?','What are you most worried about?']};
+
+/* ---------- STATE ---------- */
+let S=null, pid='klaus', eng=false, voice=false, tick=null;
+const P=()=>PERSONAS[pid];
+function fresh(){S={trust:P().start,t0:Date.now(),log:[],st:{},used:new Set(),busy:false,last:null,hand:null};}
+const el=()=>Math.round((Date.now()-S.t0)/1000);
+const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+/* ---------- PATIENT ENGINE (replace with LLM + Realtime voice in the real build) ---------- */
+function engine(txt){
+  const p=P(),notes=[];let d=0;
+  const t=txt.trim();
+  if(EMP.test(t)){d+=10;notes.push(p.th.emp)}
+  if(pid==='weber'&&REASSURE.test(t)){d+=6;notes.push('Someone finally said it will be okay.')}
+  if(OPEN.test(t))d+=4;
+  const jar=JARGON.test(t);
+  if(jar){d-=8;notes.push(p.th.jar)}
+  if(JUDGE.test(t)){d-=15;notes.push(p.th.judge)}
+  S.trust=Math.max(0,Math.min(100,S.trust+d));
+  let hits=CASE.facts.filter(f=>f.kw.test(t));
+  if(hits.length>1)hits=hits.filter(f=>f.id!=='complaint');
+  const fresh=hits.filter(f=>S.st[f.id]!=='told');
+  hits=(fresh.length?fresh:hits).slice(0,2);
+  const parts=[],revealed=[];
+  if(jar){parts.push(p.jargon)}
+  else{
+    for(const f of hits){
+      const [g,h]=f.a[pid],honest=!g||S.trust>=f.req,prev=S.st[f.id];
+      parts.push(honest?h:g);
+      if(honest){if(prev==='guarded')notes.push('Felt safe enough to tell the truth about: '+f.label.toLowerCase()+'.');S.st[f.id]='told';revealed.push(f)}
+      else{if(prev!=='told')S.st[f.id]='guarded';notes.push('Wasn’t ready to be honest about: '+f.label.toLowerCase()+'.')}
+    }
+    if(!hits.length)parts.push(EMP.test(t)?p.warm:p.fall[Math.floor(Math.random()*p.fall.length)]);
+  }
+  return{text:parts.join(' '),d,notes,revealed};
+}
+
+/* ---------- DRAWING ---------- */
+function mood(){return S.trust<30?'guarded':S.trust<60?'neutral':'open'}
+function drawPatient(talking){
+  const p=P(),m=mood(),w=pid==='weber';
+  const brows=m==='open'?'M181 86 Q187 82 193 86 M207 86 Q213 82 219 86':(w||m==='guarded')?'M181 84 L193 88 M207 88 L219 84':'M181 86 L193 86 M207 86 L219 86';
+  const mouth=talking?'<ellipse class="talk" cx="200" cy="118" rx="7" ry="5" fill="#5a2a22"/>':m==='open'?'<path d="M189 115 Q200 124 211 115" stroke="#5a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>':m==='neutral'?'<path d="M191 118 L209 118" stroke="#5a2a22" stroke-width="3" stroke-linecap="round"/>':'<path d="M191 121 Q200 114 209 121" stroke="#5a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const arms=m==='guarded'?`<rect x="156" y="182" width="88" height="24" rx="12" fill="${p.shirtD}"/>`:`<rect x="148" y="160" width="20" height="78" rx="10" fill="${p.shirtD}"/><rect x="232" y="160" width="20" height="78" rx="10" fill="${p.shirtD}"/><circle cx="158" cy="240" r="10" fill="#e9b48f"/><circle cx="242" cy="240" r="10" fill="#e9b48f"/>`;
+  const hair=w?`<path d="M162 104 C160 62 186 56 200 56 C220 56 242 64 238 104 L230 118 L228 88 C216 80 186 78 172 88 L170 118Z" fill="${p.hair}"/><circle cx="187" cy="98" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><circle cx="213" cy="98" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><path d="M196 98 h8" stroke="#2b2b2b" stroke-width="2.4"/>`:`<path d="M166 92 C166 62 234 62 234 92 C226 76 174 76 166 92Z" fill="${p.hair}"/><path d="M188 109 Q200 104 212 109 Q200 113 188 109Z" fill="${p.hair}"/>`;
+  $('#pat').innerHTML=`
+   <rect x="0" y="252" width="400" height="68" fill="#000" opacity=".16"/>
+   <rect x="34" y="40" width="64" height="86" rx="4" fill="#fff" opacity=".9"/><path d="M42 84 h12 l4 -10 l5 20 l4 -14 l3 4 h18" stroke="#e8432f" stroke-width="2.4" fill="none"/>
+   <rect x="300" y="60" width="70" height="50" rx="6" fill="#fff" opacity=".14"/><rect x="306" y="66" width="58" height="38" rx="3" fill="#fff" opacity=".1"/>
+   <rect x="146" y="118" width="108" height="124" rx="16" fill="#0d2a66"/>
+   <rect x="138" y="228" width="124" height="22" rx="8" fill="#0b2458"/>
+   <rect x="148" y="250" width="8" height="50" fill="#0b2458"/><rect x="244" y="250" width="8" height="50" fill="#0b2458"/>
+   <rect x="164" y="226" width="32" height="74" rx="13" fill="${p.pants}"/><rect x="204" y="226" width="32" height="74" rx="13" fill="${p.pants}"/>
+   <rect x="156" y="140" width="88" height="100" rx="36" fill="${p.shirt}"/>
+   <path d="M156 176 Q200 196 244 176 L244 186 Q200 206 156 186Z" fill="#000" opacity=".08"/>
+   ${arms}
+   <rect x="190" y="122" width="20" height="24" rx="6" fill="#d99f7b"/>
+   <circle cx="200" cy="100" r="36" fill="#e9b48f"/><path d="M200 64 A36 36 0 0 1 236 100 L230 100 A30 30 0 0 0 200 70Z" fill="#fff" opacity=".18"/>
+   <circle cx="187" cy="98" r="3.4" fill="#1d1d1d"/><circle cx="213" cy="98" r="3.4" fill="#1d1d1d"/>
+   <path d="${brows}" stroke="#4a3a30" stroke-width="3" fill="none" stroke-linecap="round"/>
+   ${hair}${mouth}
+   <rect x="0" y="282" width="400" height="38" fill="#e7edf7"/><rect x="0" y="282" width="400" height="5" fill="#fff"/>
+   <rect x="250" y="288" width="70" height="26" rx="3" fill="#fff"/><path d="M258 296 h52 M258 303 h40" stroke="#9aa6b6" stroke-width="2"/>`;
+}
+
+function renderEngine(){
+  $('#trustNum').textContent=S.trust+' / 100 · '+mood();
+  $('#trustBar').style.width=S.trust+'%';
+  $('#factGrid').innerHTML=CASE.facts.map(f=>{const s=S.st[f.id]||'locked';return `<div class="fact ${s}"><span>${esc(f.label)}</span><em>${s==='locked'?'needs '+f.req:s}</em></div>`}).join('');
+}
+function renderRefer(){
+  $('#refText').textContent=P().referral;
+  $('#persona').innerHTML=Object.entries(PERSONAS).map(([k,v])=>`<button type="button" data-p="${k}" aria-pressed="${k===pid}"><strong>${esc(v.name)}</strong><span>${esc(v.age+', '+v.job)}</span><span>${esc(v.trait)}</span></button>`).join('');
+}
+function renderChips(){
+  $('#chips').innerHTML=SUGGEST[pid].filter(q=>!S.used.has(q)).slice(0,6).map(q=>`<button type="button" class="${JARGON.test(q)?'j':''}" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+}
+function addMsg(cls,who,text){
+  const d=document.createElement('div');d.className='msg '+cls;
+  if(who){const s=document.createElement('small');s.textContent=who;d.append(s)}
+  d.append(document.createTextNode(text));$('#log').append(d);$('#log').scrollTop=1e6;return d;
+}
+function speak(t){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.pitch=P().pitch;u.rate=P().rate;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- FLOW ---------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
+  const order=['wait','room','hand','deb'],i=order.indexOf(v);
+  document.querySelectorAll('#steps span').forEach((s,j)=>{s.className=j===i?'on':j<i?'done':''});
+  $('main').scrollTop=0;
+}
+function patientSays(text,thought){
+  S.log.push({t:el(),who:'p',text,thought});
+  addMsg('p',P().first,text);speak(text);
+  drawPatient(true);$('#status').textContent='Speaking';
+  setTimeout(()=>{drawPatient(false);$('#status').textContent='Listening'},Math.min(4200,900+text.length*45));
+}
+function student(txt){
+  if(!txt||S.busy)return;
+  S.busy=true;S.used.add(txt);
+  addMsg('s','You',txt);
+  const r=engine(txt);
+  S.log.push({t:el(),who:'s',text:txt,d:r.d,trust:S.trust,rev:r.revealed.map(f=>f.id)});
+  const wait=document.createElement('div');wait.className='msg p dots';wait.innerHTML='<span></span><span></span><span></span>';$('#log').append(wait);$('#log').scrollTop=1e6;
+  const lat=550+Math.round(Math.random()*450);
+  $('#status').textContent='Thinking';
+  setTimeout(()=>{wait.remove();patientSays(r.text,r.notes.join(' ')||null);
+    $('#engNote').textContent=`Last turn: trust ${r.d>=0?'+':''}${r.d}. Revealed: ${r.revealed.map(f=>f.label).join(', ')||'nothing new'}. Simulated latency: ${lat} ms.`;
+    renderEngine();renderChips();S.busy=false},lat);
+}
+function start(){
+  fresh();$('#log').innerHTML='';
+  addMsg('sys','',P().name+' comes in and sits down.');
+  go('room');drawPatient(false);renderEngine();renderChips();
+  $('#caseJson').textContent=JSON.stringify({...CASE,facts:CASE.facts.map(f=>({...f,kw:f.kw.source}))},null,1);
+  clearInterval(tick);tick=setInterval(()=>{$('#clock').textContent=mmss(el())},1000);$('#clock').textContent='00:00';
+  setTimeout(()=>patientSays(P().open,null),700);
+}
+function endConsult(){
+  if(S.busy)return;
+  patientSays(P().bye,null);clearInterval(tick);S.dur=el();
+  addMsg('sys','',P().first+' leaves the room.');
+  $('#attQ').textContent=`So, tell me about ${P().first}. What did you find, what do you think is going on, and what would you do next?`;
+  $('#attReply').hidden=true;$('#toDeb').hidden=true;$('#hSend').disabled=false;
+  setTimeout(()=>go('hand'),1600);
+}
+function handover(e){
+  e.preventDefault();
+  const dx=$('#hDx').value+' '+$('#hText').value,plan=$('#hPlan').value;
+  const dxOk=/angina|acs|coronary|cardiac|heart|myocard|infarct|isch/i.test(dx);
+  const missed=CASE.facts.filter(f=>f.red&&S.st[f.id]!=='told');
+  let a=dxOk?'Good, you’re thinking cardiac. ':'Hm. With chest tightness on exertion, what is the diagnosis you must not miss? ';
+  a+=missed.length?`One thing: you never found out about “${missed[0].label.toLowerCase()}”. Why would that change how urgent this is?`:'You found all the red flags. Nicely done. ';
+  if(plan==='home')a+=' And I wouldn’t send this patient home without an ECG.';
+  else if(plan==='ecg')a+=' ECG and troponin today is exactly right.';
+  S.hand={dxOk,plan};
+  $('#attA').textContent=a;$('#attReply').hidden=false;$('#toDeb').hidden=false;$('#hSend').disabled=true;
+}
+function debrief(){
+  const p=P(),f=CASE.facts,told=f.filter(x=>S.st[x.id]==='told').length,reds=f.filter(x=>x.red),redOk=reds.filter(x=>S.st[x.id]==='told').length;
+  $('#debTitle').textContent='Debrief: '+p.name;
+  $('#debSub').textContent=`Consultation lasted ${mmss(S.dur||el())}. ${S.log.filter(l=>l.who==='s').length} questions asked.`;
+  $('#figs').innerHTML=[[`${told}/${f.length}`,'History covered',''],[`${S.trust}`,'Rapport at the end (out of 100)','hl'],[`${redOk}/${reds.length}`,'Red flags found',''],[S.hand&&S.hand.dxOk?'Yes':'Not yet','Diagnosis on the right track','']].map(([b,s,c])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#check').innerHTML=f.map(x=>{const s=S.st[x.id];return `<li><i class="dot ${s||''}"></i><span>${esc(x.label)}</span>${x.red?'<span class="tag red">Red flag</span>':'<span></span>'}</li>`}).join('');
+  $('#eyesTitle').textContent='Through '+p.first+'’s eyes';
+  const th=S.log.filter(l=>l.who==='p'&&l.thought);
+  $('#tl').innerHTML=th.length?th.map(l=>`<li><time>${mmss(l.t)}</time><q>${esc(l.thought)}</q></li>`).join(''):'<li><q>Nothing stood out. Ask more and the patient will react more.</q></li>';
+  const ss=S.log.filter(l=>l.who==='s'),pick=[];
+  const up=ss.slice().sort((a,b)=>b.d-a.d)[0],dn=ss.slice().sort((a,b)=>a.d-b.d)[0],rf=ss.find(l=>l.rev.some(id=>f.find(x=>x.id===id).red));
+  if(up&&up.d>0)pick.push([up,'Trust went up here']);
+  if(dn&&dn.d<0)pick.push([dn,'Trust dropped here']);
+  if(rf&&!pick.some(x=>x[0]===rf))pick.push([rf,'Red flag found']);
+  for(const l of ss){if(pick.length>=3)break;if(!pick.some(x=>x[0]===l))pick.push([l,'Key question'])}
+  $('#clips').innerHTML=pick.length?pick.map(([l,why])=>`<div class="clip"><button class="play" type="button" aria-label="Play clip">▶</button><div><strong>${esc(why)}</strong> <span class="mut small">at ${mmss(l.t)}, 30 s</span><div class="small">“${esc(l.text)}”</div></div></div>`).join(''):'<p class="mut">Talk to the patient first to get clips.</p>';
+  const missed=f.filter(x=>S.st[x.id]!=='told').map(x=>x.label.toLowerCase());
+  $('#attNote').textContent=(S.trust>=60?'You built real rapport, and the patient opened up. ':S.trust>=35?'Polite and structured, but the patient never fully trusted you. ':'The patient stayed closed. Try open questions and acknowledge feelings before the sensitive topics. ')+(missed.length?'Next time, also cover: '+missed.slice(0,4).join(', ')+'. ':'You covered the full history. ')+'Case: '+CASE.diagnosis+'.';
+  $('#copyMsg').textContent='';
+  go('deb');
+}
+
+/* ---------- EVENTS ---------- */
+$('#persona').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pid=b.dataset.p;renderRefer()});
+$('#callBtn').addEventListener('click',start);
+$('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#inp').value.trim();$('#inp').value='';student(v)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)student(b.dataset.q)});
+$('#mic').addEventListener('click',()=>{$('#toast').textContent='Voice input runs on the OpenAI Realtime API in the real build. For this mock, type here.';$('#inp').focus()});
+$('#voiceBtn').addEventListener('click',e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'Patient voice on':'Patient voice off';if(!voice)try{speechSynthesis.cancel()}catch(x){}});
+$('#endBtn').addEventListener('click',endConsult);
+$('#hForm').addEventListener('submit',handover);
+$('#debBtn').addEventListener('click',debrief);
+$('#againBtn').addEventListener('click',()=>{renderRefer();go('wait')});
+$('#engBtn').addEventListener('click',e=>{eng=!eng;e.currentTarget.setAttribute('aria-pressed',eng);$('#engine').hidden=!eng});
+$('#copyBtn').addEventListener('click',()=>{const link='https://nextpatient.app/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
+
+renderRefer();go('wait');
+}
+</script>
+</body>
+</html>
