@@ -2,7 +2,7 @@
 
 Checked 28 November 2026.
 
-**What was checked:** `main` (f74460a), `ttt` (12506dd) and a local branch `voice-visuals` (494827f), which connects the `ttt` page to the `main` voice engine. **`voice-visuals` is not on GitHub yet**, and this branch contains only this file. Neither `main` nor `ttt` alone gives the combined app: the page on `main` has no connection to the engine, and `ttt` has no engine.
+**What was checked:** `main` (f74460a), `ttt` (12506dd) and `voice-visuals` (494827f), which connects the `ttt` page to the `main` voice engine. This branch contains only this file; the combined app is on `voice-visuals`. Neither `main` nor `ttt` alone gives the combined app: the page on `main` has no connection to the engine, and `ttt` has no engine.
 
 **How it was checked:** code reading; the 11 tests in `voice/tests` (all pass); sample questions run through the real disclosure rules; and a browser run against a stand-in engine with no audio. **Nobody in this check ran real microphone, speech recognition, speech output or the language model.**
 
@@ -70,7 +70,7 @@ Also: the 3D avatars are noted in the code as free for **non-commercial** use on
 
 ## Next steps, in order
 
-1. Push `voice-visuals` and agree it is the branch to build on.
+1. Agree that `voice-visuals` is the branch to build on.
 2. Set up the engine on the demo machine and hold a full spoken consultation with a headset.
 3. Record the backup video.
 4. Add pain site, severity, surgery and "what do you think is going on" answers; fix the exercise false match.
