@@ -79,6 +79,22 @@ class PageCases(unittest.TestCase):
             t = Patient(CASES["klaus"]).evaluate(q)
             self.assertIn("pmh", [f.id for f in t.share], q)
 
+    def test_visible_behaviour_changes_trust(self):
+        p = Patient(CASES["klaus"])
+        start = p.trust
+        self.assertLess(p.cue("tense"), 0)
+        self.assertGreater(p.cue("composed"), 0)
+        self.assertEqual(p.cue("nonsense"), 0)
+        self.assertEqual(p.trust, start - 1)
+
+    def test_a_cue_during_a_reply_is_not_lost(self):
+        p = Patient(CASES["klaus"])
+        turn = p.evaluate("When did it start?")      # prepared while the student was still talking
+        p.cue("tense")
+        p.apply(turn)
+        self.assertEqual(p.trust, turn.trust - 4)
+        self.assertTrue(any("frowning" in n for n in p.evaluate("Any allergies?").notes))
+
     def test_guarded_answers_are_said_word_for_word(self):
         t = Patient(CASES["klaus"]).evaluate("Do you smoke?")
         self.assertTrue(t.exact)

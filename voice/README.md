@@ -121,7 +121,7 @@ says must come from a fact they have told. The latest run had 14 turns and 0 fla
 
 ## Browser protocol (WebSocket `/ws`)
 
-Browser → engine: `hello`, `start {case}`, `text {text}`, `mute {on}`, `pause {on}`, `end`.
+Browser → engine: `hello`, `start {case}`, `text {text}`, `mute {on}`, `pause {on}`, `cue {kind}`, `end`.
 Engine → browser: `ready`, `status {s: listening|hearing|thinking|speaking}`, `user {text}`,
 `state {trust, mood, st, delta, revealed, notes}`, `say {text}` (one sentence, sent as it starts playing),
-`done {text, interrupted, notes}`, `metrics {stt_ms, llm_first_ms, tts_first_ms, total_ms, endpoint_ms}`, `error`.
+`done {text, interrupted, notes}`, `trust {trust}`, `metrics {stt_ms, llm_first_ms, tts_first_ms, total_ms, endpoint_ms}`, `error`.

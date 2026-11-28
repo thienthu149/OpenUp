@@ -846,6 +846,10 @@ class Engine:
                     await self.typed(str(msg.get("text", "")))
                 elif t == "mute":
                     (self.muted.set if msg.get("on") else self.muted.clear)()
+                elif t == "cue" and self.patient and self.listening:
+                    if self.patient.cue(str(msg.get("kind"))):
+                        self.send({"type": "trust", "trust": self.patient.trust})
+                        print(f"  (the patient noticed: {msg.get('kind')}, trust {self.patient.trust})", flush=True)
                 elif t == "pause":
                     self.set_pause(bool(msg.get("on")))
                 elif t == "end":

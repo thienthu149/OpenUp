@@ -398,6 +398,14 @@ h1 em{font-style:italic}
 .paused p{margin:0}
 @media(max-width:860px){.room{grid-template-columns:minmax(0,1fr);height:auto}.call .stage{height:380px}.panelside{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){.cam{width:104px}.vibe{right:128px}.ctl{min-width:56px;padding:8px 6px}.controls .sep{display:none}}
+.coachopt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:14px}
+.coachopt input{width:22px;height:22px;flex:none;margin-top:2px}
+.coachopt b{display:block;font-size:16px}
+.coachtip{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:2;max-width:90%;background:rgba(10,20,45,.82);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;text-align:center}
+.coachtip[hidden]{display:none}
+.coachtip.good{border-color:#4fd08f}.coachtip.warn{border-color:#ffc94d}
+.coachfigs{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:10px}
+.coachfigs b{display:block;font-size:28px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
@@ -454,6 +462,7 @@ h1 em{font-style:italic}
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
         <div class="referral"><b>Referral note</b><p id="refText"></p></div>
         <div class="seg" id="mode"><button type="button" data-m="practice" aria-pressed="true">Practice<span>Hints, suggested questions, no time limit</span></button><button type="button" data-m="osce" aria-pressed="false">OSCE station<span>8 minutes, no hints, formal mark sheet</span></button></div>
+        <label class="coachopt"><input type="checkbox" id="coachChk"><span><b>Bedside manner coaching</b>Uses your camera to notice eye contact, frowning and smiling, and the patient reacts. Analysed in this browser; no video is recorded or sent. Practice feedback only, never part of your mark.</span></label>
         <div class="sheet" id="sheet" hidden><div class="row"><strong id="sheetTitle">Station 3</strong><strong>8 minutes</strong></div><p id="sheetTask"></p><p class="small mut" style="margin:0">You will be marked on a checklist, an examiner’s global rating and the patient’s own rating.</p></div>
         <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>Watch their body language. It can be a clue.</li><li>Take notes with the Notes button. They become your handover.</li></ul></div>
       </div>
@@ -468,6 +477,7 @@ h1 em{font-style:italic}
           <div class="av3d" id="av3d" aria-hidden="true"></div>
           <div class="avload" id="avLoad" hidden></div>
           <div class="vibe" id="vibe" aria-live="polite"></div>
+          <div class="coachtip" id="coachTip" role="status" hidden></div>
           <div class="cam off" id="camBox"><video id="selfcam" muted playsinline></video><span class="you" aria-hidden="true">You</span><span id="camLbl">Camera off</span></div>
           <div class="paused" id="pausedBox" hidden><strong>Paused</strong><p>The patient can’t hear you and the clock is stopped.</p><button class="btn" type="button" id="resumeBtn">Resume</button></div>
         </div>
@@ -541,6 +551,7 @@ h1 em{font-style:italic}
         </div>
         <div class="cols">
           <div class="panel"><div class="row"><h2 style="margin:0">History taken in this talk</h2><button class="ghost" type="button" id="histCopy">Copy as JSON</button></div><div class="scroll"><table class="stack"><thead><tr><th>Section</th><th>Finding</th><th>In the patient’s words</th></tr></thead><tbody id="hist"></tbody></table></div><p class="note" id="histMsg"></p></div>
+          <div class="panel" id="coachPanel" hidden><h2>Bedside manner</h2><div id="coachBody"></div></div>
           <div class="panel"><h2 id="eyesTitle">How the patient saw it</h2><ol class="tl" id="tl"></ol></div>
           <div class="panel" style="display:none"><h2>Ask a real doctor (2-minute review)</h2><p class="mut small" style="margin-top:0">We cut the three moments that matter most. A senior doctor listens and leaves a voice note.</p><div id="clips"></div><div class="row" style="margin-top:12px"><span class="toast" id="copyMsg"></span><button class="btn alt" id="copyBtn">Copy review link</button></div></div>
         </div>
@@ -1369,7 +1380,7 @@ function renderTabs(){
 /* ---------- FLOW ---------- */
 const ORDER=['rot','wait','room','hand','deb'];
 function go(v){
-  if(v!=='room'){resetPause();if(ENG.on){if(S&&!S.ended)engSend({type:'end'});engStopLips();ENG.r=null;ENG.on=ENG.live=false;engControls()}if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
+  if(v!=='room'){resetPause();if(ENG.on){if(S&&!S.ended)engSend({type:'end'});engStopLips();ENG.r=null;ENG.on=ENG.live=false;engControls()}if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on||CAM.stream)camStop()}
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
   const i=ORDER.indexOf(v)-1;
   $('#steps').hidden=v==='rot';
@@ -1751,9 +1762,9 @@ function silenceWatch(){
   S.queue.push({kind:'silence',secs});pump();
 }
 function start(){
-  exam=mode==='osce';resetPause();PAUSE.count=0;sideTab('chat');fresh();sec='open';$('#log').innerHTML='';resetTyping();
+  exam=mode==='osce';resetPause();PAUSE.count=0;sideTab('chat');fresh();COACH.on=$('#coachChk').checked;coachReset();sec='open';$('#log').innerHTML='';resetTyping();
   addMsg($('#log'),'sys','',P().name+' comes in and sits down.');
-  ENG.on=ENG.ready;go('room');engControls();$('#status').textContent=idleStatus();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
+  ENG.on=ENG.ready;go('room');engControls();if(COACH.on&&!CAM.stream)camStart();$('#status').textContent=idleStatus();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
   $('#clock').className=exam?'exam':'';
   clearInterval(tick);
   const upd=()=>{if(PAUSE.on)return;const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
@@ -1781,13 +1792,55 @@ function endConsult(){
 const FACE_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.esm.js',FACE_MODELS='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model';
 const CAM={on:false,fa:null,stream:null,hist:[],timer:0,awayDuringSpeech:0,speechSamples:0,awaySamples:0,mirrorAt:0,last:null};
 const EXPR={happy:'smiling',sad:'looked sad or concerned',angry:'looked annoyed, frowning',disgusted:'looked annoyed, frowning',fearful:'looked nervous',surprised:'looked surprised',neutral:'neutral face'};
+/* ---------- BEDSIDE MANNER COACH: what the patient can see, not what the student feels ---------- */
+const COACH={on:false};
+const COACHING={
+  tense:{ms:1500,tip:'Your brow looks tight. Relax your face.',log:'Frowning',advice:'Let your forehead and jaw relax before you ask the next question.'},
+  unsettled:{ms:1500,tip:'Wide eyes. Breathe, and slow down.',log:'Raised brows, wide eyes',advice:'A short pause and a slow breath reads as calm. Patients watch for your reaction.'},
+  away:{ms:3500,tip:'Look back at your patient.',log:'Looked away',advice:'Tell the patient when you need to look at your notes, then come back to them.'},
+  smile_distress:{ms:1500,tip:'They are upset. Soften the smile.',log:'Smiled while the patient was upset',advice:'Match the moment: a steady, attentive face when the patient is worried.'},
+  composed:{ms:20000,tip:'Calm and attentive. Good.',log:'Calm and attentive',good:true}};
+function coachReset(){Object.assign(COACH,{n:0,face:0,contact:0,steady:0,since:{},last:{},events:[],tipTimer:0});$('#coachTip').hidden=true}
+coachReset();
+function coachSample(x){
+  if(!COACH.on||!S||S.ended||PAUSE.on)return;
+  const now=Date.now(),upset=['worried','afraid','sad','pain','angry','irritated'].includes(R.emo);
+  const is={away:!x.face||!x.contact,tense:x.face&&x.angry>.5,unsettled:x.face&&x.fear>.45,smile_distress:x.face&&x.happy>.7&&upset};
+  is.composed=x.face&&x.contact&&!is.tense&&!is.unsettled&&!is.smile_distress;
+  COACH.n++;if(x.face)COACH.face++;if(x.face&&x.contact)COACH.contact++;if(is.composed)COACH.steady++;
+  for(const k in COACHING){
+    if(!is[k]){delete COACH.since[k];continue}
+    COACH.since[k]=COACH.since[k]||now;
+    if(now-COACH.since[k]<COACHING[k].ms||now-(COACH.last[k]||0)<(k==='composed'?45000:12000))continue;
+    COACH.last[k]=now;delete COACH.since[k];coachEvent(k);
+  }
+}
+function coachEvent(k){
+  const c=COACHING[k],tip=$('#coachTip');
+  COACH.events.push({t:el(),kind:k});
+  tip.textContent=c.tip;tip.className='coachtip '+(c.good?'good':'warn');tip.hidden=false;
+  clearTimeout(COACH.tipTimer);COACH.tipTimer=setTimeout(()=>{tip.hidden=true},4000);
+  if(k==='composed'){rigPeek('warm',2000,.4);rigHead('nod')}
+  else if(k==='away'){rigPeek(P().anxious?'worried':'irritated',2400,.55);rigGaze('away',1800)}
+  else rigPeek(P().anxious?'afraid':pid==='marco'?'angry':'guarded',2600,.7);
+  if(ENG.on)engSend({type:'cue',kind:k});   /* the scripted patient already weighs camera cues on each turn */
+}
+function renderCoach(){
+  $('#coachPanel').hidden=!COACH.on;if(!COACH.on)return;
+  if(COACH.n<10){$('#coachBody').innerHTML='<p class="mut">Not enough camera data this time. Start your video and stay in view.</p>';return}
+  const pc=v=>Math.round(v/COACH.n*100)+'%';
+  const seen={};for(const e of COACH.events)(seen[e.kind]=seen[e.kind]||[]).push(mmss(e.t));
+  const rows=Object.entries(seen).filter(([k])=>!COACHING[k].good).map(([k,t])=>`<li><b>${esc(COACHING[k].log)}</b> ${t.length}× <span class="mut small">at ${t.slice(0,4).join(', ')}</span><div class="small">${esc(COACHING[k].advice)}</div></li>`).join('');
+  $('#coachBody').innerHTML=`<div class="coachfigs"><div><b>${pc(COACH.face)}</b><span class="small mut">in view</span></div><div><b>${pc(COACH.contact)}</b><span class="small mut">looking at patient</span></div><div><b>${pc(COACH.steady)}</b><span class="small mut">calm and attentive</span></div></div>${rows?`<ul>${rows}</ul>`:'<p>No frowning, long look-aways or ill-timed smiles noticed.</p>'}<p class="note">Camera estimates from one webcam. Lighting, glasses and your resting face affect them. Not an assessment.</p>`;
+}
 async function camStart(){
   camUI(false,'Starting…');
   try{
     CAM.stream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:'user'},audio:false});
     const v=$('#selfcam');v.srcObject=CAM.stream;await v.play();camUI(true);
-    if(ENG.on){CAM.on=true;return}          /* voice engine: self-view only, nothing is analysed */
+    if(!COACH.on){CAM.on=true;return}       /* self-view only, nothing is analysed */
     if(!CAM.fa){const fa=await import(FACE_URL);await fa.nets.tinyFaceDetector.loadFromUri(FACE_MODELS);await fa.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODELS);await fa.nets.faceExpressionNet.loadFromUri(FACE_MODELS);CAM.fa=fa}
+    if(!CAM.stream)return;                    /* turned off while the models were loading */
     CAM.on=true;camLoop();
   }catch(e){camStop();$('#toast').textContent='Camera not available: '+((e&&e.message)||'blocked').slice(0,80)}
 }
@@ -1808,16 +1861,11 @@ async function camLoop(){
       smp={t:Date.now(),face:true,top,score:ex[top],happy:ex.happy,angry:ex.angry+ex.disgusted,sad:ex.sad,fear:ex.fearful,contact:Math.abs(yaw)<.28&&pitch>.35&&pitch<1.15};
     }
   }catch(e){}
+  if(PAUSE.on){CAM.timer=setTimeout(camLoop,350);return}
+  coachSample(smp);
   CAM.hist.push(smp);CAM.hist=CAM.hist.filter(x=>Date.now()-x.t<20000);CAM.last=smp;
   if(SPEAK){CAM.speechSamples++;if(!smp.face||!smp.contact)CAM.awaySamples++;CAM.awayDuringSpeech=CAM.awaySamples/CAM.speechSamples}
   $('#camLbl').textContent=smp.face?'You':'Not in view';
-  /* the patient mirrors you, a little, like people do */
-  const now=Date.now();
-  if(S&&!S.ended&&now>CAM.mirrorAt){
-    const rec=CAM.hist.filter(x=>now-x.t<1600&&x.face);
-    if(rec.length>=3&&rec.every(x=>x.happy>.6)&&!['afraid','sad','angry'].includes(R.emo)&&S.trust>25){rigPeek('warm',1600,.45);CAM.mirrorAt=now+9000}
-    else if(rec.length>=3&&rec.every(x=>x.angry>.5)){rigPeek(P().anxious?'afraid':pid==='marco'?'angry':'guarded',2200,.6);CAM.mirrorAt=now+9000}
-  }
   CAM.timer=setTimeout(camLoop,350);
 }
 /* Your face only becomes a cue when it stands out AND matters in the moment:
@@ -1968,7 +2016,7 @@ function debrief(){
   $('#passNote').textContent=`Pass ${STATION.passMark}%, borderline ${STATION.borderline}–${STATION.passMark-1}%. Fixed for the demo; set by borderline regression once real cohort data exists.`;
   $('#ms').innerHTML=buildMarks().map(m=>{if(m.dom)return `<tr class="dom"><td colspan="3">${esc(m.dom)}</td></tr>`;const [v,ev]=m.how();return `<tr><td data-l="Item">${esc(m.label)}</td><td data-l="Score" class="sc${v}">${v} / 2</td><td data-l="Evidence">${esc(ev||'')}</td></tr>`}).join('');
   $('#globalWhy').innerHTML=`<strong>Examiner’s global rating: ${esc(GLOBAL[sc.g])}.</strong> ${esc((sc.pct>=70?'A structured, safe history. ':sc.pct>=50?'The structure was there, but important parts were missing. ':'The history was incomplete and would not be safe in practice. ')+(sc.redMiss?`${sc.redMiss} red flag${sc.redMiss>1?'s were':' was'} missed, which pulls the rating down. `:'All red flags were found. ')+`The patient rated you ${sc.pr}/5: `+(sc.pr>=4?'they would happily see you again.':sc.pr>=3?'polite, but they didn’t fully open up.':'they felt you weren’t really listening.'))} <span class="note">The system suggests; a real examiner can confirm or change the score.</span>`;
-  notesVsTruth();renderHistory();
+  notesVsTruth();renderHistory();renderCoach();
   $('#eyesTitle').textContent='Through '+p.first+'’s eyes';
   const th=S.log.filter(l=>l.who==='p'&&l.thought);
   $('#tl').innerHTML=th.length?th.map(l=>`<li><time>${mmss(l.t)}</time><q>${esc(l.thought)}</q></li>`).join(''):'<li><q>Nothing stood out. Ask more and the patient will react more.</q></li>';
@@ -2133,6 +2181,7 @@ function engState(m){
   renderEngine();renderChips();renderTabs();
 }
 function engMessage(m){
+  if(m.type==='trust'){if(ENG.on&&S&&!S.ended){S.trust=m.trust;renderEngine()}return}
   if(m.type==='ready'){ENG.ready=true;ENG.info=m;engBadge();return}
   if(!ENG.on||!S||S.ended)return;
   if(m.type==='session'){ENG.live=true;ENG.guarded=new Set();return}

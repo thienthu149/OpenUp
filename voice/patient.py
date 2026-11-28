@@ -24,6 +24,15 @@ JUDGE = re.compile(r"you should (stop|quit)|why would you|bad for you|stupid|you
 
 NORMAL = re.compile(r"lots of \w+|many (people|drivers|teachers|patients)|a lot of people|no judg|common to", re.I)
 
+# what the patient can see of the student's face and attention: (trust change, inner reaction)
+CUES = {
+    "tense": (-4, "The doctor is frowning at me. Did I say something wrong?"),
+    "unsettled": (-2, "The doctor looks unsure, and that worries me."),
+    "away": (-3, "They are hardly looking at me."),
+    "smile_distress": (-5, "Why are they smiling? This isn't funny."),
+    "composed": (3, "They seem calm and interested. That helps."),
+}
+
 DEFAULT_LINES = {
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
     "fall": ["I'm not sure what you mean.", "Could you ask that a different way?", "I don't know."],
@@ -128,6 +137,7 @@ class Turn:
     revealed: list[Fact]       # newly told facts
 
     voice: str = "neutral"     # how this reply should sound, see voice_style()
+    cue_seen: int = 0          # trust from visible cues already included in `trust`
 
     @property
     def exact(self) -> bool:
@@ -175,6 +185,8 @@ class Patient:
         self.trust = case.start
         self.states: dict[str, str] = {}
         self.turns = 0
+        self.cue_total = 0
+        self.cue_notes: list[str] = []
 
     @property
     def mood(self) -> str:
@@ -200,6 +212,7 @@ class Patient:
         if judge:
             d -= 15; notes.append(c.th["judge"])
         trust = max(0, min(100, self.trust + d))
+        notes += self.cue_notes
         st = dict(self.states)
         share: list[Fact] = []; repeat: list[Fact] = []; hold: list[Fact] = []; revealed: list[Fact] = []
         kind, line = "facts", ""
@@ -235,11 +248,25 @@ class Patient:
         return Turn(text=t, delta=d, trust=trust, emp=emp, jargon=jar, judge=judge, open=opn,
                     closed=not opn and bool(CLOSED.search(t)), share=share, repeat=repeat, hold=hold, kind=kind,
                     line=line, notes=[n for n in notes if n], states=st, revealed=revealed,
-                    voice=voice_style(c, trust, jar, judge, emp, hold, share))
+                    voice=voice_style(c, trust, jar, judge, emp, hold, share), cue_seen=self.cue_total)
 
     def apply(self, turn: Turn) -> None:
-        self.trust, self.states = turn.trust, turn.states
+        # a cue may have arrived while this reply was being prepared: don't lose it
+        self.trust, self.states = max(0, min(100, turn.trust + self.cue_total - turn.cue_seen)), turn.states
+        self.cue_notes = [n for n in self.cue_notes if n not in turn.notes]
         self.turns += 1
+
+    def cue(self, kind: str) -> int:
+        """The student's visible behaviour (from the camera) moves trust; returns the change."""
+        if kind not in CUES:
+            return 0
+        delta, note = CUES[kind]
+        before = self.trust
+        self.trust = max(0, min(100, self.trust + delta))
+        self.cue_total += self.trust - before
+        if note not in self.cue_notes:
+            self.cue_notes.append(note)
+        return self.trust - before
 
     # ---------- prompts ----------
     def system_prompt(self, opening: bool = False) -> str:
