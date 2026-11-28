@@ -1,80 +1,74 @@
 # VIP: deliverables check against the Avelios brief
 
-Checked 28 November 2026.
+Updated 29 November 2026.
 
-**What was checked:** `main` (f74460a), `ttt` (12506dd) and `voice-visuals` (494827f), which connects the `ttt` page to the `main` voice engine. This branch contains only this file; the combined app is on `voice-visuals`. Neither `main` nor `ttt` alone gives the combined app: the page on `main` has no connection to the engine, and `ttt` has no engine.
+**What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**How it was checked:** code reading; the 11 tests in `voice/tests` (all pass); sample questions run through the real disclosure rules; and a browser run against a stand-in engine with no audio. **Nobody in this check ran real microphone, speech recognition, speech output or the language model.**
+**Evidence:** 19 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; and one short spoken session on a MacBook (13 turns, built-in mic and speakers).
 
 ## Short answer
 
-The core patient logic and the screens are there. **The one must-have not met is a working demo**, and speaking with the patient still has to be proven on real hardware. Of the four nice-to-haves, two are in place and two are missing.
+All must-haves are now built and run on a real machine. **Still missing: the demo recording.** Speech recognition in a noisy room is the biggest risk. Three of the four nice-to-haves are in place; the teacher tool is not.
 
 ## Must have
 
 | Requirement | Status | Evidence | Gap |
 |---|---|---|---|
-| Believable medical background story | **Met, with gaps** | Klaus and Ingrid have 15 facts each (complaint, red flags, past history, medication, allergy, family, social, concerns) | No answer for where the pain is or how bad it is. No clinician review found |
-| Speaks and understands English | **Built, not verified** | Speech recognition (faster-whisper) and speech output (Piper) in `voice/main.py` | Never run in this check. Questions are matched by keywords (see below) |
-| Distinct personality, emotion in the voice | **Partly** | Same chest-pain case, clearly different patients: dry Klaus, anxious Ingrid | Engine voice emotion is slight: tempo changes of a few percent and some variation, set by trust level only |
-| Flowing conversation, facts only when asked | **Partly verified** | Smoking and medication stay guarded until trust is high enough. Barge-in and pause handling are written | Flow and timing not tested with real speech |
-| Working demo (recording or live) | **Not met** | No recording in the repo | Run it live and record a backup |
+| Believable medical background story | **Met** | Klaus and Ingrid have 18 facts each, including pain site, severity and surgery | Not checked by a clinician. The three newest answers were drafted by an AI assistant |
+| Speaks and understands English | **Met, with errors** | Spoken session worked end to end | Several questions were misheard (`tiny.en` model, laptop mic, people talking nearby) |
+| Distinct personality, emotion in the voice | **Met for personality; voice needs a listen** | Same case, clearly different patients. Pitch, pace and loudness now follow the situation | Nobody has judged by ear whether the emotion is audible enough |
+| Flowing conversation, facts only when asked | **Mostly met** | Smoking and medication stay guarded until trust builds; an admitted fact is never taken back | Two matching bugs below. On laptop speakers you cannot interrupt by voice |
+| Working demo (recording or live) | **Partly** | Live run works | **No recording yet** |
 
 ## Nice to have
 
 | Item | Status | Notes |
 |---|---|---|
-| Structured history extraction from the talk | **Not met** | Students type their own notes. The debrief compares them with what was revealed, but nothing is extracted from the conversation |
-| Feedback after the talk | **Met (rule-based)** | Mark sheet with evidence, red flags, trust, notes against the truth. Some parts are placeholders (below) |
-| Teacher tool to create patients | **Not met** | The page mentions a "case builder", but none exists. The `vip-ipad-mockup` branch only has a canned mock-up of one |
-| Avatar or facial expressions | **Met** | 3D face with expressions, gaze, gestures and estimated lip timing, with a 2D fallback |
+| Structured history extraction | **Met (rule-based)** | Debrief lists what was established, by section, with the patient's words; copy as JSON. It follows the engine's fact tracking, not a trained model |
+| Feedback after the talk | **Met (rule-based)** | Mark sheet with evidence, red flags, trust, notes against the truth |
+| Teacher tool to create patients | **Not met** | |
+| Avatar or facial expressions | **Met** | 3D face with expressions, gaze, gestures, estimated lip timing; 2D fallback |
 
 ## Judging criteria
 
 | Criterion | Where we stand |
 |---|---|
-| Naturalness | Unproven. `voice/README.md` reports a median of about 2.0 s on a GPU laptop and 1.0 s on CPU in hybrid mode; not re-measured here |
-| Medical consistency | Good by design: rules pick the facts. In LLM mode the model rewords them and could still invent; the page does not check its output |
+| Naturalness | Median time to first sound: about 1.0 s in the spoken session (hybrid mode), 1.0 to 1.1 s in the synthetic run (model writes every reply). One spoken turn took 2.3 s |
+| Medical consistency | Rules choose the facts. A 300-turn shuffled test per case and seed found no retractions after the fix. In `llm` mode the model rewords facts and could still drift: **demo in `--mode hybrid`** |
 | Personality | Strongest point: two patients, same disease |
-| A demo that works | Not shown yet |
+| A demo that works | Runs live; record it |
 
-## The brief's hard parts
+## Known problems
 
-| Hard part | Status |
-|---|---|
-| Latency | Timed per turn by the engine; needs measuring on the demo machine |
-| Selective disclosure | Implemented and unit-tested |
-| Consistency at 15 minutes | Not tested. OSCE mode stops at 8 minutes. The engine can trim old history (`--history-turns`) |
-| Turn-taking | Barge-in, pauses and "um" handling written; not tested here. Needs a headset |
-| Evaluation beyond one run | Partly: unit tests, a scripted consultation (`--script`) and an audio simulator. These use `voice/cases.json`, **not the cases the page sends** |
+- "Apparently" triggers the family-history fact, because the keyword `parent` matches inside it.
+- "Do you have a family history of heart problems?", asked after that fact is already told, answers with past history (blood pressure) instead.
+- Open speakers: voice interruption turns itself off so the patient cannot hear itself (only when the device name contains "speaker"). Use a headset to interrupt.
+- A loud room gets transcribed as questions. Use a close headset mic and mute between questions.
+- With the engine on, camera cues, patient-initiated interruptions and the Claude patient option are off.
+- A consultation longer than a few minutes has not been tried by voice.
+- `voice/cases.json` (terminal default) differs from the page's cases, which are exported to `voice/page_cases.json`.
+- The Synthea record shown for a case is an illustrative sample. `voice/README.md` cites `docs/datasets.md`, which is not in the repo.
+- The 3D avatars are noted in the code as free for **non-commercial** use only and load from the internet.
 
-## Problems found
+## How to run (macOS)
 
-Sample questions through the real rules (Klaus and Ingrid):
+From `voice/`, with Ollama running and `gemma3:4b` pulled:
 
-- "How bad is the pain out of ten?", "Where exactly is the pain?", "Have you had any surgery?" and "What do you think is going on?" all got a "don't understand" style reply.
-- "Do you do any exercise?" wrongly triggered the exertion symptom.
-- The engine lacks the page's extra trust bonus for normalising ("lots of drivers smoke"). It can still unlock a fact if trust is already high enough, but needs more rapport first.
-- The engine does not treat "calm down" as judgemental, which matters for the angry-relative case (Marco).
-- With the engine on, camera cues, patient interruptions and the Claude patient option are off.
-- `voice/tools/export_cases.js` does not work with the `ttt` page, and the two sets of cases have drifted apart.
+```
+python3.12 -m venv ~/.venvs/vip
+~/.venvs/vip/bin/pip install -r requirements.txt
+~/.venvs/vip/bin/python main.py --mode hybrid
+```
 
-Do not present these as working:
+Keep the environment at a short path: speech output failed from a very long folder path. If port 8765 is taken, add `--port 8766`. Open the address it prints.
 
-- The "Play clip" buttons in the debrief: no audio is recorded.
-- The "copy review link" button: the link is made up.
-- The Synthea record shown for a case is labelled in the code as an illustrative sample.
-- `voice/README.md` cites `docs/datasets.md`, which is not in the repo.
+Tests, from the repo root: `python3 -m unittest discover -s voice/tests`
 
-Also: the 3D avatars are noted in the code as free for **non-commercial** use only, and they load from the internet, so the full visual demo is not offline.
+## Before submitting, in order
 
-## Next steps, in order
-
-1. Agree that `voice-visuals` is the branch to build on.
-2. Set up the engine on the demo machine and hold a full spoken consultation with a headset.
-3. Record the backup video.
-4. Add pain site, severity, surgery and "what do you think is going on" answers; fix the exercise false match.
-5. Point the scripted evaluation at the page's cases and run a long (15-minute) consultation.
-6. Make the voice emotion more audible.
-7. Have a medically trained mentor check the two chest-pain cases.
-8. Only then: history extraction or a case creator. Extraction is likely the cheaper one, since the engine already tracks which facts were told and their history section.
+1. Fix the two matching bugs.
+2. Headset test; try `--whisper base.en` if mishearing continues.
+3. Record the demo: Klaus and Ingrid answering the same questions.
+4. Medical mentor check of both chest-pain cases.
+5. Listen to the voice emotion and adjust.
+6. One 15-minute consultation.
