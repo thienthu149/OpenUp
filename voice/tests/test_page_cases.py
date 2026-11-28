@@ -62,6 +62,11 @@ class PageCases(unittest.TestCase):
                     for f in t.hold:                    # once told, never taken back
                         self.assertNotIn(f.id, told, f"{pid} seed {seed}: {f.id} told, then held back")
 
+    def test_guarded_answers_are_said_word_for_word(self):
+        t = Patient(CASES["klaus"]).evaluate("Do you smoke?")
+        self.assertTrue(t.exact)
+        self.assertEqual(t.scripted, "Now and then.")
+
     def test_voice_changes_with_the_situation(self):
         p = Patient(CASES["klaus"])
         self.assertEqual(p.evaluate("Do you smoke?").voice, "guarded")

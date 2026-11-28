@@ -669,8 +669,8 @@ class Engine:
                         asyncio.create_task(self._commit(r, user_msg))]
             try:
                 t_llm = time.perf_counter()
-                use_llm = self.llm is not None and (self.args.mode == "llm" or
-                                                    (self.args.mode == "hybrid" and turn.kind != "facts"))
+                use_llm = self.llm is not None and not turn.exact and (
+                    self.args.mode == "llm" or (self.args.mode == "hybrid" and turn.kind != "facts"))
                 if use_llm:
                     chunker = Chunker(p.case.first)
                     first = True
@@ -917,7 +917,7 @@ async def run_script(args: argparse.Namespace) -> None:
         turn = p.evaluate(q)
         msg = {"role": "user", "content": p.turn_message(turn)}
         t = time.perf_counter(); first = None; reply = ""
-        if llm and (args.mode == "llm" or turn.kind != "facts"):
+        if llm and not turn.exact and (args.mode == "llm" or turn.kind != "facts"):
             ch = Chunker(p.case.first)
             async for d in llm.stream(history + [msg], args.max_tokens):
                 first = first or (time.perf_counter() - t)

@@ -130,6 +130,11 @@ class Turn:
     voice: str = "neutral"     # how this reply should sound, see voice_style()
 
     @property
+    def exact(self) -> bool:
+        """A purely guarded answer: say the case's words, so the model can't invent a half-truth."""
+        return self.kind == "facts" and bool(self.hold) and not self.share
+
+    @property
     def scripted(self) -> str:
         """The deterministic reply, used in scripted mode and as a reference."""
         if self.kind != "facts":
@@ -248,7 +253,9 @@ Why you are here: {c.referral}{said}
 
 How you talk:
 - Like a real person speaking, not writing. Usually one or two short sentences, under 35 words.
-- Plain everyday words and contractions. Use the odd filler like "um", "well" or "I mean", and it's fine to repeat words. Never sound polished or formal.
+- Plain everyday words and contractions. Never sound polished or formal.
+- Most replies have no filler at all. Now and then, start with "um" or "well". Never end a reply with "I mean" or "you know".
+- Add nothing to a fact: no extra amounts, times, feelings or examples.
 - Never use a medical term the doctor hasn't said first. No lists, no stage directions, no asterisks, no emojis. Don't start with your name. No swearing or slang that could offend.
 - React to how the doctor treats you, in character.
 

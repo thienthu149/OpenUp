@@ -117,13 +117,16 @@ async def amain(args):
                             ollama="http://127.0.0.1:11434", cpu_only=args.cpu_only, num_ctx=4096, max_tokens=90,
                             history_turns=24, whisper=args.whisper, stt_threads=6, voice="en_GB-alan-medium",
                             silence_ms=900, pause_ms=250, hold_ms=700, no_barge_in=False, input_device=None,
-                            output_device=None, host="127.0.0.1", port=8765, no_web=True, verbose=False)
+                            output_device=None, host="127.0.0.1", port=8765, no_web=True, verbose=False,
+                            cases=args.cases)
     eng = main.Engine(ns)
     student = Student(STEPS)
     student.audio("warm up")
     done = threading.Event()
     run = asyncio.create_task(eng.run())
     while not getattr(eng, "vad_worker", None) or not eng.listening:
+        if run.done():
+            run.result()                      # surface a start-up error instead of waiting forever
         await asyncio.sleep(0.1)
     threading.Thread(target=student.run, args=(eng.vad_worker.frames, eng, done), daemon=True).start()
     while not done.is_set():
@@ -146,6 +149,7 @@ if __name__ == "__main__":
     ap.add_argument("--mode", default="auto")
     ap.add_argument("--model", default="gemma3:4b")
     ap.add_argument("--whisper", default="tiny.en")
+    ap.add_argument("--cases", default=str(Path(main.HERE) / "cases.json"))
     ap.add_argument("--cpu-only", action="store_true")
     a = ap.parse_args()
     for s in (sys.stdout, sys.stderr):
