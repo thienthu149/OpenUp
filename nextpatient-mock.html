@@ -2153,7 +2153,7 @@ function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(
 function engCase(){
   const p=P();
   return{id:pid,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
-    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
+    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,hello:p.hello,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
     facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:topicOf(f),label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
 function engControls(){

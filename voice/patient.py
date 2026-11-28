@@ -34,7 +34,10 @@ CUES = {
     "composed": (3, "They seem calm and interested. That helps."),
 }
 
+INTRO = re.compile(r"my name is|i['’]?m (dr|doctor|sam|one of|a (medical )?student)|i am (dr|doctor|a (medical )?student)|nice to meet|is it (ok|okay|alright) if|may i ask|^\s*(hi|hello|good (morning|afternoon|evening))\b", re.I)
+
 DEFAULT_LINES = {
+    "hello": "Hello. Yes, go ahead.",
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
     "fall": ["I'm not sure what you mean.", "Could you ask that a different way?", "I don't know."],
     "deflect": "I'd rather not get into that.", "bye": "Thank you, doctor.",
@@ -131,7 +134,7 @@ class Turn:
     share: list[Fact]          # facts the patient tells honestly now
     repeat: list[Fact]         # subset of share that was already told earlier (must stay identical)
     hold: list[Fact]           # facts asked about but held back (guarded answer)
-    kind: str                  # "facts" | "jargon" | "warm" | "none"
+    kind: str                  # "facts" | "hello" | "jargon" | "warm" | "none"
     line: str                  # scripted fallback line for jargon/warm/none
     notes: list[str]           # the patient's inner reactions (for the debrief)
     states: dict[str, str]     # fact states after this turn
@@ -142,8 +145,8 @@ class Turn:
 
     @property
     def exact(self) -> bool:
-        """A purely guarded answer: say the case's words, so the model can't invent a half-truth."""
-        return self.kind == "facts" and bool(self.hold) and not self.share
+        """A purely guarded answer or a hello: say the case's words, so the model can't invent anything."""
+        return self.kind == "hello" or (self.kind == "facts" and bool(self.hold) and not self.share)
 
     @property
     def scripted(self) -> str:
@@ -245,7 +248,10 @@ class Patient:
                     notes.append(f"Not ready to be honest about {f.topic.lower()}.")
             if not hits:
                 fall = c.lines.get("fall") or DEFAULT_LINES["fall"]
-                kind, line = ("warm", c.lines["warm"]) if emp else ("none", fall[self.turns % len(fall)])
+                if INTRO.search(t):                  # an introduction deserves a hello, not "what do you mean?"
+                    kind, line = "hello", c.lines["hello"]
+                else:
+                    kind, line = ("warm", c.lines["warm"]) if emp else ("none", fall[self.turns % len(fall)])
         return Turn(text=t, delta=d, trust=trust, emp=emp, jargon=jar, judge=judge, open=opn,
                     closed=not opn and bool(CLOSED.search(t)), share=share, repeat=repeat, hold=hold, kind=kind,
                     line=line, notes=[n for n in notes if n], states=st, revealed=revealed,
@@ -307,6 +313,8 @@ What you are allowed to say:
             parts.append(f'HOLD BACK the truth about {f.topic.lower()}. Only say something like: "{f.hides or c.lines["deflect"]}"')
         if turn.kind == "jargon":
             parts.append(f'The doctor used a medical word you don\'t understand. Say so, like: "{turn.line}"')
+        elif turn.kind == "hello":
+            parts.append(f'The doctor is introducing themselves. Greet them, like: "{turn.line}"')
         elif turn.kind == "warm":
             parts.append(f'Nothing new to tell. Respond to their kindness, like: "{turn.line}"')
         elif turn.kind == "none":

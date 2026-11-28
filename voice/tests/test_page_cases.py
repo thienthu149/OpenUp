@@ -95,6 +95,18 @@ class PageCases(unittest.TestCase):
         self.assertEqual(p.trust, turn.trust - 4)
         self.assertTrue(any("frowning" in n for n in p.evaluate("Any allergies?").notes))
 
+    def test_an_introduction_gets_a_hello(self):
+        intros = ("Hello, my name is Sam, I'm a medical student. Is it okay if I ask you some questions?",
+                  "Good morning.", "I’m one of the doctors, nice to meet you.")
+        for pid, case in CASES.items():
+            for q in intros:
+                t = Patient(case).evaluate(q)
+                self.assertEqual((t.kind, t.scripted, t.exact), ("hello", case.lines["hello"], True), f"{pid}: {q}")
+
+    def test_a_hello_with_a_question_still_answers_the_question(self):
+        t = Patient(CASES["klaus"]).evaluate("Hello, I'm Sam. What brings you in today?")
+        self.assertEqual([f.id for f in t.share], ["complaint"])
+
     def test_guarded_answers_are_said_word_for_word(self):
         t = Patient(CASES["klaus"]).evaluate("Do you smoke?")
         self.assertTrue(t.exact)

@@ -21,6 +21,7 @@
   "judge": "",
   "lines": {
    "open": "Evening, doc. Honestly, it’s probably nothing. My wife made me come.",
+   "hello": "Klaus. Go ahead, fire away.",
    "warm": "Appreciate that. Go on then, ask away.",
    "jargon": "Angi-what? I drive trucks, doc. Normal words, please.",
    "fall": [
@@ -258,6 +259,7 @@
   "judge": "",
   "lines": {
    "open": "Hello. Sorry. I’m a bit nervous. I’ve been reading things online.",
+   "hello": "Yes, of course. Ingrid. Sorry, yes.",
    "warm": "Thank you. Sorry, I just get worked up.",
    "jargon": "What does that mean? Is that serious? Please just tell me.",
    "fall": [
@@ -495,6 +497,7 @@
   "judge": "",
   "lines": {
    "open": "Hey. Sorry, I’ve got a lecture at 2. I basically just need a new inhaler.",
+   "hello": "Jonas. Sure, go ahead.",
    "warm": "Okay. Thanks, yeah.",
    "jargon": "Broncho-what? Sorry, I study engineering, not medicine.",
    "fall": [
@@ -688,6 +691,7 @@
   "judge": "calm down|don'?t shout|lower your voice|security|be patient|everyone has to wait",
   "lines": {
    "open": "Finally! Are you a doctor? Four hours. FOUR HOURS. Nobody tells us anything!",
+   "hello": "Marco. Rossi. Yes, sit, whatever. Just help him.",
    "warm": "Okay. …Okay. Thank you for saying that.",
    "jargon": "Don’t give me hospital words. Is his arm broken or not?",
    "fall": [
