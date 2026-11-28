@@ -109,6 +109,7 @@ class VADConfig:
     silence_ms: int = 900       # silence that ends the turn ("let me finish")
     preroll_ms: int = 300       # audio kept from before speech started
     max_utterance_s: float = 25.0
+    echo_tail_ms: int = 500     # half-duplex only: keep ignoring the mic this long after the patient's audio stops
 
 
 class VADWorker(threading.Thread):
@@ -129,6 +130,7 @@ class VADWorker(threading.Thread):
         resume_run = 0
         buf: list[np.ndarray] = []
         last_voice = time.monotonic()
+        deaf_ms = 0.0
         while not self.stop_flag.is_set():
             try:
                 frame = self.frames.get(timeout=0.25)
@@ -141,9 +143,17 @@ class VADWorker(threading.Thread):
                 self.vad.reset()
                 continue
             talking = self.agent_audio.is_set()
-            if talking and not self.barge_in:      # half-duplex: ignore the mic while the patient speaks
-                pre.clear(); voiced_ms = 0
-                continue
+            if not self.barge_in:                  # half-duplex: ignore the mic while the patient speaks
+                if talking:
+                    deaf_ms = cfg.echo_tail_ms
+                if talking or deaf_ms > 0:         # and just after, while the room and sound card still carry it
+                    if not talking:
+                        deaf_ms -= FRAME_MS
+                    if in_speech:                  # the student was mid-sentence when the patient started
+                        self.emit("end", last_voice)
+                    in_speech = paused = False; buf = []; pre.clear(); voiced_ms = 0
+                    self.vad.reset()
+                    continue
             p = self.vad(frame)
             now = time.monotonic()
             if not in_speech:
@@ -844,6 +854,13 @@ class Engine:
         self.loop = asyncio.get_running_loop()
         await self.load()
         self.out_dev = pick_device(a.output_device, "output")
+        if not a.text and not a.no_barge_in and not getattr(a, "barge_in", False):
+            import sounddevice as sd
+            name = sd.query_devices(self.out_dev, "output")["name"]
+            if "speaker" in name.lower():          # no echo cancellation: open speakers would interrupt the patient
+                a.no_barge_in = True
+                print(f"  playing through '{name}': voice interruptions are off so the patient can't hear itself.\n"
+                      "  Plug in headphones and restart to interrupt by voice (or force it with --barge-in).", flush=True)
         frames: "queue.Queue[np.ndarray]" = queue.Queue()
         mic = None
         if not a.text:
@@ -972,6 +989,7 @@ def main() -> None:
     ap.add_argument("--silence-ms", type=int, default=900, help="quiet time that ends your turn")
     ap.add_argument("--pause-ms", type=int, default=250, help="quiet time after which a reply is prepared")
     ap.add_argument("--hold-ms", type=int, default=700, help="extra wait when you trail off with 'and…'")
+    ap.add_argument("--barge-in", action="store_true", help="allow voice interruptions even on open speakers")
     ap.add_argument("--no-barge-in", action="store_true", help="ignore the mic while the patient speaks (laptop speakers)")
     ap.add_argument("--input-device", help="mic index or name part (see --list-devices)")
     ap.add_argument("--output-device", help="speaker index or name part")

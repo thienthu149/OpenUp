@@ -1972,11 +1972,11 @@ function engStart(){
   ENG.live=false;ENG.muted=false;ENG.r=null;ENG.last=null;
   engSend({type:'mute',on:false});engSend({type:'start',case:engCase()});
   $('#status').textContent='Connecting';
-  $('#toast').textContent='Local voice engine on. Just talk; you can interrupt. Headphones stop the patient hearing themselves.';
+  $('#toast').textContent=ENG.info&&ENG.info.barge_in===false?'Local voice engine on. Wait for the patient to finish, then talk. Use headphones to interrupt by voice.':'Local voice engine on. Just talk; you can interrupt.';
 }
 function engMute(){
   ENG.muted=!ENG.muted;engSend({type:'mute',on:ENG.muted});engControls();
-  $('#toast').textContent=ENG.muted?'Microphone muted. You can still type.':'Listening. Just talk; you can interrupt.';
+  $('#toast').textContent=ENG.muted?'Microphone muted. You can still type.':'Listening.';
 }
 /* lips and gestures follow the sentence the engine is playing (timing is estimated) */
 function engStopLips(){const r=ENG.r;if(r){r.timers.forEach(clearTimeout);r.timers=[]}rigTalk(false);av3Hush()}

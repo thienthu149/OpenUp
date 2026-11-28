@@ -116,7 +116,7 @@ async def amain(args):
     ns = argparse.Namespace(case=args.case, text=False, script=None, mode=args.mode, model=args.model,
                             ollama="http://127.0.0.1:11434", cpu_only=args.cpu_only, num_ctx=4096, max_tokens=90,
                             history_turns=24, whisper=args.whisper, stt_threads=6, voice="en_GB-alan-medium",
-                            silence_ms=900, pause_ms=250, hold_ms=700, no_barge_in=False, input_device=None,
+                            silence_ms=900, pause_ms=250, hold_ms=700, no_barge_in=False, barge_in=True, input_device=None,
                             output_device=None, host="127.0.0.1", port=8765, no_web=True, verbose=False,
                             cases=args.cases)
     eng = main.Engine(ns)
