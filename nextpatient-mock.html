@@ -358,6 +358,46 @@ h1 em{font-style:italic}
 .dlg input,.dlg select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 .dlg .row{justify-content:flex-start;margin-top:12px}
 @media(max-width:600px){.vibe{right:110px;bottom:8px}.vibe span{font-size:12px;padding:4px 9px}.cam{width:96px;bottom:8px}}
+
+/* ---------- consultation as a video call ---------- */
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);height:100%}
+.call{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;background:#0b0f16;padding:12px 12px 0;gap:0}
+.call .stage{border-radius:16px;min-height:300px}
+.controls{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:10px 4px;color:#e9eef5}
+.ctl{display:grid;justify-items:center;gap:4px;min-width:68px;min-height:60px;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:12px;font-weight:600;transition:background .15s}
+.ctl:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.ctl:disabled{opacity:.4;cursor:default}
+.ctl .slash,.ctl .i-play{display:none}
+#mic[aria-pressed=false],#camBtn[aria-pressed=false]{color:#ff8a7a}
+#mic[aria-pressed=false] .slash,#camBtn[aria-pressed=false] .slash{display:inline}
+#mic[aria-pressed=true]{animation:none}
+#pauseBtn[aria-pressed=true]{background:#ffc94d;color:#17130a}
+#pauseBtn[aria-pressed=true] .i-play{display:inline}
+#pauseBtn[aria-pressed=true] .i-pause{display:none}
+#chatTab[aria-pressed=true],#notesTab[aria-pressed=true]{background:rgba(255,255,255,.14)}
+.ctl.end{background:#c93a2c;color:#fff;min-width:96px}
+.ctl.end:hover{background:#b12f22}
+.controls .sep{width:1px;height:32px;background:rgba(255,255,255,.16);margin:0 4px}
+.panelside{display:grid;grid-template-rows:minmax(0,1fr);min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.panelside>[hidden]{display:none}
+.panelside .right{border:0}
+.panelside .bar{grid-template-columns:minmax(0,1fr) auto}
+.notespane{overflow:auto}
+.notespane .notes{min-height:100%;align-content:start}
+.notespane .ntabs{flex-wrap:wrap;overflow:visible}
+.notespane textarea{min-height:240px}
+.cam{width:168px;border-radius:12px;background:#1b222e}
+.cam video{aspect-ratio:4/3}
+.cam .you{display:none}
+.cam.off video{display:none}
+.cam.off .you{display:grid;place-items:center;aspect-ratio:4/3;font-weight:700;color:#cfd6df;position:static;background:none}
+.vibe{right:196px}
+.paused{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:20px;background:rgba(8,12,20,.78);color:#fff}
+.paused[hidden]{display:none}
+.paused strong{font-size:28px}
+.paused p{margin:0}
+@media(max-width:860px){.room{grid-template-columns:minmax(0,1fr);height:auto}.call .stage{height:380px}.panelside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.cam{width:104px}.vibe{right:128px}.ctl{min-width:56px;padding:8px 6px}.controls .sep{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
@@ -415,38 +455,52 @@ h1 em{font-style:italic}
         <div class="referral"><b>Referral note</b><p id="refText"></p></div>
         <div class="seg" id="mode"><button type="button" data-m="practice" aria-pressed="true">Practice<span>Hints, suggested questions, no time limit</span></button><button type="button" data-m="osce" aria-pressed="false">OSCE station<span>8 minutes, no hints, formal mark sheet</span></button></div>
         <div class="sheet" id="sheet" hidden><div class="row"><strong id="sheetTitle">Station 3</strong><strong>8 minutes</strong></div><p id="sheetTask"></p><p class="small mut" style="margin:0">You will be marked on a checklist, an examiner’s global rating and the patient’s own rating.</p></div>
-        <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>Watch their body language. It can be a clue.</li><li>Take notes in the sections below the patient. They become your handover.</li></ul></div>
+        <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>Watch their body language. It can be a clue.</li><li>Take notes with the Notes button. They become your handover.</li></ul></div>
       </div>
     </section>
 
     <!-- 2. CONSULTATION -->
     <section class="view room" data-v="room" hidden>
-      <div class="left">
+      <div class="call">
         <div class="stage">
           <div class="badge"><div class="live" id="status">Listening</div><div id="aiPill">Patient: scripted</div><div class="emotag" id="emoTag" data-f="calm" aria-live="polite"></div><div id="clock">00:00</div></div>
           <svg id="pat" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The patient, seated"></svg>
           <div class="av3d" id="av3d" aria-hidden="true"></div>
           <div class="avload" id="avLoad" hidden></div>
           <div class="vibe" id="vibe" aria-live="polite"></div>
-          <div class="cam" id="camBox" hidden><video id="selfcam" muted playsinline></video><span id="camLbl">Camera</span></div>
+          <div class="cam off" id="camBox"><video id="selfcam" muted playsinline></video><span class="you" aria-hidden="true">You</span><span id="camLbl">Camera off</span></div>
+          <div class="paused" id="pausedBox" hidden><strong>Paused</strong><p>The patient can’t hear you and the clock is stopped.</p><button class="btn" type="button" id="resumeBtn">Resume</button></div>
         </div>
-        <div class="notes">
+        <div class="controls" role="toolbar" aria-label="Call controls">
+          <button type="button" class="ctl" id="mic" aria-pressed="false" aria-label="Talk to the patient"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16"/></svg><span class="lbl">Mic off</span></button>
+          <button type="button" class="ctl" id="camBtn" aria-pressed="false" aria-label="Turn camera on"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/><path class="slash" d="M4 4l16 16"/></svg><span class="lbl">Start video</span></button>
+          <button type="button" class="ctl" id="pauseBtn" aria-pressed="false" title="Pause (P)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg><span class="lbl">Pause</span></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="ctl" id="chatTab" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Chat</span></button>
+          <button type="button" class="ctl" id="notesTab" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span class="lbl">Notes</span></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" class="ctl end" id="endBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c5-5 13-5 18 0l-2.5 2.5-3-1.5v-3a12 12 0 0 0-7 0v3l-3 1.5z"/></svg><span class="lbl">End and hand over</span></button>
+        </div>
+      </div>
+      <div class="panelside">
+        <div class="right" id="chatPane">
+          <div class="log" id="log" aria-live="polite"></div>
+          <div class="compose">
+            <div class="chips" id="chips"></div>
+            <div class="bar" id="form">
+              <input id="inp" aria-label="Say something to the patient" autocomplete="off" placeholder="Type a question">
+              <button class="btn" type="button" id="sendBtn">Send</button>
+            </div>
+            <div class="row"><span class="toast" id="toast" role="status">Press the mic and talk, or type.</span><span class="tools"><button class="ghost" id="aiBtn" type="button">Patient AI: off</button><button class="ghost" id="voiceBtn" type="button" aria-pressed="true">Patient voice on</button></span></div>
+          </div>
+        </div>
+        <div class="notespane" id="notesPane" hidden>
+          <div class="notes">
           <div class="row"><h3 style="margin:0">My notes</h3><span class="hint" id="wheels">✓ = covered in the conversation</span></div>
           <div class="ntabs" id="ntabs" role="tablist"></div>
           <textarea id="ntext" aria-label="Notes for this section"></textarea>
           <span class="hint" id="nhint"></span>
         </div>
-      </div>
-      <div class="right">
-        <div class="log" id="log" aria-live="polite"></div>
-        <div class="compose">
-          <div class="chips" id="chips"></div>
-          <div class="bar" id="form">
-            <button type="button" class="mic" id="mic" aria-pressed="false" aria-label="Talk to the patient"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M4 10a6 6 0 0 0 12 0M10 16v3" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
-            <input id="inp" aria-label="Say something to the patient" autocomplete="off" placeholder="Say something to the patient">
-            <button class="btn" type="button" id="sendBtn">Send</button>
-          </div>
-          <div class="row"><span class="toast" id="toast">Type, tap a suggestion, or press the mic and just talk. You can interrupt, and so can the patient.</span><span class="tools"><button class="ghost" id="aiBtn" type="button">Patient AI: off</button><button class="ghost" id="camBtn" type="button" aria-pressed="false">Camera off</button><button class="ghost" id="voiceBtn" type="button" aria-pressed="true">Patient voice on</button><button class="ghost" id="endBtn" type="button">End and hand over</button></span></div>
         </div>
       </div>
     </section>
@@ -1315,7 +1369,7 @@ function renderTabs(){
 /* ---------- FLOW ---------- */
 const ORDER=['rot','wait','room','hand','deb'];
 function go(v){
-  if(v!=='room'){if(ENG.on){if(S&&!S.ended)engSend({type:'end'});engStopLips();ENG.r=null;ENG.on=ENG.live=false;engControls()}if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
+  if(v!=='room'){resetPause();if(ENG.on){if(S&&!S.ended)engSend({type:'end'});engStopLips();ENG.r=null;ENG.on=ENG.live=false;engControls()}if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
   const i=ORDER.indexOf(v)-1;
   $('#steps').hidden=v==='rot';
@@ -1644,6 +1698,7 @@ function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=ENG.on?'Patient:
 /* ---------- THE CONVERSATION LOOP ---------- */
 function student(txt,cuesIn){
   txt=(txt||'').trim();if(!txt||!S||S.ended)return;
+  if(PAUSE.on){$('#inp').value=txt;$('#toast').textContent='Paused. Resume to send this.';return}
   if(ENG.on){
     if(ENG.live){engSend({type:'text',text:txt});resetTyping()}
     else{$('#inp').value=txt;$('#toast').textContent='The patient is still coming in. Send that again in a moment.'}
@@ -1658,7 +1713,7 @@ function student(txt,cuesIn){
   pump();
 }
 async function pump(){
-  if(!S||S.thinking||!S.queue.length||S.ended)return;
+  if(!S||S.thinking||!S.queue.length||S.ended||PAUSE.on)return;
   const s0=S,batch=S.queue.splice(0),says=batch.filter(b=>b.kind==='say');
   const ev=says.length?{kind:'say',text:says.map(b=>b.text).join(' '),cues:[...new Set(says.flatMap(b=>b.cues))]}:batch[batch.length-1];
   S.thinking=true;R.think=true;$('#status').textContent='Thinking';
@@ -1687,7 +1742,7 @@ async function pump(){
   pump();
 }
 function silenceWatch(){
-  if(ENG.on||!S||S.ended||SPEAK||S.thinking||S.queue.length)return;
+  if(PAUSE.on||ENG.on||!S||S.ended||SPEAK||S.thinking||S.queue.length)return;
   if(Date.now()-TY.last<3000||MIC.speaking)return;
   const lim=SILENCE_MS[pid]*(1+S.silences*.8);
   if(Date.now()-S.lastAct<lim||S.silences>=2)return;
@@ -1696,12 +1751,12 @@ function silenceWatch(){
   S.queue.push({kind:'silence',secs});pump();
 }
 function start(){
-  exam=mode==='osce';fresh();sec='open';$('#log').innerHTML='';resetTyping();
+  exam=mode==='osce';resetPause();PAUSE.count=0;sideTab('chat');fresh();sec='open';$('#log').innerHTML='';resetTyping();
   addMsg($('#log'),'sys','',P().name+' comes in and sits down.');
   ENG.on=ENG.ready;go('room');engControls();$('#status').textContent=idleStatus();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
   $('#clock').className=exam?'exam':'';
   clearInterval(tick);
-  const upd=()=>{const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
+  const upd=()=>{if(PAUSE.on)return;const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
   upd();tick=setInterval(upd,1000);
   const s0=S,[be]=baseLook();
   if(AV3.head)try{AV3.head.start();AV3.head.audioCtx.resume()}catch(e){}
@@ -1710,6 +1765,7 @@ function start(){
 }
 function endConsult(){
   if(!S||S.ended)return;
+  if(PAUSE.on)setPause(false);
   if(SPEAK)SPEAK.cancel();
   S.ended=true;S.queue=[];clearInterval(tick);S.dur=el();
   if(MIC.on)micStop();
@@ -1726,17 +1782,18 @@ const FACE_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/fa
 const CAM={on:false,fa:null,stream:null,hist:[],timer:0,awayDuringSpeech:0,speechSamples:0,awaySamples:0,mirrorAt:0,last:null};
 const EXPR={happy:'smiling',sad:'looked sad or concerned',angry:'looked annoyed, frowning',disgusted:'looked annoyed, frowning',fearful:'looked nervous',surprised:'looked surprised',neutral:'neutral face'};
 async function camStart(){
-  const btn=$('#camBtn');btn.textContent='Camera: starting…';
+  camUI(false,'Starting…');
   try{
     CAM.stream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:'user'},audio:false});
-    const v=$('#selfcam');v.srcObject=CAM.stream;await v.play();$('#camBox').hidden=false;$('#camLbl').textContent='Starting…';
+    const v=$('#selfcam');v.srcObject=CAM.stream;await v.play();camUI(true);
+    if(ENG.on){CAM.on=true;return}          /* voice engine: self-view only, nothing is analysed */
     if(!CAM.fa){const fa=await import(FACE_URL);await fa.nets.tinyFaceDetector.loadFromUri(FACE_MODELS);await fa.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODELS);await fa.nets.faceExpressionNet.loadFromUri(FACE_MODELS);CAM.fa=fa}
-    CAM.on=true;btn.textContent='Camera on';btn.setAttribute('aria-pressed','true');camLoop();
+    CAM.on=true;camLoop();
   }catch(e){camStop();$('#toast').textContent='Camera not available: '+((e&&e.message)||'blocked').slice(0,80)}
 }
 function camStop(){
   CAM.on=false;clearTimeout(CAM.timer);try{CAM.stream&&CAM.stream.getTracks().forEach(t=>t.stop())}catch(e){}CAM.stream=null;
-  $('#camBox').hidden=true;const b=$('#camBtn');b.textContent='Camera off';b.setAttribute('aria-pressed','false');
+  CAM.last=null;CAM.hist=[];camUI(false);
 }
 async function camLoop(){
   if(!CAM.on)return;
@@ -1753,7 +1810,7 @@ async function camLoop(){
   }catch(e){}
   CAM.hist.push(smp);CAM.hist=CAM.hist.filter(x=>Date.now()-x.t<20000);CAM.last=smp;
   if(SPEAK){CAM.speechSamples++;if(!smp.face||!smp.contact)CAM.awaySamples++;CAM.awayDuringSpeech=CAM.awaySamples/CAM.speechSamples}
-  $('#camLbl').textContent=smp.face?'Camera on':'Not in view';
+  $('#camLbl').textContent=smp.face?'You':'Not in view';
   /* the patient mirrors you, a little, like people do */
   const now=Date.now();
   if(S&&!S.ended&&now>CAM.mirrorAt){
@@ -1810,7 +1867,7 @@ async function micStart(){
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('#toast').textContent='Microphone blocked. Allow it in the browser to talk to the patient.';micStop()}};
   rec.onend=()=>{if(MIC.on)try{rec.start()}catch(x){}};
   try{rec.start()}catch(e){}
-  MIC.on=true;$('#mic').setAttribute('aria-pressed','true');$('#mic').setAttribute('aria-label','Stop talking');$('#toast').textContent='Listening. Just talk; pause when you’re done. Headphones stop the patient hearing themselves.';
+  MIC.on=true;micUI();$('#toast').textContent='Listening. Just talk; pause when you’re done. Headphones stop the patient hearing themselves.';
 }
 function micFlush(){
   const text=(MIC.fin||$('#inp').value||'').trim(),dur=MIC.t0?(Date.now()-MIC.t0)/1000:0,lv=MIC.lv;
@@ -1827,7 +1884,7 @@ function micStop(){
   MIC.on=false;clearTimeout(MIC.endT);clearInterval(MIC.lvT);try{MIC.rec&&MIC.rec.stop()}catch(e){}
   try{MIC.stream&&MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{MIC.ac&&MIC.ac.close()}catch(e){}
   MIC.rec=MIC.stream=MIC.ac=MIC.an=null;MIC.speaking=false;
-  $('#mic').setAttribute('aria-pressed','false');$('#mic').setAttribute('aria-label','Talk to the patient');
+  micUI();
 }
 
 /* ---------- PATIENT AI SETTINGS ---------- */
@@ -1905,7 +1962,7 @@ function debrief(){
   f.forEach(x=>{if(S.st[x.id]!=='told')PROG.misses[CASE.id+':'+x.id]=(PROG.misses[CASE.id+':'+x.id]||0)+1});
   saveProg();
   $('#debTitle').textContent='Debrief: '+p.name;
-  $('#debSub').textContent=`${exam?'OSCE station. ':'Practice. '}Consultation lasted ${mmss(S.dur||el())}. ${S.log.filter(l=>l.who==='s').length} questions asked.`;
+  $('#debSub').textContent=`${exam?'OSCE station. ':'Practice. '}Consultation lasted ${mmss(S.dur||el())}. ${S.log.filter(l=>l.who==='s').length} questions asked.${PAUSE.count?` Paused ${PAUSE.count}×.`:''}`;
   const sc=scoreStation();
   $('#figs').innerHTML=[[sc.res,`Station result (pass mark ${STATION.passMark}%)`,sc.res.toLowerCase()],[`${sc.pct}%`,'Checklist score',''],[`${sc.g}/5`,'Examiner global rating: '+GLOBAL[sc.g],''],[`${sc.pr}/5`,'Patient’s rating of you','hl'],[`${redOk}/${reds.length}`,'Red flags found','']].map(([b,s,c])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('#passNote').textContent=`Pass ${STATION.passMark}%, borderline ${STATION.borderline}–${STATION.passMark-1}%. Fixed for the demo; set by borderline regression once real cohort data exists.`;
@@ -1960,6 +2017,42 @@ function engBadge(){
   $('#engRetry').hidden=ENG.ready||!engUrl();
 }
 function idleStatus(){return ENG.on?(ENG.muted?'Mic muted':'Listening'):MIC.on?'Listening':'Your turn'}
+function micUI(){
+  const m=$('#mic'),on=ENG.on?!ENG.muted&&!PAUSE.on:MIC.on;
+  m.setAttribute('aria-pressed',String(on));
+  m.setAttribute('aria-label',ENG.on?(ENG.muted?'Unmute microphone':'Mute microphone'):MIC.on?'Stop talking':'Talk to the patient');
+  m.querySelector('.lbl').textContent=ENG.on?(ENG.muted?'Unmute':'Mute'):MIC.on?'Mic on':'Mic off';
+}
+function camUI(on,note){
+  const b=$('#camBtn');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Turn camera off':'Turn camera on');
+  b.querySelector('.lbl').textContent=on?'Stop video':'Start video';
+  $('#camBox').classList.toggle('off',!on);$('#camLbl').textContent=note||(on?'You':'Camera off');
+}
+function sideTab(t){$('#chatPane').hidden=t!=='chat';$('#notesPane').hidden=t!=='notes';$('#chatTab').setAttribute('aria-pressed',String(t==='chat'));$('#notesTab').setAttribute('aria-pressed',String(t==='notes'))}
+/* pause: nothing is heard, the patient's voice is held, and the clock stops */
+const PAUSE={on:false,at:0,count:0};
+function setPause(on){
+  if(!S||S.ended||PAUSE.on===on)return;
+  PAUSE.on=on;
+  if(on){
+    PAUSE.at=Date.now();PAUSE.count++;
+    if(ENG.on){engSend({type:'pause',on:true});engStopLips()}
+    else{PAUSE.mic=MIC.on;if(MIC.on)micStop();if(SPEAK)SPEAK.cancel()}
+  }else{
+    S.t0+=Date.now()-PAUSE.at;S.lastAct=Date.now();
+    if(ENG.on){engSend({type:'pause',on:false});engSend({type:'mute',on:ENG.muted})}
+    else{if(PAUSE.mic)micStart();pump()}
+  }
+  $('#pausedBox').hidden=!on;
+  const b=$('#pauseBtn');b.setAttribute('aria-pressed',String(on));b.querySelector('.lbl').textContent=on?'Resume':'Pause';
+  $('#mic').disabled=on;micUI();$('#status').textContent=on?'Paused':idleStatus();
+  if(on)$('#resumeBtn').focus();
+}
+function resetPause(){
+  if(PAUSE.on&&ENG.on)engSend({type:'pause',on:false});
+  PAUSE.on=false;$('#pausedBox').hidden=true;$('#mic').disabled=false;
+  const b=$('#pauseBtn');b.setAttribute('aria-pressed','false');b.querySelector('.lbl').textContent='Pause';
+}
 function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(m))}
 /* the page's case, in the shape voice/patient.py reads */
 function engCase(){
@@ -1969,14 +2062,11 @@ function engCase(){
     facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:f.label,label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
 function engControls(){
-  for(const id of ['#aiBtn','#camBtn','#voiceBtn'])$(id).hidden=ENG.on;
-  const m=$('#mic');
-  m.setAttribute('aria-pressed',ENG.on?String(!ENG.muted):String(MIC.on));
-  m.setAttribute('aria-label',ENG.on?(ENG.muted?'Unmute microphone':'Mute microphone'):'Talk to the patient');
-  renderAiPill();
+  for(const id of ['#aiBtn','#voiceBtn'])$(id).hidden=ENG.on;
+  micUI();renderAiPill();
 }
 function engStart(){
-  ENG.live=false;ENG.muted=false;ENG.r=null;ENG.last=null;
+  resetPause();ENG.live=false;ENG.muted=false;ENG.r=null;ENG.last=null;
   engSend({type:'mute',on:false});engSend({type:'start',case:engCase()});
   $('#status').textContent='Connecting';
   $('#toast').textContent=ENG.info&&ENG.info.barge_in===false?'Local voice engine on. Wait for the patient to finish, then talk. Use headphones to interrupt by voice.':'Local voice engine on. Just talk; you can interrupt.';
@@ -2084,6 +2174,15 @@ $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.p
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)student(b.dataset.q)});
 $('#ntabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sec=b.dataset.s;renderTabs();$('#ntext').focus()});
 $('#ntext').addEventListener('input',e=>{S.notes[sec]=e.target.value;const b=$(`#ntabs button[data-s="${sec}"]`);if(b)b.classList.toggle('has',!!e.target.value)});
+$('#pauseBtn').addEventListener('click',()=>setPause(!PAUSE.on));
+$('#resumeBtn').addEventListener('click',()=>setPause(false));
+$('#chatTab').addEventListener('click',()=>sideTab('chat'));
+$('#notesTab').addEventListener('click',()=>sideTab('notes'));
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||$('.view.room').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==='p')setPause(!PAUSE.on);else if(k==='m'&&!PAUSE.on)$('#mic').click();
+});
 $('#mic').addEventListener('click',()=>{if(ENG.on)return engMute();MIC.on?micStop():micStart()});
 $('#camBtn').addEventListener('click',()=>{CAM.on?camStop():camStart()});
 $('#aiBtn').addEventListener('click',openAi);

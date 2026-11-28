@@ -232,6 +232,7 @@ class Mic:
 
 class Player:
     """Speaker output fed from a queue of audio chunks. flush() silences it within one audio block."""
+    paused = False          # held, not dropped: playback carries on from the same spot
 
     def __init__(self, device: int | None, rate: int, on_chunk: Callable[[Any], None], on_drained: Callable[[], None],
                  agent_audio: threading.Event):
@@ -258,6 +259,8 @@ class Player:
 
     def _cb(self, outdata, frames, t, status) -> None:
         outdata.fill(0)
+        if self.paused:
+            return
         n, started, drained = 0, [], False
         with self.lock:
             while n < frames:
@@ -531,9 +534,21 @@ class Engine:
             self.voices[key] = PiperTTS(name, speed)
         return self.voices[key]
 
+    def set_pause(self, on: bool) -> None:
+        """The student paused: stop listening, drop a half-heard question and hold the patient's voice."""
+        if on:
+            self.cancel_spec()
+            self.carry_audio = None
+            self.muted.set()
+        else:
+            self.muted.clear()
+        if self.player:
+            self.player.paused = on
+
     # ---- session lifecycle ----
     async def start_session(self, case: Case) -> None:
         await self.stop_session(say_bye=False)
+        self.set_pause(False)
         self.patient = Patient(case)
         self.history = [{"role": "system", "content": self.patient.system_prompt(opening=True)}]
         self.tts = await asyncio.to_thread(self.voice, case)
@@ -553,6 +568,7 @@ class Engine:
 
     async def stop_session(self, say_bye: bool = True) -> None:
         self.listening = False
+        self.set_pause(False)
         self.cancel_spec()
         if self.reply and self.reply.task and not self.reply.task.done():
             self.reply.task.cancel()
@@ -830,6 +846,8 @@ class Engine:
                     await self.typed(str(msg.get("text", "")))
                 elif t == "mute":
                     (self.muted.set if msg.get("on") else self.muted.clear)()
+                elif t == "pause":
+                    self.set_pause(bool(msg.get("on")))
                 elif t == "end":
                     await self.stop_session(say_bye=True)
         finally:
