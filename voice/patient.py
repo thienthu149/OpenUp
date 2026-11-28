@@ -30,6 +30,7 @@ CUES = {
     "unsettled": (-2, "The doctor looks unsure, and that worries me."),
     "away": (-3, "They are hardly looking at me."),
     "smile_distress": (-5, "Why are they smiling? This isn't funny."),
+    "smile": (2, "They have a friendly smile. That helps."),
     "composed": (3, "They seem calm and interested. That helps."),
 }
 
