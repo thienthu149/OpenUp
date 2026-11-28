@@ -62,6 +62,23 @@ class PageCases(unittest.TestCase):
                     for f in t.hold:                    # once told, never taken back
                         self.assertNotIn(f.id, told, f"{pid} seed {seed}: {f.id} told, then held back")
 
+    def test_family_history_is_not_confused_with_past_history(self):
+        for pid in ("klaus", "weber", "jonas"):
+            p = Patient(CASES[pid])
+            for _ in range(2):                        # also when it was already told
+                t = p.evaluate("Do you have a family history of heart problems?")
+                p.apply(t)
+                self.assertEqual([f.id for f in t.share], ["family"], pid)
+
+    def test_words_that_merely_contain_a_keyword_do_not_match(self):
+        t = Patient(CASES["klaus"]).evaluate("Oh, we're guarded, apparently.")
+        self.assertNotIn("family", [f.id for f in t.share + t.hold])
+
+    def test_past_history_questions_still_work(self):
+        for q in ("Any past illnesses?", "Have you been diagnosed with anything before?", "Any medical history?"):
+            t = Patient(CASES["klaus"]).evaluate(q)
+            self.assertIn("pmh", [f.id for f in t.share], q)
+
     def test_guarded_answers_are_said_word_for_word(self):
         t = Patient(CASES["klaus"]).evaluate("Do you smoke?")
         self.assertTrue(t.exact)

@@ -97,7 +97,7 @@
     "label": "High blood pressure",
     "sec": "pmh",
     "req": 0,
-    "kw": "past|before|history|illness|operation|hospital|condition|diagnosed",
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|operation|hospital|condition|diagnosed)",
     "says": "Blood pressure, they said. Two years ago. Otherwise fit as a fiddle.",
     "hides": "",
     "red": false
@@ -130,7 +130,7 @@
     "label": "Father had heart attack",
     "sec": "fh",
     "req": 20,
-    "kw": "family|father|mother|parent|run in|brother|sister|relative",
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad|brothers?|sisters?|relatives?)\\b|\\brun in\\b",
     "says": "My dad had a heart attack at 60. Didn’t stop him complaining for another twenty years.",
     "hides": "Everyone’s got something, haven’t they?",
     "red": true
@@ -334,7 +334,7 @@
     "label": "High blood pressure",
     "sec": "pmh",
     "req": 0,
-    "kw": "past|before|history|illness|operation|hospital|condition|diagnosed",
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|operation|hospital|condition|diagnosed)",
     "says": "High blood pressure, two years ago. And a lot of headaches, but that’s the children.",
     "hides": "",
     "red": false
@@ -367,7 +367,7 @@
     "label": "Father had heart attack",
     "sec": "fh",
     "req": 0,
-    "kw": "family|father|mother|parent|run in|brother|sister|relative",
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad|brothers?|sisters?|relatives?)\\b|\\brun in\\b",
     "says": "My father died of a heart attack. He was 61. I’m 58.",
     "hides": "",
     "red": true
@@ -571,7 +571,7 @@
     "label": "Intensive care at 16",
     "sec": "pmh",
     "req": 30,
-    "kw": "past|before|history|illness|hospital|intensive|admitted|condition|ever been",
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|hospital|intensive|admitted|condition|ever been)",
     "says": "Asthma since I was a kid. I was in intensive care once, when I was 16.",
     "hides": "Just asthma, since I was a kid.",
     "red": true
@@ -604,7 +604,7 @@
     "label": "Mum has asthma",
     "sec": "fh",
     "req": 0,
-    "kw": "family|mother|father|parent|run in|\\bmum\\b|\\bdad\\b",
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad)\\b|\\brun in\\b",
     "says": "My mum has asthma. Dad has hay fever.",
     "hides": "",
     "red": false

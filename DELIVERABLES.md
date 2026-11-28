@@ -4,7 +4,7 @@ Updated 29 November 2026.
 
 **What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**Evidence:** 19 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; and one short spoken session on a MacBook (13 turns, built-in mic and speakers).
+**Evidence:** 22 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; and one short spoken session on a MacBook (13 turns, built-in mic and speakers).
 
 ## Short answer
 
@@ -17,7 +17,7 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 | Believable medical background story | **Met** | Klaus and Ingrid have 18 facts each, including pain site, severity and surgery | Not checked by a clinician. The three newest answers were drafted by an AI assistant |
 | Speaks and understands English | **Met, with errors** | Spoken session worked end to end | Several questions were misheard (`tiny.en` model, laptop mic, people talking nearby) |
 | Distinct personality, emotion in the voice | **Met for personality; voice needs a listen** | Same case, clearly different patients. Pitch, pace and loudness now follow the situation | Nobody has judged by ear whether the emotion is audible enough |
-| Flowing conversation, facts only when asked | **Mostly met** | Smoking and medication stay guarded until trust builds; an admitted fact is never taken back | Two matching bugs below. On laptop speakers you cannot interrupt by voice |
+| Flowing conversation, facts only when asked | **Mostly met** | Smoking and medication stay guarded until trust builds; an admitted fact is never taken back | Matching is by keywords, so unusual phrasing can miss. On laptop speakers you cannot interrupt by voice |
 | Working demo (recording or live) | **Partly** | Live run works | **No recording yet** |
 
 ## Nice to have
@@ -40,8 +40,6 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 
 ## Known problems
 
-- "Apparently" triggers the family-history fact, because the keyword `parent` matches inside it.
-- "Do you have a family history of heart problems?", asked after that fact is already told, answers with past history (blood pressure) instead.
 - Open speakers: voice interruption turns itself off so the patient cannot hear itself (only when the device name contains "speaker"). Use a headset to interrupt.
 - A loud room gets transcribed as questions. Use a close headset mic and mute between questions.
 - With the engine on, camera cues, patient-initiated interruptions and the Claude patient option are off.
@@ -66,9 +64,8 @@ Tests, from the repo root: `python3 -m unittest discover -s voice/tests`
 
 ## Before submitting, in order
 
-1. Fix the two matching bugs.
-2. Headset test; try `--whisper base.en` if mishearing continues.
-3. Record the demo: Klaus and Ingrid answering the same questions.
-4. Medical mentor check of both chest-pain cases.
-5. Listen to the voice emotion and adjust.
-6. One 15-minute consultation.
+1. Headset test; try `--whisper base.en` if mishearing continues.
+2. Record the demo: Klaus and Ingrid answering the same questions.
+3. Medical mentor check of both chest-pain cases.
+4. Listen to the voice emotion and adjust.
+5. One 15-minute consultation.
