@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIP iPad Mockup</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mut:#647383;--line:#dde3ea;--acc:#0f766e;--accs:#e3f3f1;--warn:#b45309;--warns:#fdf1e1;--bad:#b91c1c;--bads:#fdeaea;--good:#15803d;--goods:#e8f6ec}
+:root{--bg:#f0f8fa;--card:#fff;--ink:#12333f;--mut:#475569;--line:#d3e6ec;--acc:#0e7490;--accs:#e0f4f9;--warn:#b45309;--warns:#fdf1e1;--bad:#b91c1c;--bads:#fdeaea;--good:#15803d;--goods:#e8f6ec}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#1b222b;height:100vh;overflow:hidden;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+body{background:#1b222b;height:100vh;overflow:hidden;font:15px/1.5 "Noto Sans",-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 #stage{position:absolute;left:50%;top:50%;width:1194px;height:862px;transform-origin:center}
 #ipad{position:absolute;inset:0 0 28px 0;background:#0b0d10;border-radius:48px;padding:22px;box-shadow:0 30px 80px #0008,inset 0 0 0 2px #333a44}
 #cam{position:absolute;left:50%;top:8px;width:8px;height:8px;border-radius:50%;background:#222a35}
@@ -51,6 +53,36 @@ input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padd
 .quote{cursor:pointer;color:var(--acc);font-size:13px;text-decoration:underline dotted}
 .big{font-size:38px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+/* ---- polish ---- */
+h1,h2,h3,.big,header h1,.ring b{font-family:Figtree,"Noto Sans",sans-serif;letter-spacing:-.01em}
+header h1{font-size:19px}
+button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background-color .18s,border-color .18s,box-shadow .18s,transform .12s}
+button:active{transform:scale(.97)}
+button.pri:hover{background:#155e75;border-color:#155e75}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;position:relative}
+.chips button{min-height:40px}
+:focus-visible{outline:3px solid #0891b2;outline-offset:2px}
+input,textarea,select{min-height:44px}select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;color:var(--ink)}
+.card{box-shadow:0 1px 2px #12333f0a,0 6px 18px #12333f0a}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.steps{display:flex;gap:8px;padding:8px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.steps span{flex:1;font-size:12px;color:var(--mut);border-top:4px solid var(--line);border-radius:3px;padding-top:4px}
+.steps span.done{border-color:#67c5d9}.steps span.now{border-color:var(--acc);color:var(--acc);font-weight:600}
+.avatar-init{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accs);color:var(--acc);margin-bottom:10px}
+.sel .avatar-init{background:var(--acc);color:#fff}
+.chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.msg{animation:in .2s ease-out;border:1px solid var(--line)}.msg.s{border-color:#bde3ee;border-bottom-right-radius:4px}.msg:not(.s){border-bottom-left-radius:4px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ring{position:relative;width:104px;height:104px;flex:none}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px}
+.score{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.item .tag{display:inline-flex;align-items:center;gap:4px;height:26px;min-width:92px}
+.item .tag .ico{width:14px;height:14px}
+.only-missed .item.ok{display:none}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#clips{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.badge{z-index:2}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -113,8 +145,22 @@ const screen_=$("screen");
 const pIdx=()=>Object.keys(PERSONAS).indexOf(S.persona);
 const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PATHS={
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  send:'<path d="M4 12l16-8-6 16-3-6z"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  cross:'<path d="M6 6l12 12M18 6L6 18"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>'
+};
+const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`;
+const STEPS=["Choose patient","Read brief","Interview","Write note","Feedback"];
+function stepOf(t){return /^Virtual/.test(t)?0:/^Candidate/.test(t)?1:/^Mr /.test(t)?2:/^Post/.test(t)?3:/^(Feedback|Transcript|Structured)/.test(t)?4:-1}
 function page(title,actions,body){
-  screen_.innerHTML=`<header><h1>${title}</h1>${actions}</header><main>${body}</main>`;
+  const n=stepOf(title);
+  const steps=n<0?"":`<nav class="steps" aria-label="Station progress">${STEPS.map((x,i)=>`<span class="${i<n?"done":i===n?"now":""}" ${i===n?'aria-current="step"':""}>${x}</span>`).join("")}</nav>`;
+  screen_.innerHTML=`<header><h1>${title}</h1>${actions}</header>${steps}<main>${body}</main>`;
 }
 function stopAll(){clearInterval(S.timer);cancelAnimationFrame(AV.raf);S.run++;if(window.speechSynthesis)speechSynthesis.cancel()}
 
@@ -123,7 +169,7 @@ function home(){
   stopAll();
   page("Virtual Interview Patient",`<button onclick="creator()">+ Case creator</button><button onclick="reliability()">Reliability</button>`,
   `<h2>Station: chest tightness</h2><p class="mut">Same man, same medical facts. Choose how he behaves.</p><br>
-   <div class="grid3">${Object.entries(PERSONAS).map(([k,p])=>`<button class="card pick ${k===S.persona?"sel":""}" onclick="S.persona='${k}';home()"><h3>${p.name}</h3><p class="sm mut">${p.desc}</p><br><span class="tag">${p.mood}</span></button>`).join("")}</div><br>
+   <div class="grid3">${Object.entries(PERSONAS).map(([k,p])=>`<button class="card pick ${k===S.persona?"sel":""}" aria-pressed="${k===S.persona}" onclick="S.persona='${k}';home()"><span class="avatar-init">${icon({stoic:"user",anxious:"alert",chatty:"chat"}[k])}</span><h3>${p.name}</h3><p class="sm mut">${p.desc}</p><br><span class="tag">${p.mood}</span></button>`).join("")}</div><br>
    <div class="card"><h3>Same question, three patients: "Do you smoke?"</h3>
    <div class="grid3 sm">${Object.values(PERSONAS).map((p,i)=>`<div><b>${p.name}</b><br>"${FACTS.find(f=>f.id==="smoke").a[i]}"</div>`).join("")}</div></div><br>
    <button class="pri" onclick="door()">Continue to station →</button>`);
@@ -151,16 +197,17 @@ function startTalk(){
   `<div class="talk">
     <div class="col">
       <div id="view"></div>
-      <label class="credit">Preview an expression:
+      <div class="tools"><label class="credit">Preview an expression:
         <select onchange="const [x,g]=this.value.split('|');emote(x,g,false)">
           ${[["neutral","rest"],["guarded","rest"],["wry","shrug"],["worried","wring"],["pain","chest"],["worried","arm"],["sheepish","head"],["sad","rest"],["cheerful","open"],["confused","shrug"]].map(([x,g])=>`<option value="${x}|${g}">${x}, ${g}</option>`).join("")}
         </select></label>
+        <button class="sm" onclick="$('files').click()">Load video clips</button><input type="file" id="files" accept="video/*" multiple hidden onchange="loadClips(this.files)"></div>
     </div>
     <div class="col card">
-      <div id="log"><p class="mut sm" id="hint">Greet the patient. Tap a suggestion, type, or use the mic button (it simulates speech).</p></div>
+      <div id="log" role="log" aria-live="polite"><p class="mut sm" id="hint">Greet the patient. Tap a suggestion, type, or use the mic button (it simulates speech).</p></div>
       <div class="chips">${SUGGEST.map((q,i)=>`<button onclick="ask(SUGGEST[${i}])">${esc(q)}</button>`).join("")}</div>
-      <div class="inputrow"><button class="pri" id="mic" onclick="mic()">🎙 Speak</button>
-        <input id="q" placeholder="Or type your question…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">Send</button></div>
+      <div class="inputrow"><button class="pri" id="mic" onclick="mic()">${icon("mic")}Speak</button>
+        <input id="q" aria-label="Type your question" placeholder="Or type your question…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">${icon("send")}Send</button></div>
     </div>
   </div>`);
   mountAvatar();
@@ -217,7 +264,7 @@ const AV={cur:{...EXPR.neutral},pose:[...POSE.rest],expr:"neutral",gesture:"rest
 
 function sceneSVG(){
   const blinds=Array.from({length:7},(_,i)=>`<rect x="26" y="${52+i*22}" width="104" height="5" fill="#f7f4ec" opacity=".85"/>`).join("");
-  return `<svg id="scene" viewBox="0 0 470 600" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%" role="img" aria-label="Patient seated in a GP consulting room">
+  return `<svg id="scene" viewBox="0 0 470 600" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%" role="img" aria-label="Patient seated in a GP consulting room">
   <defs>
     <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce9e7"/><stop offset="1" stop-color="#bfd3d1"/></linearGradient>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc4e4"/><stop offset="1" stop-color="#e9f2f7"/></linearGradient>
@@ -278,11 +325,24 @@ const HAND=m=>`<g transform="scale(${m} 1)"><path d="M-22-6c2-16 16-20 28-16l22 
 function mountAvatar(){
   cancelAnimationFrame(AV.raf);
   AV.expr=BASE[S.persona];AV.gesture="rest";AV.speaking=false;AV.cur={...EXPR[AV.expr]};AV.pose=[...POSE.rest];
-  $("view").innerHTML=sceneSVG()+`<div class="badge" id="state"></div>`;
+  $("view").innerHTML=sceneSVG()+`<video id="clips" muted loop playsinline></video><div class="badge" id="state"></div>`;
   $("handL").innerHTML=HAND(1);$("handR").innerHTML=HAND(-1);
   label();frame(performance.now());
 }
-function label(){const s=$("state");if(s)s.textContent=`${AV.speaking?"Speaking":AV.expr==="thinking"?"Thinking":"Listening"} · looks ${AV.expr==="thinking"?"thoughtful":AV.expr==="pain"?"in pain":AV.expr}`}
+/* optional photoreal mode: local clips named idle, talking, worried, pain… replace the drawing */
+const CLIPS={};
+function loadClips(files){
+  for(const f of files){const k=f.name.replace(/\.[^.]+$/,"").toLowerCase();if(CLIPS[k])URL.revokeObjectURL(CLIPS[k]);CLIPS[k]=URL.createObjectURL(f)}
+  showClip();
+}
+function showClip(){
+  const v=$("clips");if(!v)return;
+  const src=(AV.speaking&&CLIPS.talking)||CLIPS[AV.expr]||CLIPS.idle;
+  if(!src){v.style.display="none";return}
+  v.style.display="block";
+  if(v.dataset.src!==src){v.dataset.src=src;v.src=src;v.play().catch(()=>{})}
+}
+function label(){showClip();const s=$("state");if(s)s.textContent=`${AV.speaking?"Speaking":AV.expr==="thinking"?"Thinking":"Listening"} · looks ${AV.expr==="thinking"?"thoughtful":AV.expr==="pain"?"in pain":AV.expr}`}
 function emote(expr,gesture,speaking){AV.expr=expr;AV.gesture=gesture;AV.speaking=speaking;label()}
 
 function eye(cx,c,lid){
@@ -375,8 +435,8 @@ function send(){const i=$("q");ask(i.value);i.value=""}
 function mic(){
   const b=$("mic");if(b.classList.contains("rec"))return;
   const next=SUGGEST.slice(0,11).find(q=>{const r=reply(q);return !r.id||!S.asked.has(r.id)})||"Is there anything else?";
-  b.classList.add("rec");b.textContent="● Listening…";
-  setTimeout(()=>{if(!b.isConnected)return;b.classList.remove("rec");b.textContent="🎙 Speak";ask(next)},1100);
+  b.classList.add("rec");b.innerHTML=icon("mic")+"Listening…";
+  setTimeout(()=>{if(!b.isConnected)return;b.classList.remove("rec");b.innerHTML=icon("mic")+"Speak";ask(next)},1100);
 }
 
 /* ---------- 4. note ---------- */
@@ -418,11 +478,11 @@ function feedback(){
   const i=pIdx();
   page("Feedback",`<button onclick="structured()">Structured history</button><button onclick="transcript()">Transcript</button><button onclick="door()">Retry</button><button class="pri" onclick="home()">New patient</button>`,
   `<div class="grid2">
-    <div class="card"><span class="big">${pct}%</span> <span class="mut">${got} of ${max} points · suggested score, a teacher confirms</span>
+    <div class="card"><div class="score"><div class="ring" role="img" aria-label="Suggested score ${pct} percent"><svg width="104" height="104" viewBox="0 0 104 104" fill="none" stroke-width="10"><circle cx="52" cy="52" r="45" stroke="#d3e6ec"/><circle cx="52" cy="52" r="45" stroke="#0e7490" stroke-linecap="round" stroke-dasharray="${pct*2.827} 283"/></svg><b>${pct}%</b></div><div><h3>Suggested score</h3><p class="sm mut">${got} of ${max} points. A teacher confirms it.</p></div></div>
       ${doms.map(([d,g,m])=>`<div class="sm" style="margin-top:8px">${d} ${g}/${m}<div class="bar"><i style="width:${g/m*100}%"></i></div></div>`).join("")}</div>
     <div class="card"><h3>Communication</h3>${flags(comm)}<h3 style="margin-top:12px">Note check</h3>${S.note.s?flags(nf):'<p class="sm mut">No note written.</p>'}</div>
   </div><br>
-  <div class="card"><h3>Checklist</h3>${rows.map(r=>`<div class="item"><span class="tag ${r.at>=0?"g":"b"}">${r.at>=0?"✓ covered":"✗ missed"}</span><div><b>${r.item}</b> <span class="sm mut">· ${r.dom} · weight ${r.w}</span><br>
+  <div class="card" id="list"><div class="tools"><h3>Checklist</h3><button aria-pressed="false" onclick="const on=$('list').classList.toggle('only-missed');this.classList.toggle('on',on);this.setAttribute('aria-pressed',on)">Show missed only (${rows.filter(r=>r.at<0).length})</button></div>${rows.map(r=>`<div class="item ${r.at>=0?"ok":""}"><span class="tag ${r.at>=0?"g":"b"}">${icon(r.at>=0?"check":"cross")}${r.at>=0?"covered":"missed"}</span><div><b>${r.item}</b> <span class="sm mut">· ${r.dom} · weight ${r.w}</span><br>
     ${r.at>=0?`<span class="quote" onclick="transcript(${r.at})">${S.log[r.at].t} · "${esc(S.log[r.at].text)}"</span>`
     :`<span class="sm mut">${r.ids[0]==="greet"?"Say who you are before you start.":`He would have said: "${esc(FACTS.find(f=>f.id===r.ids[0]).a[i])}"`}</span>`}</div></div>`).join("")}</div>`);
 }
