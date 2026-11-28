@@ -408,7 +408,7 @@ h1 em{font-style:italic}
     <section class="view wait" data-v="wait" hidden>
       <div class="door">
         <div class="stagewall" id="bigDoorWrap"></div>
-        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span>Just talk. No setup needed.</span></div>
+        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span id="engState" role="status"></span><button class="ghost" type="button" id="engRetry" hidden>Check again</button></div>
       </div>
       <div class="side">
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
@@ -443,7 +443,7 @@ h1 em{font-style:italic}
           <div class="chips" id="chips"></div>
           <div class="bar" id="form">
             <button type="button" class="mic" id="mic" aria-pressed="false" aria-label="Talk to the patient"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M4 10a6 6 0 0 0 12 0M10 16v3" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
-            <input id="inp" autocomplete="off" placeholder="Say something to the patient">
+            <input id="inp" aria-label="Say something to the patient" autocomplete="off" placeholder="Say something to the patient">
             <button class="btn" type="button" id="sendBtn">Send</button>
           </div>
           <div class="row"><span class="toast" id="toast">Type, tap a suggestion, or press the mic and just talk. You can interrupt, and so can the patient.</span><span class="tools"><button class="ghost" id="aiBtn" type="button">Patient AI: off</button><button class="ghost" id="camBtn" type="button" aria-pressed="false">Camera off</button><button class="ghost" id="voiceBtn" type="button" aria-pressed="true">Patient voice on</button><button class="ghost" id="endBtn" type="button">End and hand over</button></span></div>
@@ -464,7 +464,7 @@ h1 em{font-style:italic}
           <label class="full"><span class="row">Your case presentation <button type="button" class="ghost" id="useNotes">Fill in from my notes</button></span><textarea id="hText" placeholder="58-year-old truck driver with chest tightness on exertion since Tuesday…"></textarea></label>
           <label><span id="hDxLabel">Most likely diagnosis</span><input id="hDx" placeholder="e.g. angina"></label>
           <label>What would you do next?<select id="hPlan"></select></label>
-          <div class="full row"><span class="note">In the real build the student says this out loud.</span><button class="btn" type="button" id="hSend">Present to Dr. Haddad</button></div>
+          <div class="full row"><span class="note">Type your presentation, or fill it in from your notes.</span><button class="btn" type="button" id="hSend">Present to Dr. Haddad</button></div>
         </div>
         <div class="att" id="attReply" hidden><div class="av">AH</div><div class="bubble" id="attA"></div></div>
         <div class="row" id="toDeb" hidden><span></span><button class="btn" id="debBtn">See your debrief</button></div>
@@ -1236,7 +1236,7 @@ function doorHTML(o){
 
 /* ---------- ROTATIONS VIEW ---------- */
 function renderRot(){
-  const doneN=Object.keys(PROG.done).length,total=CHAPTERS.reduce((a,c)=>a+c.cases.length,0);
+  const doneN=Object.keys(PROG.done).length,total=PLAYABLE.length;
   const best=Object.values(PROG.done).reduce((a,x)=>Math.max(a,x.trust),0);
   $('#stats').innerHTML=[[`${doneN}/${total}`,'Patients seen'],[best||'–','Best rapport'],[String(CHAPTERS.length),'Wards open']].map(([b,l])=>`<div><b>${esc(String(b))}</b><span>${esc(l)}</span></div>`).join('');
   $('#progBar').style.width=Math.round(doneN/total*100)+'%';
@@ -1254,9 +1254,9 @@ function renderRot(){
   $('#chapters').innerHTML=CHAPTERS.map((c,ci)=>{
     const locked=false;
     if(locked)return `<div class="ward locked"><span class="lk"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg></span><div><h2>${esc(c.name)}</h2><p>${esc(c.sub)}. ${esc(c.rule)}</p><div class="chips">${c.cases.map(x=>`<span>${esc(x.blurb||x.syn)}</span>`).join('')}</div></div></div>`;
-    const seen=c.cases.filter(x=>x.pid&&PROG.done[x.pid]).length;
-    return `<div class="ward"><div class="ward-h"><div><h2>${esc(c.name)}</h2><span class="mut small">${esc(c.sub)}</span></div><div class="mini">${seen} of ${c.cases.length} seen<i><b style="width:${Math.round(seen/c.cases.length*100)}%"></b></i></div></div>
-    <div class="corr">${c.cases.map((x,k)=>{
+    const open=c.cases.filter(x=>x.pid),seen=open.filter(x=>PROG.done[x.pid]).length;
+    return `<div class="ward"><div class="ward-h"><div><h2>${esc(c.name)}</h2><span class="mut small">${esc(c.sub)}</span></div><div class="mini">${seen} of ${open.length} seen<i><b style="width:${Math.round(seen/open.length*100)}%"></b></i></div></div>
+    <div class="corr">${open.map((x,k)=>{
       const rm=`Room ${ci+1}.${k+1}`;
       if(x.pid){const p2=PERSONAS[x.pid],d2=PROG.done[x.pid];return `<button class="door3d ${d2?'done':''}" data-p="${x.pid}" aria-label="Open the door to ${esc(p2.name)}">${doorHTML({plate:rm,pp:p2,done:!!d2,pc:p2.shirt})}<div class="meta"><strong>${esc(p2.name)}</strong><span>${esc(p2.age+', '+p2.job)}</span><span>${d2?`Seen · best rapport ${d2.trust}`:'New patient · waiting'}</span></div></button>`}
       if(true)return `<div class="door3d lock">${doorHTML({plate:rm,lock:true})}<div class="meta"><strong>${esc(x.syn)}</strong><span>${esc(x.blurb)}</span><span>Coming in the real build</span></div></div>`;
@@ -1270,7 +1270,7 @@ function openWait(p,isNight){
   $('#bigDoorWrap').innerHTML=`<div class="door3d big" id="bigDoor">${doorHTML({plate:'Consultation 3',pp:P(),pc:P().shirt})}</div>`;
   renderMode();
   $('#waitSub').textContent=night?'Night shift. A patient from the pool is waiting outside.':`${CASE.ward} ward. ${P().name} is waiting outside.`;
-  go('wait');
+  $('#callBtn').disabled=false;$('#callBtn').textContent='Call in the next patient';engConnect();engBadge();go('wait');
 }
 
 function renderMode(){
@@ -1294,7 +1294,7 @@ function showInv(id){
   if(id==='cxr')media=xraySVG();
   if(i.sound)media=`<button type="button" class="btn alt" id="playS">Play ${i.sound==='heart'?'heart':'breath'} sound</button>`;
   $('#invRes').hidden=false;
-  $('#invRes').innerHTML=`<div class="row"><strong>${esc(i.label)}</strong><span class="note">Real build: ${esc(i.src)}. Shown here: placeholder.</span></div>${media}<p style="margin:0">${esc(i.res)}</p>`;
+  $('#invRes').innerHTML=`<div class="row"><strong>${esc(i.label)}</strong><span class="note">Simulated result for practice.</span></div>${media}<p style="margin:0">${esc(i.res)}</p>`;
   const b=$('#playS');if(b)b.addEventListener('click',()=>{b.textContent=playSound(i.sound)?'Playing (synthesised placeholder)':'Sound not available in this browser'});
 }
 
@@ -1376,7 +1376,7 @@ function deliver(r,opt){
       if(S!==s0)return done();
       const said=sp.said.trim();
       if(said){S.log.push({t:el(),who:'p',text:said,thought:sp.thought});S.tx.push({who:'p',text:said+(cut?' [you were cut off here]':''),inter:opt.inter});S.lastPat=said}
-      S.patEnd=Date.now();S.lastAct=Date.now();$('#status').textContent='Listening';
+      S.patEnd=Date.now();S.lastAct=Date.now();$('#status').textContent=idleStatus();
       if(!cut)afterSpeech(sp);
       done({cut,said});
     };
@@ -1698,7 +1698,7 @@ function silenceWatch(){
 function start(){
   exam=mode==='osce';fresh();sec='open';$('#log').innerHTML='';resetTyping();
   addMsg($('#log'),'sys','',P().name+' comes in and sits down.');
-  ENG.on=ENG.ready;go('room');engControls();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
+  ENG.on=ENG.ready;go('room');engControls();$('#status').textContent=idleStatus();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
   $('#clock').className=exam?'exam':'';
   clearInterval(tick);
   const upd=()=>{const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
@@ -1896,7 +1896,7 @@ function attending(q){
   if(/ice|worr|concern|expect/.test(t))return 'ICE means Ideas, Concerns, Expectations. “What do you think is causing this? What worries you most? What were you hoping we’d do today?” '+(told('ice')||told('fear')?'You found the real worry.':'You never found out what really worried them. Here it was: “'+((CASE.facts.find(f=>f.id==='ice'||f.id==='fear')||{a:{}}).a[pid]||['',''])[1]+'”');
   if(/osce|mark|score|pass|exam/.test(t))return 'In an OSCE you get marks for each checklist item (0, 1 or 2) plus the examiner’s global rating. The quick wins: introduce yourself, check identity, ask consent, summarise back, and close properly. Those are 10 marks most people forget.';
   if(/socrates|structure|order/.test(t))return 'For pain, run SOCRATES: Site, Onset, Character, Radiation, Associated symptoms, Time course, Exacerbating/relieving factors, Severity. Then past history, medication and allergies, family, social, a quick systems review, ICE, and a summary.';
-  return 'Good question. In the real build I’d answer from your transcript, your notes and the guidelines. In this mock, tap one of the suggested questions.';
+  return 'I can’t answer that one yet. Try one of the suggested questions below, or ask about SOCRATES, red flags, ICE or the mark sheet.';
 }
 function debrief(){
   const p=P(),f=CASE.facts,told=f.filter(x=>S.st[x.id]==='told').length,reds=f.filter(x=>x.red),redOk=reds.filter(x=>S.st[x.id]==='told').length;
@@ -1949,10 +1949,17 @@ function engConnect(){
   ENG.ws=ws;
   ws.onopen=()=>engSend({type:'hello'});
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}engMessage(m)};
-  ws.onclose=()=>{const was=ENG.ready;ENG.ready=false;
+  ws.onclose=()=>{const was=ENG.ready;ENG.ready=false;engBadge();
     if(ENG.on){ENG.on=false;ENG.live=false;engStopLips();engControls();$('#toast').textContent='Voice engine disconnected. Carrying on with the built-in patient.'}
     clearTimeout(ENG.retry);if(was)ENG.retry=setTimeout(engConnect,3000)};
 }
+function engBadge(){
+  const t=$('#engState');if(!t)return;
+  t.textContent=ENG.ready?(ENG.info&&ENG.info.barge_in===false?'Voice engine connected. Wait for the patient to finish before you talk.':'Voice engine connected. Just talk; you can interrupt.')
+    :'Voice engine not running. You can type, or press the mic to talk.';
+  $('#engRetry').hidden=ENG.ready||!engUrl();
+}
+function idleStatus(){return ENG.on?(ENG.muted?'Mic muted':'Listening'):MIC.on?'Listening':'Your turn'}
 function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(m))}
 /* the page's case, in the shape voice/patient.py reads */
 function engCase(){
@@ -1975,7 +1982,7 @@ function engStart(){
   $('#toast').textContent=ENG.info&&ENG.info.barge_in===false?'Local voice engine on. Wait for the patient to finish, then talk. Use headphones to interrupt by voice.':'Local voice engine on. Just talk; you can interrupt.';
 }
 function engMute(){
-  ENG.muted=!ENG.muted;engSend({type:'mute',on:ENG.muted});engControls();
+  ENG.muted=!ENG.muted;engSend({type:'mute',on:ENG.muted});engControls();$('#status').textContent=idleStatus();
   $('#toast').textContent=ENG.muted?'Microphone muted. You can still type.':'Listening.';
 }
 /* lips and gestures follow the sentence the engine is playing (timing is estimated) */
@@ -2036,12 +2043,12 @@ function engState(m){
   renderEngine();renderChips();renderTabs();
 }
 function engMessage(m){
-  if(m.type==='ready'){ENG.ready=true;ENG.info=m;return}
+  if(m.type==='ready'){ENG.ready=true;ENG.info=m;engBadge();return}
   if(!ENG.on||!S||S.ended)return;
   if(m.type==='session'){ENG.live=true;ENG.guarded=new Set();return}
   if(!ENG.live)return;                       /* leftovers from the previous consultation */
   if(m.type==='status'){
-    $('#status').textContent={listening:'Listening',hearing:'Hearing you',thinking:'Thinking',speaking:'Speaking'}[m.s]||m.s;
+    $('#status').textContent=m.s==='listening'?idleStatus():m.s==='speaking'&&ENG.info&&ENG.info.barge_in===false?'Speaking · wait':{hearing:'Hearing you',thinking:'Thinking',speaking:'Speaking'}[m.s]||m.s;
     R.think=m.s==='thinking';
     if(m.s==='hearing')engStopLips();
   }else if(m.type==='user'){
@@ -2066,7 +2073,8 @@ $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#inv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showInv(b.dataset.i)});
 $('[data-v=rot]').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const door=b.classList.contains('door3d')?b:b.closest('.upnext')&&$('.upnext .door3d');if(door)door.classList.add('open');setTimeout(()=>openWait(b.dataset.p,false),420)});
 $('#nightBtn').addEventListener('click',()=>openWait(PLAYABLE[Math.floor(Math.random()*PLAYABLE.length)],true));
-$('#callBtn').addEventListener('click',()=>{engConnect();const d=$('#bigDoor');if(d)d.classList.add('open');setTimeout(start,650)});
+$('#engRetry').addEventListener('click',()=>{$('#engState').textContent='Checking…';engConnect();setTimeout(engBadge,1200)});
+$('#callBtn').addEventListener('click',e=>{e.currentTarget.disabled=true;e.currentTarget.textContent='Calling in…';engConnect();const d=$('#bigDoor');if(d)d.classList.add('open');setTimeout(start,650)});
 /* No <form> submits: the artifact viewer's sandbox blocks them. Buttons + Enter key instead. */
 const sendMsg=()=>{const v=$('#inp').value.trim();$('#inp').value='';if(MIC.on){clearTimeout(MIC.endT);MIC.fin='';MIC.t0=0;MIC.speaking=false}student(v)};
 $('#inp').addEventListener('keydown',e=>{const n=Date.now();if(e.key==='Enter')return;if(!TY.start)TY.start=n;if(e.key==='Backspace')TY.bs++;if(TY.last)TY.maxPause=Math.max(TY.maxPause,n-TY.last);TY.last=n;if(S)S.lastAct=n});
