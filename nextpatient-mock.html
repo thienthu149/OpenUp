@@ -1311,7 +1311,7 @@ function renderTabs(){
 /* ---------- FLOW ---------- */
 const ORDER=['rot','wait','room','hand','deb'];
 function go(v){
-  if(v!=='room'){if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
+  if(v!=='room'){if(ENG.on){if(S&&!S.ended)engSend({type:'end'});engStopLips();ENG.r=null;ENG.on=ENG.live=false;engControls()}if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
   const i=ORDER.indexOf(v)-1;
   $('#steps').hidden=v==='rot';
@@ -1390,15 +1390,18 @@ function deliver(r,opt){
     next();
   });
 }
-function speakOne(sp,u,next){
-  const text=u.text.trim(),base=sp.said?sp.said+' ':'';let shown=0,ended=false,useTTS=false;
-  const show=n=>{n=Math.min(text.length,Math.max(shown,n));if(n===shown)return;shown=n;sp.said=base+text.slice(0,n);sp.node.nodeValue=sp.said;$('#log').scrollTop=1e6};
-  const pr=PROS[u.emotion]||[1,1],rate=(P().rate||1)*pr[0],step=60000/(175*rate);
+function timeline(text,step){
   /* timeline: longer words take longer, punctuation adds a pause */
   let t=0;const sched=[...text.matchAll(/\S+\s*/g)].map(m=>{const tok=m[0],wd=tok.trim().replace(/[^\p{L}\p{N}']/gu,'');
     const dur=step*Math.min(1.7,Math.max(.55,.45+wd.length/7)),extra=/…\s*$/.test(tok)?650:/[.!?]["”’]?\s*$/.test(tok)?380:/[,;:—–]\s*$/.test(tok)?190:0;
     const o={t,dur,end:m.index+tok.length,word:wd||tok.trim(),extra};t+=dur+extra;return o});
-  const total=t;
+  return{sched,total:t};
+}
+function speakOne(sp,u,next){
+  const text=u.text.trim(),base=sp.said?sp.said+' ':'';let shown=0,ended=false,useTTS=false;
+  const show=n=>{n=Math.min(text.length,Math.max(shown,n));if(n===shown)return;shown=n;sp.said=base+text.slice(0,n);sp.node.nodeValue=sp.said;$('#log').scrollTop=1e6};
+  const pr=PROS[u.emotion]||[1,1],rate=(P().rate||1)*pr[0],step=60000/(175*rate);
+  const {sched,total}=timeline(text,step);
   const end=()=>{if(ended||sp.cancelled)return;ended=true;rigTalk(false);show(text.length);sp.said=base+text;next()};
   sched.forEach((o,k)=>{
     sp.timers.push(setTimeout(()=>{if(sp.cancelled)return;show(o.end);rigTalk(true);R.pulse=1},o.t));
@@ -1451,7 +1454,7 @@ function liveReact(v){
 }
 /* the patient talks first: interrupting, filling a silence */
 function interject(kind){
-  if(!S||S.ended||SPEAK||S.thinking)return;
+  if(!S||S.ended||SPEAK||S.thinking||ENG.on)return;
   const L=LINES[pid]&&LINES[pid][kind];if(!L||!L.length)return;
   const [text,emo]=pick(L);
   if(kind==='calm'){S.trust=Math.max(0,S.trust-6);S.judge++}
@@ -1465,6 +1468,20 @@ function splitUtt(text){
   const ss=(text.match(/[^.!?…]+(?:[.!?…]+["”’]?|$)\s*/g)||[text]).map(x=>x.trim()).filter(Boolean),out=[];
   for(const x of ss){if(out.length<3)out.push(x);else out[2]+=' '+x}
   return out;
+}
+/* how the patient looks after a turn */
+function reactTo(txt,{jar,judge,red,revealed,guard,cues,d}){
+  const p=P();
+  let emotion=baseLook()[0],intensity=.6,gesture='',gaze='',head='',action='';
+  if(jar){emotion=p.anxious?'afraid':'confused';intensity=.8;gesture=pid==='marco'?'open_palms':'shrug';head='tilt'}
+  else if(judge){emotion=pid==='marco'?'angry':'embarrassed';intensity=.9;gaze='down';gesture='arms_crossed'}
+  else if(red){emotion=p.anxious?'afraid':'worried';intensity=p.anxious?.85:.55;gesture=red.id==='radiation'?'rub_arm':red.id==='family'?'':'hand_on_chest';gaze=red.id==='family'?'down':'';if(red.id==='family')emotion='sad'}
+  else if(revealed.find(f=>f.gesture)){emotion=p.anxious?'worried':'neutral';gesture='hand_on_chest'}
+  else if(guard){emotion='guarded';intensity=.65;gaze='away';gesture=pid==='klaus'?'wave_off':pid==='jonas'?'shrug':'rub_neck'}
+  else if(EMP.test(txt)){emotion=pid==='marco'&&S.trust<40?'irritated':'relieved';intensity=.55;head='nod'}
+  if(cues.some(c=>/cut you off/.test(c))&&pid==='marco'){emotion='angry';intensity=.9}
+  if(d<=-4&&!jar&&!judge&&emotion!=='angry'){emotion=pid==='marco'?'angry':'irritated';intensity=.6}
+  return{emotion,intensity,gesture,gaze,head,action};
 }
 function scriptedTurn(txt,cues){
   const r=engine(txt),p=P();let d2=0;const per=[];
@@ -1481,15 +1498,7 @@ function scriptedTurn(txt,cues){
   }
   S.trust=clamp(S.trust+d2,0,100);
   const jar=r.notes.includes(p.th.jar),judge=r.notes.includes(p.th.judge),red=r.revealed.find(f=>f.red),guard=CASE.facts.some(f=>S.st[f.id]==='guarded'&&f.kw.test(txt));
-  let emotion=baseLook()[0],intensity=.6,gesture='',gaze='',head='',action='';
-  if(jar){emotion=p.anxious?'afraid':'confused';intensity=.8;gesture=pid==='marco'?'open_palms':'shrug';head='tilt'}
-  else if(judge){emotion=pid==='marco'?'angry':'embarrassed';intensity=.9;gaze='down';gesture='arms_crossed'}
-  else if(red){emotion=p.anxious?'afraid':'worried';intensity=p.anxious?.85:.55;gesture=red.id==='radiation'?'rub_arm':red.id==='family'?'':'hand_on_chest';gaze=red.id==='family'?'down':'';if(red.id==='family')emotion='sad'}
-  else if(r.revealed.find(f=>f.gesture)){emotion=p.anxious?'worried':'neutral';gesture='hand_on_chest'}
-  else if(guard){emotion='guarded';intensity=.65;gaze='away';gesture=pid==='klaus'?'wave_off':pid==='jonas'?'shrug':'rub_neck'}
-  else if(EMP.test(txt)){emotion=pid==='marco'&&S.trust<40?'irritated':'relieved';intensity=.55;head='nod'}
-  if(cues.some(c=>/cut you off/.test(c))&&pid==='marco'){emotion='angry';intensity=.9}
-  if(d2<=-4&&!jar&&!judge&&emotion!=='angry'){emotion=pid==='marco'?'angry':'irritated';intensity=.6}
+  const {emotion,intensity,gesture,gaze,head,action}=reactTo(txt,{jar,judge,red,revealed:r.revealed,guard,cues,d:d2});
   const parts=splitUtt(r.text||'…');
   let utt=parts.map((t,k)=>({text:t,emotion:'',pause_ms:k?260+Math.random()*420:250+Math.random()*450}));
   if(guard&&utt.length){utt[0].pause_ms=700+Math.random()*500;if(Math.random()<.6)utt[0].text=pick(LINES[pid].fill)+' '+utt[0].text.charAt(0).toLowerCase()+utt[0].text.slice(1)}
@@ -1626,11 +1635,16 @@ function aiFailed(e){
   AI.fails++;const m=(e&&(e.status===401||e.status===403))?'Claude rejected the API key. Back to the scripted patient.':'Couldn’t reach Claude ('+((e&&e.message)||'error').slice(0,80)+'). This turn used the scripted patient.';
   $('#toast').textContent=m;if(e&&(e.status===401||e.status===403)||AI.fails>=3){AI.on=false;renderAiPill()}
 }
-function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=AI.on?'Patient: Claude':'Patient: scripted';const a=$('#aiBtn');if(a)a.textContent=AI.on?'Patient AI: on':'Patient AI: off'}
+function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=ENG.on?'Patient: local voice':AI.on?'Patient: Claude':'Patient: scripted';const a=$('#aiBtn');if(a)a.textContent=AI.on?'Patient AI: on':'Patient AI: off'}
 
 /* ---------- THE CONVERSATION LOOP ---------- */
 function student(txt,cuesIn){
   txt=(txt||'').trim();if(!txt||!S||S.ended)return;
+  if(ENG.on){
+    if(ENG.live){engSend({type:'text',text:txt});resetTyping()}
+    else{$('#inp').value=txt;$('#toast').textContent='The patient is still coming in. Send that again in a moment.'}
+    return;
+  }
   let cues=(cuesIn||typingCues(txt)).concat(camCues());resetTyping();
   if(SPEAK){const p=SPEAK.said.length,f=SPEAK.full.length;SPEAK.cancel();if(p<f-8){S.cutoffs++;cues.push('cut you off mid-sentence')}}
   cues=[...new Set(cues)];
@@ -1669,7 +1683,7 @@ async function pump(){
   pump();
 }
 function silenceWatch(){
-  if(!S||S.ended||SPEAK||S.thinking||S.queue.length)return;
+  if(ENG.on||!S||S.ended||SPEAK||S.thinking||S.queue.length)return;
   if(Date.now()-TY.last<3000||MIC.speaking)return;
   const lim=SILENCE_MS[pid]*(1+S.silences*.8);
   if(Date.now()-S.lastAct<lim||S.silences>=2)return;
@@ -1680,7 +1694,7 @@ function silenceWatch(){
 function start(){
   exam=mode==='osce';fresh();sec='open';$('#log').innerHTML='';resetTyping();
   addMsg($('#log'),'sys','',P().name+' comes in and sits down.');
-  go('room');drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
+  ENG.on=ENG.ready;go('room');engControls();drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
   $('#clock').className=exam?'exam':'';
   clearInterval(tick);
   const upd=()=>{const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
@@ -1688,7 +1702,7 @@ function start(){
   const s0=S,[be]=baseLook();
   if(AV3.head)try{AV3.head.start();AV3.head.audioCtx.resume()}catch(e){}
   const greet=()=>{if(S===s0)deliver({utt:splitUtt(P().open).map((t,k)=>({text:t,emotion:'',pause_ms:k?350:0})),emotion:be,intensity:.7,gesture:pid==='marco'?'open_palms':'',thought:null})};
-  Promise.race([av3Load(),new Promise(z=>setTimeout(z,25000))]).then(()=>{if(S!==s0)return;S.t0=Date.now();S.lastAct=Date.now();if(AV3.head)try{AV3.head.audioCtx.resume()}catch(e){}setTimeout(greet,700)});
+  Promise.race([av3Load(),new Promise(z=>setTimeout(z,25000))]).then(()=>{if(S!==s0)return;S.t0=Date.now();S.lastAct=Date.now();if(AV3.head)try{AV3.head.audioCtx.resume()}catch(e){}setTimeout(ENG.on?()=>{if(S===s0&&ENG.on&&!S.ended)engStart()}:greet,700)});
 }
 function endConsult(){
   if(!S||S.ended)return;
@@ -1696,7 +1710,7 @@ function endConsult(){
   S.ended=true;S.queue=[];clearInterval(tick);S.dur=el();
   if(MIC.on)micStop();
   const [be]=baseLook();
-  const s0=S;deliver({utt:[{text:P().bye,emotion:'',pause_ms:300}],emotion:S.trust>=60?'warm':be,intensity:.5,head:S.trust>=60?'nod':'',thought:null}).then(()=>{if(S===s0)addMsg($('#log'),'sys','',P().first+' leaves the room.')});
+  const s0=S;(ENG.on?engBye():deliver({utt:[{text:P().bye,emotion:'',pause_ms:300}],emotion:S.trust>=60?'warm':be,intensity:.5,head:S.trust>=60?'nod':'',thought:null})).then(()=>{if(S===s0)addMsg($('#log'),'sys','',P().first+' leaves the room.')});
   $('#attQ').textContent=`So, tell me about ${P().first}. What did you find, what do you think is going on, and what would you do next?`;
   renderInv();$('#invRes').hidden=true;
   $('#attReply').hidden=true;$('#toDeb').hidden=true;$('#hSend').disabled=false;$('#hSend').textContent='Present to Dr. Haddad';$('#hText').value='';$('#hDx').value='';
@@ -1902,6 +1916,133 @@ function debrief(){
 function renderCChips(){$('#cchips').innerHTML=CASE.cq.filter(q=>!S.chat.includes(q)).slice(0,3).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
 function ask(q){if(!q)return;S.chat.push(q);addMsg($('#clog'),'s','You',q);const w=document.createElement('div');w.className='msg p dots';w.innerHTML='<span></span><span></span><span></span>';$('#clog').append(w);setTimeout(()=>{w.remove();addMsg($('#clog'),'p','Dr. Haddad',attending(q));renderCChips()},650)}
 
+/* ---------- LOCAL VOICE ENGINE (voice/main.py) ----------
+   When the page can reach the engine, the engine hears the student (its own mic), decides what the
+   patient reveals and speaks the reply. This page only shows it: transcript, face, lips and debrief.
+   Without the engine the page behaves as before (browser voice, scripted or Claude patient). */
+const ENG={ws:null,ready:false,on:false,live:false,muted:false,r:null,info:null,last:null,retry:0};
+const ENG_TTS={klaus:{voice:'en_GB-northern_english_male-medium',speed:1},weber:{voice:'en_GB-jenny_dioco-medium',speed:1.08},
+  jonas:{voice:'en_GB-alan-medium',speed:1.06},marco:{voice:'en_GB-northern_english_male-medium',speed:1.12}};
+function engUrl(){
+  if(location.protocol==='file:')return'ws://127.0.0.1:8765/ws';
+  return location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'ws://'+location.host+'/ws':'';
+}
+function engConnect(){
+  const url=engUrl();if(!url||(ENG.ws&&ENG.ws.readyState<2))return;
+  let ws;try{ws=new WebSocket(url)}catch(e){return}
+  ENG.ws=ws;
+  ws.onopen=()=>engSend({type:'hello'});
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}engMessage(m)};
+  ws.onclose=()=>{const was=ENG.ready;ENG.ready=false;
+    if(ENG.on){ENG.on=false;ENG.live=false;engStopLips();engControls();$('#toast').textContent='Voice engine disconnected. Carrying on with the built-in patient.'}
+    clearTimeout(ENG.retry);if(was)ENG.retry=setTimeout(engConnect,3000)};
+}
+function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(m))}
+/* the page's case, in the shape voice/patient.py reads */
+function engCase(){
+  const p=P();
+  return{id:pid,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
+    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},lines:{open:p.open,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
+    facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:f.label,label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
+}
+function engControls(){
+  for(const id of ['#aiBtn','#camBtn','#voiceBtn'])$(id).hidden=ENG.on;
+  const m=$('#mic');
+  m.setAttribute('aria-pressed',ENG.on?String(!ENG.muted):String(MIC.on));
+  m.setAttribute('aria-label',ENG.on?(ENG.muted?'Unmute microphone':'Mute microphone'):'Talk to the patient');
+  renderAiPill();
+}
+function engStart(){
+  ENG.live=false;ENG.muted=false;ENG.r=null;ENG.last=null;
+  engSend({type:'mute',on:false});engSend({type:'start',case:engCase()});
+  $('#status').textContent='Connecting';
+  $('#toast').textContent='Local voice engine on. Just talk; you can interrupt. Headphones stop the patient hearing themselves.';
+}
+function engMute(){
+  ENG.muted=!ENG.muted;engSend({type:'mute',on:ENG.muted});engControls();
+  $('#toast').textContent=ENG.muted?'Microphone muted. You can still type.':'Listening. Just talk; you can interrupt.';
+}
+/* lips and gestures follow the sentence the engine is playing (timing is estimated) */
+function engStopLips(){const r=ENG.r;if(r){r.timers.forEach(clearTimeout);r.timers=[]}rigTalk(false);av3Hush()}
+function engReply(){
+  if(!ENG.r){ENG.r={bubble:addMsg($('#log'),'p',P().first,''),text:'',timers:[]};ENG.r.node=ENG.r.bubble.lastChild}
+  return ENG.r;
+}
+function engSpeak(text){
+  const r=engReply(),{sched,total}=timeline(text,60000/(175*(P().rate||1)));
+  r.text=(r.text+' '+text).trim();r.node.nodeValue=r.text;$('#log').scrollTop=1e6;
+  r.timers.forEach(clearTimeout);r.timers=[];av3Hush();
+  sched.forEach(o=>r.timers.push(setTimeout(()=>{rigTalk(true);R.pulse=1},o.t)));
+  r.timers.push(setTimeout(()=>rigTalk(false),total));
+  av3Speak(sched,total);
+  return total;
+}
+function engRecord(text,cut){
+  if(!text)return;
+  S.log.push({t:el(),who:'p',text,thought:ENG.last&&ENG.last.notes.join(' ')||null});
+  S.tx.push({who:'p',text:text+(cut?' [you were cut off here]':'')});S.lastPat=text;S.patEnd=Date.now();
+}
+function engDone(m){
+  const said=(m.text||'').replace(/\s*—$/,'');
+  if(m.interrupted){
+    engStopLips();S.cutoffs++;
+    if(said==='(interrupted before answering)'){if(ENG.r)ENG.r.bubble.remove();stageDir('You spoke before they could answer.')}
+    else{const r=engReply();r.node.nodeValue=m.text;r.bubble.classList.add('cut');engRecord(said,true)}
+  }else if(said){
+    if(!ENG.r)engSpeak(said);          /* greeting: sent whole, as the audio starts */
+    else ENG.r.node.nodeValue=said;
+    engRecord(said,false);
+  }
+  if(ENG.r){const old=ENG.r;ENG.r=null;if(m.interrupted)old.timers.forEach(clearTimeout)}
+}
+/* one committed student turn: the engine's trust and fact states are the truth */
+function engState(m){
+  const txt=ENG.userText||'',p=P();
+  S.trust=m.trust;S.st={...m.st};ENG.last={notes:m.notes||[]};
+  const revealed=CASE.facts.filter(f=>(m.revealed||[]).includes(f.id));
+  const jar=(m.notes||[]).includes(p.th.jar),judge=(m.notes||[]).includes(p.th.judge);
+  const guard=CASE.facts.some(f=>S.st[f.id]==='guarded'&&f.kw.test(txt));
+  for(const k in SKILL)if(SKILL[k].test(txt))S.skills[k]=1;
+  if(EMP.test(txt))S.empN++;
+  if(/sorry|apologi/i.test(txt))S.apol=1;
+  if(jar)S.jar++;
+  if(judge)S.judge++;
+  if(revealed.some(f=>f.id===CASE.pc)&&OPEN.test(txt))S.openPC=1;
+  S.recovered+=revealed.filter(f=>ENG.guarded&&ENG.guarded.has(f.id)).length;
+  ENG.guarded=new Set(Object.keys(S.st).filter(k=>S.st[k]==='guarded'));
+  const rx=reactTo(txt,{jar,judge,red:revealed.find(f=>f.red),revealed,guard,cues:[],d:m.delta||0});
+  rigEmotion(rx.emotion,rx.intensity,9000);S.lastPatEmo=rx.emotion;
+  if(rx.gesture)rigGesture(rx.gesture,5500);
+  if(rx.gaze)rigGaze(rx.gaze,2600);
+  if(rx.head==='nod'||rx.head==='shake')rigHead(rx.head);
+  S.log.push({t:el(),who:'s',text:txt,d:m.delta||0,trust:m.trust,rev:m.revealed||[],cues:[]});
+  $('#engNote').textContent=`Last turn: trust ${(m.delta||0)>=0?'+':''}${m.delta||0}. Revealed: ${revealed.map(f=>f.label).join(', ')||'nothing new'}. Local voice engine.`;
+  renderEngine();renderChips();renderTabs();
+}
+function engMessage(m){
+  if(m.type==='ready'){ENG.ready=true;ENG.info=m;return}
+  if(!ENG.on||!S||S.ended)return;
+  if(m.type==='session'){ENG.live=true;ENG.guarded=new Set();return}
+  if(!ENG.live)return;                       /* leftovers from the previous consultation */
+  if(m.type==='status'){
+    $('#status').textContent={listening:'Listening',hearing:'Hearing you',thinking:'Thinking',speaking:'Speaking'}[m.s]||m.s;
+    R.think=m.s==='thinking';
+    if(m.s==='hearing')engStopLips();
+  }else if(m.type==='user'){
+    ENG.r=null;ENG.userText=m.text;S.used.add(m.text);addMsg($('#log'),'s','You',m.text);S.tx.push({who:'s',text:m.text,cues:[]});S.lastAct=Date.now();
+  }else if(m.type==='state')engState(m);
+  else if(m.type==='say')engSpeak(m.text);
+  else if(m.type==='interrupted')engStopLips();
+  else if(m.type==='done')engDone(m);
+  else if(m.type==='metrics'){if(m.total_ms)$('#engNote').textContent+=` Reply in ${m.total_ms} ms.`}
+  else if(m.type==='error')$('#toast').textContent=m.message;
+}
+function engBye(){
+  engSend({type:'end'});ENG.live=false;engStopLips();ENG.r=null;
+  const text=P().bye,total=engSpeak(text);ENG.r=null;engRecord(text,false);
+  return new Promise(z=>setTimeout(z,total));
+}
+
 /* ---------- EVENTS ---------- */
 $('#home').addEventListener('click',()=>go('rot'));
 {const st=$('.stage');if(st&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('#pat').style.setProperty('--px',x.toFixed(3));$('#pat').style.setProperty('--py',y.toFixed(3))});st.addEventListener('pointerleave',()=>{$('#pat').style.setProperty('--px',0);$('#pat').style.setProperty('--py',0)})}}
@@ -1909,7 +2050,7 @@ $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#inv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showInv(b.dataset.i)});
 $('[data-v=rot]').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const door=b.classList.contains('door3d')?b:b.closest('.upnext')&&$('.upnext .door3d');if(door)door.classList.add('open');setTimeout(()=>openWait(b.dataset.p,false),420)});
 $('#nightBtn').addEventListener('click',()=>openWait(PLAYABLE[Math.floor(Math.random()*PLAYABLE.length)],true));
-$('#callBtn').addEventListener('click',()=>{const d=$('#bigDoor');if(d)d.classList.add('open');setTimeout(start,650)});
+$('#callBtn').addEventListener('click',()=>{engConnect();const d=$('#bigDoor');if(d)d.classList.add('open');setTimeout(start,650)});
 /* No <form> submits: the artifact viewer's sandbox blocks them. Buttons + Enter key instead. */
 const sendMsg=()=>{const v=$('#inp').value.trim();$('#inp').value='';if(MIC.on){clearTimeout(MIC.endT);MIC.fin='';MIC.t0=0;MIC.speaking=false}student(v)};
 $('#inp').addEventListener('keydown',e=>{const n=Date.now();if(e.key==='Enter')return;if(!TY.start)TY.start=n;if(e.key==='Backspace')TY.bs++;if(TY.last)TY.maxPause=Math.max(TY.maxPause,n-TY.last);TY.last=n;if(S)S.lastAct=n});
@@ -1919,7 +2060,7 @@ $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.p
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)student(b.dataset.q)});
 $('#ntabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sec=b.dataset.s;renderTabs();$('#ntext').focus()});
 $('#ntext').addEventListener('input',e=>{S.notes[sec]=e.target.value;const b=$(`#ntabs button[data-s="${sec}"]`);if(b)b.classList.toggle('has',!!e.target.value)});
-$('#mic').addEventListener('click',()=>{MIC.on?micStop():micStart()});
+$('#mic').addEventListener('click',()=>{if(ENG.on)return engMute();MIC.on?micStop():micStart()});
 $('#camBtn').addEventListener('click',()=>{CAM.on?camStop():camStart()});
 $('#aiBtn').addEventListener('click',openAi);
 $('#aiSave').addEventListener('click',saveAi);
@@ -1939,7 +2080,7 @@ $('#cchips').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#engBtn').addEventListener('click',e=>{eng=!eng;e.currentTarget.setAttribute('aria-pressed',eng);$('#engine').hidden=!eng;renderEngine()});
 $('#copyBtn').addEventListener('click',()=>{const link='https://nextpatient.app/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
 
-renderSource();go('rot');
+renderSource();go('rot');engConnect();
 }
 </script>
 </body>
