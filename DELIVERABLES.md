@@ -4,7 +4,7 @@ Updated 29 November 2026.
 
 **What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**Evidence:** 22 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; and one short spoken session on a MacBook (13 turns, built-in mic and speakers).
+**Evidence:** 26 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
 
 ## Short answer
 
@@ -33,16 +33,29 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 
 | Criterion | Where we stand |
 |---|---|
-| Naturalness | Median time to first sound: about 1.0 s in the spoken session (hybrid mode), 1.0 to 1.1 s in the synthetic run (model writes every reply). One spoken turn took 2.3 s |
+| Naturalness | Median time to first sound: about 1.0 s in spoken sessions (hybrid mode), 1.0 to 1.1 s in the synthetic run (model writes every reply). Slowest spoken turns seen: 1.5 s and 2.3 s |
 | Medical consistency | Rules choose the facts. A 300-turn shuffled test per case and seed found no retractions after the fix. In `llm` mode the model rewords facts and could still drift: **demo in `--mode hybrid`** |
 | Personality | Strongest point: two patients, same disease |
 | A demo that works | Runs live; record it |
+
+## Beyond the brief
+
+| Feature | What it does | Checked how |
+|---|---|---|
+| Video-call screen | Patient full screen, own camera tile, bar for mic, camera, coaching, pause, chat, notes, hand over | Browser test with a stand-in engine |
+| Pause and resume | Stops listening and the clock, holds the patient's voice mid-sentence | Browser test and a separate audio test; not confirmed by ear |
+| Bedside manner coaching (opt-in) | Live box naming the visible expression; notices frowning, wide eyes, looking away, smiles and calm attention; the patient reacts in face and trust; debrief summary; not part of the mark | Real face library on a sample picture ("Smiling 100%"); a spoken session showed the signal reaching the engine. Accuracy for frowning and other expressions not measured |
+| Introductions | The patient greets the student back | Unit tests |
+
+**Legal check needed for coaching.** The EU AI Act restricts emotion recognition in education. The feature describes visible behaviour, is off by default and stays in the browser, but the underlying model still classifies expressions. Treat it as a prototype until someone qualified has assessed it. This is not legal advice.
 
 ## Known problems
 
 - Open speakers: voice interruption turns itself off so the patient cannot hear itself (only when the device name contains "speaker"). Use a headset to interrupt.
 - A loud room gets transcribed as questions. Use a close headset mic and mute between questions.
-- With the engine on, camera cues, patient-initiated interruptions and the Claude patient option are off.
+- With the engine on, patient-initiated interruptions and the Claude patient option are off.
+- "We will live back to you" (a mishearing) is taken as a question about home life.
+- Coaching and the 3D face load from the internet.
 - A consultation longer than a few minutes has not been tried by voice.
 - `voice/cases.json` (terminal default) differs from the page's cases, which are exported to `voice/page_cases.json`.
 - The Synthea record shown for a case is an illustrative sample. `voice/README.md` cites `docs/datasets.md`, which is not in the repo.
