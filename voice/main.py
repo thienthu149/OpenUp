@@ -29,7 +29,7 @@ from typing import Any, AsyncIterator, Callable
 
 import numpy as np
 
-from patient import Case, Patient, Turn, load_cases
+from patient import VOICE_STYLES, Case, Patient, Turn, load_cases
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE / "models"
@@ -302,7 +302,7 @@ class STT:
 
 
 # ───────────────────────────── text to speech ─────────────────────────────
-MOOD_VOICE = {"guarded": (1.06, 0.55), "neutral": (1.0, 0.667), "open": (0.97, 0.75)}  # length_scale ×, noise_scale
+NOISE = {"guarded": 0.55, "grave": 0.55, "anxious": 0.85, "upset": 0.85}   # more variation when agitated
 
 
 class PiperTTS:
@@ -315,10 +315,17 @@ class PiperTTS:
         self.gap = np.zeros(int(self.rate * 0.12), np.float32)
 
     def __call__(self, text: str, mood: str = "neutral") -> np.ndarray:
-        ls, noise = MOOD_VOICE.get(mood, MOOD_VOICE["neutral"])
-        cfg = self._cfg(length_scale=ls / self.speed, noise_scale=noise, noise_w_scale=0.8)
+        pitch, tempo, gain = VOICE_STYLES.get(mood, VOICE_STYLES["neutral"])
+        # resampling below raises pitch and tempo together, so the length scale cancels out the extra tempo
+        cfg = self._cfg(length_scale=pitch / (tempo * self.speed), noise_scale=NOISE.get(mood, 0.667), noise_w_scale=0.8)
         chunks = [c.audio_float_array for c in self.voice.synthesize(text, cfg)]
-        return np.concatenate(chunks + [self.gap]) if chunks else self.gap
+        if not chunks:
+            return self.gap
+        audio = np.concatenate(chunks)
+        if pitch != 1.0:
+            audio = np.interp(np.arange(0, len(audio), pitch), np.arange(len(audio)), audio)
+        audio = np.clip(audio * gain, -1.0, 1.0).astype(np.float32)
+        return np.concatenate([audio, self.gap])
 
 
 def voice_for(case: Case, default: str) -> tuple[str, float]:
@@ -656,7 +663,7 @@ class Engine:
             turn = p.evaluate(r.text)
             r.turn = turn
             user_msg = {"role": "user", "content": p.turn_message(turn)}
-            mood = "guarded" if turn.trust < 30 else "neutral" if turn.trust < 60 else "open"
+            mood = turn.voice
             synth_q: asyncio.Queue[str | None] = asyncio.Queue()
             children = [asyncio.create_task(self._synth_worker(r, synth_q, mood)),
                         asyncio.create_task(self._commit(r, user_msg))]
@@ -856,7 +863,7 @@ class Engine:
             print(f"  web app: http://{a.host}:{a.port}  (or open nextpatient-mock.html; it connects automatically)",
                   flush=True)
         if a.case:
-            cases = load_cases(HERE / "cases.json")
+            cases = load_cases(a.cases)
             if a.case not in cases:
                 raise SystemExit(f"Unknown case '{a.case}'. Available: {', '.join(cases)}")
             await self.start_session(cases[a.case])
@@ -894,7 +901,7 @@ def numbers(s: str) -> set[str]:
 async def run_script(args: argparse.Namespace) -> None:
     """Replays questions from a file through the gate and the LLM and checks every reply:
     held-back facts must not leak, and numbers must come from facts the patient has told."""
-    cases = load_cases(HERE / "cases.json")
+    cases = load_cases(args.cases)
     p = Patient(cases[args.case])
     if args.mode == "auto":
         args.mode = "llm"          # the script evaluates the LLM's phrasing unless you ask for hybrid/scripted
@@ -960,6 +967,7 @@ def main() -> None:
     ap.add_argument("--history-turns", type=int, default=24, help="exchanges kept in the LLM context")
     ap.add_argument("--whisper", default="tiny.en", help="tiny.en (fastest) or base.en (more accurate, ~0.4 s slower)")
     ap.add_argument("--stt-threads", type=int, default=max(2, (os.cpu_count() or 4) // 2), help="defaults to the number of physical cores")
+    ap.add_argument("--cases", default=str(HERE / "cases.json"), help="case file for --case and --script")
     ap.add_argument("--voice", default="en_GB-alan-medium", help="default Piper voice for custom patients")
     ap.add_argument("--silence-ms", type=int, default=900, help="quiet time that ends your turn")
     ap.add_argument("--pause-ms", type=int, default=250, help="quiet time after which a reply is prepared")

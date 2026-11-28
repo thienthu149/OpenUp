@@ -22,6 +22,8 @@ CLOSED = re.compile(r"^\s*(so,?\s*|and\s+)?(do|does|did|are|is|have|has|had|any|
 JARGON = re.compile(r"\b(angina|dyspno?ea|exertional|myocardial|infarct\w*|syncope|diaphoresis|isch(a)?emi\w*|hypertension|anamnesis|claudication|polyuria|polydipsia|nocturia|ketoacidosis|photophobia|analgesics?|analgesic use|cephalgia|focal neuro\w*|haematuria|hematuria|dysuria|emesis)\b", re.I)
 JUDGE = re.compile(r"you should (stop|quit)|why would you|bad for you|stupid|you need to stop|irresponsible|you have to stop|your own fault|should have come|should know better", re.I)
 
+NORMAL = re.compile(r"lots of \w+|many (people|drivers|teachers|patients)|a lot of people|no judg|common to", re.I)
+
 DEFAULT_LINES = {
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
     "fall": ["I'm not sure what you mean.", "Could you ask that a different way?", "I don't know."],
@@ -75,6 +77,8 @@ class Case:
     reassure: bool = False
     pitch: float = 1.0
     tts: dict[str, Any] = field(default_factory=dict)
+    jargon: re.Pattern | None = None   # extra case-specific words, on top of JARGON
+    judge: re.Pattern | None = None    # e.g. "calm down" for an angry relative
 
     @classmethod
     def from_json(cls, o: dict[str, Any]) -> "Case":
@@ -94,6 +98,7 @@ class Case:
             start=int(o.get("start") or 35), referral=str(o.get("referral") or ""), diagnosis=str(o.get("diagnosis") or ""),
             facts=facts, lines={**DEFAULT_LINES, **(o.get("lines") or {})}, th={**DEFAULT_TH, **(o.get("th") or {})},
             reassure=bool(o.get("reassure")), pitch=float((o.get("voice") or {}).get("pitch") or 1.0), tts=dict(o.get("tts") or {}),
+            jargon=_re(o.get("jargon")), judge=_re(o.get("judge")),
         )
 
 
@@ -122,12 +127,41 @@ class Turn:
     states: dict[str, str]     # fact states after this turn
     revealed: list[Fact]       # newly told facts
 
+    voice: str = "neutral"     # how this reply should sound, see voice_style()
+
     @property
     def scripted(self) -> str:
         """The deterministic reply, used in scripted mode and as a reference."""
         if self.kind != "facts":
             return self.line
         return " ".join([f.says for f in self.share] + [f.hides or "" for f in self.hold]).strip()
+
+
+# pitch factor, tempo factor (>1 is faster), loudness
+VOICE_STYLES = {
+    "neutral": (1.00, 1.00, 1.00),
+    "guarded": (0.96, 0.90, 0.75),   # holding something back: lower, slower, quieter
+    "anxious": (1.07, 1.14, 0.95),
+    "upset":   (1.03, 1.10, 1.30),   # judged, or angry
+    "grave":   (0.95, 0.86, 0.80),   # a frightening fact
+    "relaxed": (1.01, 0.97, 1.05),
+}
+
+
+def voice_style(case: Case, trust: int, jargon: bool, judge: bool, emp: bool, hold: list, share: list) -> str:
+    if judge:
+        return "upset"
+    if jargon:
+        return "anxious" if case.reassure else "neutral"
+    if hold:
+        return "guarded"
+    if any(f.red for f in share):
+        return "anxious" if case.reassure else "grave"
+    if emp or trust >= 60:
+        return "relaxed"
+    if case.reassure:
+        return "anxious"
+    return "upset" if trust < 25 and case.judge else "neutral"
 
 
 class Patient:
@@ -144,10 +178,14 @@ class Patient:
     def evaluate(self, text: str) -> Turn:
         c, t = self.case, text.strip()
         notes: list[str] = []
-        emp, jar, judge, opn = bool(EMP.search(t)), bool(JARGON.search(t)), bool(JUDGE.search(t)), bool(OPEN.search(t))
+        emp, opn = bool(EMP.search(t)), bool(OPEN.search(t))
+        jar = bool(JARGON.search(t) or (c.jargon and c.jargon.search(t)))
+        judge = bool(JUDGE.search(t) or (c.judge and c.judge.search(t)))
         d = 0
         if emp:
             d += 10; notes.append(c.th["emp"])
+        if NORMAL.search(t):
+            d += 12; notes.append("They made it sound normal. Easier to be honest.")
         if c.reassure and REASSURE.search(t):
             d += 6; notes.append(c.th.get("reassure", ""))
         if opn:
@@ -170,7 +208,7 @@ class Patient:
             hits = fresh[:2] if fresh else hits[:1]
             for f in hits:
                 prev = st.get(f.id)
-                if trust >= f.req:
+                if trust >= f.req or prev == "told":      # never take back what was already admitted
                     share.append(f)
                     if prev == "told":
                         repeat.append(f)
@@ -191,7 +229,8 @@ class Patient:
                 kind, line = ("warm", c.lines["warm"]) if emp else ("none", fall[self.turns % len(fall)])
         return Turn(text=t, delta=d, trust=trust, emp=emp, jargon=jar, judge=judge, open=opn,
                     closed=not opn and bool(CLOSED.search(t)), share=share, repeat=repeat, hold=hold, kind=kind,
-                    line=line, notes=[n for n in notes if n], states=st, revealed=revealed)
+                    line=line, notes=[n for n in notes if n], states=st, revealed=revealed,
+                    voice=voice_style(c, trust, jar, judge, emp, hold, share))
 
     def apply(self, turn: Turn) -> None:
         self.trust, self.states = turn.trust, turn.states

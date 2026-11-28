@@ -486,8 +486,9 @@ h1 em{font-style:italic}
           </div>
         </div>
         <div class="cols">
+          <div class="panel"><div class="row"><h2 style="margin:0">History taken in this talk</h2><button class="ghost" type="button" id="histCopy">Copy as JSON</button></div><div class="scroll"><table class="stack"><thead><tr><th>Section</th><th>Finding</th><th>In the patient’s words</th></tr></thead><tbody id="hist"></tbody></table></div><p class="note" id="histMsg"></p></div>
           <div class="panel"><h2 id="eyesTitle">How the patient saw it</h2><ol class="tl" id="tl"></ol></div>
-          <div class="panel"><h2>Ask a real doctor (2-minute review)</h2><p class="mut small" style="margin-top:0">We cut the three moments that matter most. A senior doctor listens and leaves a voice note.</p><div id="clips"></div><div class="row" style="margin-top:12px"><span class="toast" id="copyMsg"></span><button class="btn alt" id="copyBtn">Copy review link</button></div></div>
+          <div class="panel" style="display:none"><h2>Ask a real doctor (2-minute review)</h2><p class="mut small" style="margin-top:0">We cut the three moments that matter most. A senior doctor listens and leaves a voice note.</p><div id="clips"></div><div class="row" style="margin-top:12px"><span class="toast" id="copyMsg"></span><button class="btn alt" id="copyBtn">Copy review link</button></div></div>
         </div>
 
       </div>
@@ -558,7 +559,7 @@ let CASE={id:'chest-tightness-01',
  source:{generator:'Synthea (sample record, illustrative)',record:'Patient #0427',conditions:['Essential hypertension (since 2024)','Ischemic heart disease (onset this week)'],medications:['Amlodipine 5 mg daily'],observations:['BP 156/94','Tobacco: current every-day smoker'],note:'The LLM turns these chart entries into lay language, guarded answers and a personality.'},
  facts:[
  {id:'onset',sec:'hpc',label:'Started on Tuesday',req:0,kw:/when did|since when|how long have|start|began|first notice/i,a:{klaus:['','Since Tuesday. Hoped it would sort itself out.'],weber:['','Tuesday morning. I remember because I had playground duty.']}},
- {id:'trigger',sec:'hpc',label:'Comes on with effort',req:0,gesture:1,kw:/stair|effort|exert|walk|exercis|trigger|worse|more about|describe|what is it like|feel like/i,a:{klaus:['','Mostly on the stairs at the depot. Like a fist in here. Sitting in the cab it’s fine.'],weber:['','When I climb the stairs to my classroom. It squeezes, here. I have to stop halfway.']}},
+ {id:'trigger',sec:'hpc',label:'Comes on with effort',req:0,gesture:1,kw:/stair|effort|exert|walk|(on|when you|during) exercis|trigger|worse|more about|describe|what is it like|feel like/i,a:{klaus:['','Mostly on the stairs at the depot. Like a fist in here. Sitting in the cab it’s fine.'],weber:['','When I climb the stairs to my classroom. It squeezes, here. I have to stop halfway.']}},
  {id:'relief',sec:'hpc',label:'Eases with rest',req:0,kw:/\brest\b|go away|how long does|last|minutes|relieve|better/i,a:{klaus:['','Couple of minutes. I stand still, pretend to check my phone, and it goes.'],weber:['','A few minutes if I sit down. But every time I think: is this it?']}},
  {id:'radiation',sec:'hpc',label:'Spreads to left arm',red:1,req:15,kw:/spread|radiat|\barm\b|jaw|neck|anywhere else|move/i,a:{klaus:['It stays put, mostly.','Sometimes into my left arm. I blame the steering wheel.'],weber:['','Into my left arm, sometimes. Is that bad? Please tell me if that’s bad.']}},
  {id:'assoc',sec:'hpc',label:'Sweating, short of breath',red:1,req:35,kw:/sweat|breath|nause|sick|dizz|faint|other symptom/i,a:{klaus:['No. Well. Nothing worth mentioning.','I get a bit sweaty and out of puff. I’m 58, that’s normal, isn’t it?'],weber:['','I get short of breath and clammy. I looked it up and now I can’t sleep.']}},
@@ -570,7 +571,10 @@ let CASE={id:'chest-tightness-01',
  {id:'alcohol',sec:'sh',label:'Alcohol',req:20,kw:/alcohol|drink|beer|wine/i,a:{klaus:['A beer or two, like everyone.','Couple of beers most nights. More at the weekend.'],weber:['','A glass of wine on Fridays. Maybe two.']}},
  {id:'social',sec:'sh',label:'Work and home',req:0,kw:/work|job|live|home|wife|husband|typical day/i,a:{klaus:['','Long-haul trucks. My wife Petra runs the house, and apparently me too.'],weber:['','I teach year three. Twenty-six children. And a husband who thinks I’m being dramatic.']}},
  {id:'ros',sec:'ros',label:'Other systems',req:0,kw:/cough|fever|weight|appetite|sleep|bowel|urine|headache|anything else/i,a:{klaus:['','Nothing else, really. Sleeping badly, that’s all.'],weber:['','I don’t sleep. Since Tuesday I check my pulse at night.']}},
- {id:'ice',sec:'ice',label:'Fears it is the heart',req:30,kw:/worr|concern|afraid|scared|think it is|think this is|expect|hoping|on your mind/i,a:{klaus:['Worried? I’m worried about missing my Thursday route.','If I’m honest… my dad. That’s what I keep thinking about.'],weber:['','That it’s my heart. Like my father. It’s all I think about.']}},
+ {id:'ice',sec:'ice',label:'Fears it is the heart',req:30,kw:/worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind/i,a:{klaus:['Worried? I’m worried about missing my Thursday route.','If I’m honest… my dad. That’s what I keep thinking about.'],weber:['','That it’s my heart. Like my father. It’s all I think about.']}},
+ {id:'site',sec:'hpc',label:'Middle of the chest',req:0,gesture:1,kw:/where (exactly|is|does it hurt|do you feel)|point to|show me where|which part of|where.{0,20}(pain|tight|chest|hurt)/i,a:{klaus:['','Middle of the chest. Right here, behind the bone.'],weber:['','Here, in the middle. It feels like it fills my whole chest.']}},
+ {id:'severity',sec:'hpc',label:'How bad it is',req:0,kw:/how bad|out of (ten|10)|\bscale\b|how severe|severity|how painful|rate (it|the)/i,a:{klaus:['','Five out of ten, maybe. I’ve had worse hangovers.'],weber:['','Seven, maybe. It feels worse because I panic.']}},
+ {id:'surgery',sec:'pmh',label:'No operations',req:0,kw:/surger|operat/i,a:{klaus:['','No operations. Never been under the knife.'],weber:['','No, I’ve never had an operation.']}},
  {id:'complaint',sec:'pc',label:'Chest tightness',req:0,gesture:1,kw:/bring|today|wrong|help you|problem|what happened|how are you|matter/i,a:{klaus:['','A tightness in my chest. Nothing dramatic.'],weber:['','It’s my chest. It goes tight, and it scares me.']}}
 ]};
 const SKILL={open:/my name is|i'?m (dr|doctor|a (medical )?student)|i am (dr|a)|nice to meet|is it ok if|may i ask/i,close:/summar|so to recap|anything else|any questions|next step/i,
@@ -743,7 +747,7 @@ const ASTHMA={id:'asthma-control-01',ward:'Breathlessness',pc:'complaint',
   {id:'smoking',sec:'sh',label:'Vapes, shisha',req:50,kw:/smok|cigar|tobacco|vape|shisha/i,a:{jonas:['I don’t smoke.','Not cigarettes. I vape at parties. And shisha with friends, maybe twice a week.']}},
   {id:'social',sec:'sh',label:'Student, exams soon',req:0,kw:/work|job|studying|your studies|course|live|home|girlfriend|typical day/i,a:{jonas:['','Third year mechanical engineering. Exams in two weeks. I’m half at my flat, half at my girlfriend’s.']}},
   {id:'ros',sec:'ros',label:'Night cough, no fever',req:0,kw:/cough|fever|weight|appetite|chest pain|anything else/i,a:{jonas:['','No fever. Just the cough, mostly at night.']}},
-  {id:'ice',sec:'ice',label:'Fears intensive care again',req:35,kw:/worr|concern|afraid|scared|think it is|think this is|expect|hoping|on your mind/i,a:{jonas:['I just need a new blue inhaler, honestly.','I’m scared I’ll end up in intensive care again. Right before exams. That was terrifying.']}},
+  {id:'ice',sec:'ice',label:'Fears intensive care again',req:35,kw:/worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind/i,a:{jonas:['I just need a new blue inhaler, honestly.','I’m scared I’ll end up in intensive care again. Right before exams. That was terrifying.']}},
   {id:'complaint',sec:'pc',label:'Breathing worse',req:0,gesture:1,kw:/bring|today|wrong|help you|problem|what happened|how are you|matter/i,a:{jonas:['','My breathing’s been rubbish. I’m using my blue inhaler loads.']}}],
  task:p=>`You are a final-year medical student in a GP practice. ${p.name}, ${p.age}, has booked an appointment for “a new inhaler”. Take a focused history about his asthma. You will then present your findings and suggest a plan. Do not examine the patient.`,
  marks:[
@@ -870,7 +874,7 @@ function engine(txt){
   if(jar)parts.push(p.jargon);
   else{
     for(const f of hits){
-      const [g,h]=f.a[pid]||['',''],honest=!g||S.trust>=f.req,prev=S.st[f.id];
+      const [g,h]=f.a[pid]||['',''],prev=S.st[f.id],honest=!g||S.trust>=f.req||prev==='told';
       parts.push(honest?h:g);
       if(f.id==='complaint'&&honest&&OPEN.test(t))S.openPC=1;
       if(honest){if(prev==='guarded'){S.recovered++}if(prev==='guarded')notes.push('Felt safe enough to tell the truth about: '+f.label.toLowerCase()+'.');S.st[f.id]='told';revealed.push(f);if(f.gesture)S.gestureUntil=Date.now()+5000}
@@ -1858,6 +1862,18 @@ function handover(e){
 }
 
 /* ---------- DEBRIEF ---------- */
+/* what the conversation actually established, with the patient's own words as evidence */
+function extractHistory(){
+  const quote=id=>{const i=S.log.findIndex(l=>l.who==='s'&&(l.rev||[]).includes(id));if(i<0)return'';const r=S.log.slice(i+1).find(l=>l.who==='p');return r?r.text:''};
+  return secs().map(sec=>({section:sec.label,findings:CASE.facts.filter(f=>f.sec===sec.id&&S.st[f.id]).map(f=>({
+    finding:S.st[f.id]==='told'?f.label:f.label+' (not established: vague answer)',status:S.st[f.id]==='told'?'established':'vague',
+    redFlag:!!f.red,quote:S.st[f.id]==='told'?quote(f.id):''}))})).filter(s=>s.findings.length);
+}
+function renderHistory(){
+  const h=extractHistory();
+  $('#hist').innerHTML=h.length?h.flatMap(s=>s.findings.map(x=>`<tr><td data-l="Section">${esc(s.section)}</td><td data-l="Finding">${esc(x.finding)}${x.redFlag?' <span class="chip red">Red flag</span>':''}</td><td data-l="Words">${x.quote?'“'+esc(x.quote)+'”':'<span class="mut">none</span>'}</td></tr>`)).join(''):'<tr><td colspan="3">Nothing established yet.</td></tr>';
+  $('#histMsg').textContent='';
+}
 function notesVsTruth(){
   const rows=[];
   for(const f of CASE.facts){
@@ -1895,7 +1911,7 @@ function debrief(){
   $('#passNote').textContent=`Pass ${STATION.passMark}%, borderline ${STATION.borderline}–${STATION.passMark-1}%. Fixed for the demo; set by borderline regression once real cohort data exists.`;
   $('#ms').innerHTML=buildMarks().map(m=>{if(m.dom)return `<tr class="dom"><td colspan="3">${esc(m.dom)}</td></tr>`;const [v,ev]=m.how();return `<tr><td data-l="Item">${esc(m.label)}</td><td data-l="Score" class="sc${v}">${v} / 2</td><td data-l="Evidence">${esc(ev||'')}</td></tr>`}).join('');
   $('#globalWhy').innerHTML=`<strong>Examiner’s global rating: ${esc(GLOBAL[sc.g])}.</strong> ${esc((sc.pct>=70?'A structured, safe history. ':sc.pct>=50?'The structure was there, but important parts were missing. ':'The history was incomplete and would not be safe in practice. ')+(sc.redMiss?`${sc.redMiss} red flag${sc.redMiss>1?'s were':' was'} missed, which pulls the rating down. `:'All red flags were found. ')+`The patient rated you ${sc.pr}/5: `+(sc.pr>=4?'they would happily see you again.':sc.pr>=3?'polite, but they didn’t fully open up.':'they felt you weren’t really listening.'))} <span class="note">The system suggests; a real examiner can confirm or change the score.</span>`;
-  notesVsTruth();
+  notesVsTruth();renderHistory();
   $('#eyesTitle').textContent='Through '+p.first+'’s eyes';
   const th=S.log.filter(l=>l.who==='p'&&l.thought);
   $('#tl').innerHTML=th.length?th.map(l=>`<li><time>${mmss(l.t)}</time><q>${esc(l.thought)}</q></li>`).join(''):'<li><q>Nothing stood out. Ask more and the patient will react more.</q></li>';
@@ -1942,7 +1958,7 @@ function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(
 function engCase(){
   const p=P();
   return{id:pid,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
-    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},lines:{open:p.open,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
+    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
     facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:f.label,label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
 function engControls(){
@@ -2068,6 +2084,7 @@ $('#aiClear').addEventListener('click',clearAi);
 $('#aiClose').addEventListener('click',()=>{try{$('#aiDlg').close()}catch(e){$('#aiDlg').removeAttribute('open')}});
 $('#voiceBtn').addEventListener('click',e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'Patient voice on':'Patient voice off';if(!voice)try{speechSynthesis.cancel()}catch(x){}});
 $('#endBtn').addEventListener('click',endConsult);
+$('#histCopy').addEventListener('click',()=>{const t=JSON.stringify({patient:P().name,history:extractHistory()},null,2),done=m=>$('#histMsg').textContent=m;try{navigator.clipboard.writeText(t).then(()=>done('Copied.'),()=>done(t))}catch(e){done(t)}});
 $('#useNotes').addEventListener('click',()=>{$('#hText').value=notesToText()});
 $('#hSend').addEventListener('click',handover);
 $('#debBtn').addEventListener('click',debrief);
