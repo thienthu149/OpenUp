@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIP iPad Mockup</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mut:#647383;--line:#dde3ea;--acc:#0f766e;--accs:#e3f3f1;--warn:#b45309;--warns:#fdf1e1;--bad:#b91c1c;--bads:#fdeaea;--good:#15803d;--goods:#e8f6ec}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b222b;height:100vh;overflow:hidden;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1194px;height:862px;transform-origin:center}
+#ipad{position:absolute;inset:0 0 28px 0;background:#0b0d10;border-radius:48px;padding:22px;box-shadow:0 30px 80px #0008,inset 0 0 0 2px #333a44}
+#cam{position:absolute;left:50%;top:8px;width:8px;height:8px;border-radius:50%;background:#222a35}
+#screen{width:100%;height:100%;background:var(--bg);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+#note-bar{position:absolute;bottom:0;width:100%;text-align:center;color:#8c99a8;font-size:12px}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);min-height:60px}
+header h1{font-size:17px;margin-right:auto}
+main{flex:1;min-height:0;padding:18px 20px;overflow:auto}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.on{background:var(--accs);border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+h2{font-size:22px;margin-bottom:4px}h3{font-size:15px;margin-bottom:8px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.pick{cursor:pointer;text-align:left;height:100%}.pick.sel{border:2px solid var(--acc);padding:15px;background:var(--accs)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accs);color:var(--acc)}
+.tag.w{background:var(--warns);color:var(--warn)}.tag.b{background:var(--bads);color:var(--bad)}.tag.g{background:var(--goods);color:var(--good)}
+.pill{font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.talk{display:grid;grid-template-columns:470px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;height:100%}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.chips,.inputrow{flex:none}.inputrow #mic,.inputrow button{flex:none}
+#view{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#222c38;position:relative;display:flex;align-items:center;justify-content:center}
+#view iframe{width:100%;height:100%;border:0}
+.badge{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;top:10px;background:#000a;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;pointer-events:none}
+.credit{font-size:11px;color:var(--mut)}.credit a{color:inherit}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:82%;padding:9px 13px;border-radius:14px;background:var(--bg)}
+.msg.s{align-self:flex-end;background:var(--accs)}
+.msg small{display:block;color:var(--mut);font-size:11px}
+.msg.hl{outline:3px solid #f59e0b}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}.chips button{white-space:nowrap;font-size:13px;padding:6px 11px;border-radius:99px}
+.inputrow{display:flex;gap:8px}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+#mic{min-width:150px}#mic.rec{background:var(--bad);border-color:var(--bad);animation:p 1s infinite}
+@keyframes p{50%{opacity:.65}}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.quote{cursor:pointer;color:var(--acc);font-size:13px;text-decoration:underline dotted}
+.big{font-size:38px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ipad"><div id="cam"></div><div id="screen"></div></div>
+  <div id="note-bar">Planning mockup. Scripted replies, no AI or backend. Case content is a draft and not clinically reviewed.</div>
+</div>
+
+<script>
+"use strict";
+/* ---------- case data: facts are shared, personas change only the delivery ---------- */
+const PERSONAS={
+  stoic:{name:"Stoic downplayer",desc:"Dry humour, plays everything down, answers only what is asked.",mood:"Guarded",rate:.92,pitch:.8},
+  anxious:{name:"Anxious over-sharer",desc:"Worried, talks fast, keeps asking whether it is serious.",mood:"Worried",rate:1.12,pitch:1.0},
+  chatty:{name:"Chatty tangent-taker",desc:"Friendly, wanders into stories before answering.",mood:"Cheerful",rate:1.02,pitch:.9}
+};
+/* [stoic, anxious, chatty] ; re = which student questions unlock the fact */
+const FACTS=[
+ {id:"greet",label:"Greeting",re:/^(hi|hello|good (morning|afternoon|evening))\b|my name is|i'?m (a |the )?(medical )?student/i,a:["Morning.","Oh, hello. Sorry, I'm a bit on edge.","Hello there! Lovely to meet you."]},
+ {id:"open",label:"Presenting complaint",re:/brings? you|how can (i|we) help|what'?s (wrong|going on|the matter|the problem)|why .*(here|today)|how are you/i,a:["Honestly, it's probably nothing. My wife made me come.","It's my chest. It's been tight since Tuesday and I can't stop thinking about it.","Well! My wife, Karen, she said 'you're going'. Something about me being puffed on the stairs."]},
+ {id:"radiation",label:"Radiation",re:/spread|radiat|anywhere else|move[sd]? (to|into)|(arm|jaw|neck|back|shoulder)/i,a:["Sometimes into my left arm. I blame the steering wheel.","Yes, down my left arm. That's the bad sign, isn't it?","Funny you ask, my left arm gets achy. I put it down to thirty years of steering wheels."]},
+ {id:"exertion",label:"Triggers and relief",re:/when|bring.* on|trigger|worse|better|rest|exert|stairs|walk|reliev|stop/i,a:["Stairs at the depot. Goes off if I stand still a few minutes.","When I climb the stairs. I stop, and after a few minutes it eases, thank goodness.","The depot stairs, every time. I stop, pretend to read the noticeboard, and it settles in a few minutes."]},
+ {id:"onset",label:"Onset",re:/start|since|how long|first (notice|time)|began|onset/i,a:["Since Tuesday. Or so.","Tuesday. Tuesday morning. I remember exactly.","Tuesday. I know because Tuesday is when the canteen does soup."]},
+ {id:"character",label:"Character of pain",re:/describe|feel(s)? like|what .*like|tell me (more )?about|type of|sharp|dull|nothing/i,a:["A tightness in my chest. Mostly on the stairs.","Tight. Like a strap being pulled round me.","A sort of squeeze, right in the middle. Like my old belt after Christmas, but up here."]},
+ {id:"severity",label:"Severity",re:/scale|out of (10|ten)|how bad|severe/i,a:["Four. Maybe five. I've had worse from a bad curry.","Six? Maybe seven? I don't want to get it wrong.","I'd say a five. Not as bad as the kidney stone my neighbour describes."]},
+ {id:"assoc",label:"Associated symptoms",re:/breath|sweat|nause|sick|dizz|faint|palpitat|other symptom|anything else/i,a:["Bit puffed. No sweating or being sick.","I get out of breath with it. No sweating, no sickness, but I keep checking.","I puff a bit. No sweats, no being sick, appetite's marvellous."]},
+ {id:"smokeqty",label:"Smoking amount",re:/how many|how much.*smok|pack|how long.*smok|for how many years/i,a:["Twenty a day, for thirty years. I'm very good at it.","Twenty a day. Thirty years. Please don't tell me off, I know.","Twenty a day, thirty years. Started the week I got my first bus!"]},
+ {id:"smoke",label:"Smoking status",re:/smok|cigarette|tobacco|vape/i,a:["Now and then.","Yes... I do. I've been meaning to stop.","Ah, the smokes. Yes, I'm partial to one."]},
+ {id:"alcohol",label:"Alcohol",re:/alcohol|drink|beer|wine/i,a:["Couple of beers at the weekend.","Two or three beers at the weekend. Is that too much?","A few beers Saturdays, watching the football."]},
+ {id:"meds",label:"Medication",re:/medic|tablet|pill|prescri|taking anything/i,a:["Nothing special.","Blood pressure tablets. I... don't always remember them.","There's a little white one for my pressure. Lives by the kettle."]},
+ {id:"adherence",label:"Adherence",re:/(forget|miss|regularly|every day|as prescribed|remember)/i,a:["Blood pressure ones. I forget them more than I'd admit to my wife.","I miss them. Two or three times a week. Is that what caused this?","Oh, I forget it constantly. The kettle's on before I think of it."]},
+ {id:"pmh",label:"Past medical history",re:/medical (history|problems|conditions)|diagnosed|blood pressure|cholesterol|diabet|health problems|illness|operation/i,a:["Blood pressure. Someone once said cholesterol too. No sugar problems.","High blood pressure, and they said my cholesterol was high once. Not diabetic, I don't think.","Pressure's been up for years, cholesterol got a mention once. No diabetes. Good knees too!"]},
+ {id:"family",label:"Family history",re:/family|father|mother|dad|mum|parents|relative|runs in/i,a:["Dad had a heart attack. At 58.","My dad had a heart attack at 58. I'm 62. I keep doing that sum.","My dad, lovely man, grew tomatoes. Heart attack at 58, though."]},
+ {id:"allergy",label:"Allergies",re:/allerg/i,a:["None.","No allergies. Not that I know of.","None at all. I can eat anything, and do."]},
+ {id:"social",label:"Occupation and home",re:/work|job|occupation|live|home|married|wife|drive/i,a:["I drive buses. Live with the wife.","I drive buses at the depot. I live with Karen, my wife.","Bus driver, 28 years! Me and Karen, and a cat that hates me."]},
+ {id:"ice",label:"Ideas and concerns",re:/worr|concern|afraid|scared|think (it|this) (is|might|could)|your (idea|thought)|hoping|expect/i,a:["...If it's the heart, do they take your licence? I can't have that.","Is it my heart? Like my dad? And will I lose my driving licence?","Between you and me... I'm worried they'll stop me driving. What would I do all day?"]}
+];
+const JARGON=/angina|dyspn|radiat|myocard|infarct|orthopn|syncope|hypertens|comorbid|exertional/i;
+const LEADING=/(you don'?t|no .* right\?|isn'?t it|, right\?|you haven'?t)/i;
+const SUGGEST=["Hello, I'm a medical student.","What brings you in today?","What does it feel like?","When does it come on?","Does it spread anywhere?","Any breathlessness or sweating?","Do you smoke?","How many a day?","Any medication?","Any family history?","What worries you most?","Do you have exertional angina?","What did you have for breakfast?"];
+const CHECK=[
+ ["Introduces self","Communication",1,["greet"]],
+ ["Opens with an open question","Communication",1,["open"]],
+ ["Asks about onset","Data gathering",1,["onset"]],
+ ["Asks about character","Data gathering",1,["character"]],
+ ["Asks what brings it on or relieves it","Data gathering",2,["exertion"]],
+ ["Asks about radiation","Data gathering",2,["radiation"]],
+ ["Screens associated symptoms","Data gathering",1,["assoc"]],
+ ["Establishes smoking and amount","Data gathering",2,["smokeqty"]],
+ ["Asks about medication","Data gathering",1,["meds","adherence"]],
+ ["Asks about past medical history","Data gathering",1,["pmh"]],
+ ["Asks about family history","Clinical reasoning",2,["family"]],
+ ["Explores ideas and concerns","Communication",2,["ice"]]
+];
+
+/* ---------- state ---------- */
+const S={persona:"stoic",log:[],asked:new Set(),lat:[],t:480,timer:null,voice:false,note:{},run:0};
+const $=id=>document.getElementById(id);
+const screen_=$("screen");
+const pIdx=()=>Object.keys(PERSONAS).indexOf(S.persona);
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function page(title,actions,body){
+  screen_.innerHTML=`<header><h1>${title}</h1>${actions}</header><main>${body}</main>`;
+}
+function stopAll(){clearInterval(S.timer);cancelAnimationFrame(AV.raf);S.run++;if(window.speechSynthesis)speechSynthesis.cancel()}
+
+/* ---------- 1. home ---------- */
+function home(){
+  stopAll();
+  page("Virtual Interview Patient",`<button onclick="creator()">+ Case creator</button><button onclick="reliability()">Reliability</button>`,
+  `<h2>Station: chest tightness</h2><p class="mut">Same man, same medical facts. Choose how he behaves.</p><br>
+   <div class="grid3">${Object.entries(PERSONAS).map(([k,p])=>`<button class="card pick ${k===S.persona?"sel":""}" onclick="S.persona='${k}';home()"><h3>${p.name}</h3><p class="sm mut">${p.desc}</p><br><span class="tag">${p.mood}</span></button>`).join("")}</div><br>
+   <div class="card"><h3>Same question, three patients: "Do you smoke?"</h3>
+   <div class="grid3 sm">${Object.values(PERSONAS).map((p,i)=>`<div><b>${p.name}</b><br>"${FACTS.find(f=>f.id==="smoke").a[i]}"</div>`).join("")}</div></div><br>
+   <button class="pri" onclick="door()">Continue to station →</button>`);
+}
+
+/* ---------- 2. door sign ---------- */
+function door(){
+  page("Candidate instructions",`<button onclick="home()">Back</button>`,
+  `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:36px">
+    <span class="tag">GP surgery · 8 minutes</span><br><br>
+    <h2>62-year-old man with chest tightness</h2>
+    <p>Take a focused history. Do not examine the patient.<br>You will then write a short note.</p><br>
+    <p class="sm mut">Patient style: ${PERSONAS[S.persona].name}. Use a headset in a noisy room. Typing always works.</p><br>
+    <label class="sm"><input type="checkbox" style="width:auto" ${S.voice?"checked":""} onchange="S.voice=this.checked"> Read replies aloud (browser voice, a stand-in for the real one)</label><br><br>
+    <button class="pri" onclick="startTalk()">Start station</button>
+  </div>`);
+}
+
+/* ---------- 3. interview ---------- */
+function startTalk(){
+  stopAll();
+  Object.assign(S,{log:[],asked:new Set(),lat:[],t:480,note:{}});
+  page(`Mr Frank Weber, 62 <span class="tag">${PERSONAS[S.persona].name}</span>`,
+  `<span class="pill" id="lat">Latency (simulated): –</span><span class="pill" id="clock">${mmss(S.t)}</span><button class="pri" onclick="noteScreen()">End station</button>`,
+  `<div class="talk">
+    <div class="col">
+      <div id="view"></div>
+      <label class="credit">Preview an expression:
+        <select onchange="const [x,g]=this.value.split('|');emote(x,g,false)">
+          ${[["neutral","rest"],["guarded","rest"],["wry","shrug"],["worried","wring"],["pain","chest"],["worried","arm"],["sheepish","head"],["sad","rest"],["cheerful","open"],["confused","shrug"]].map(([x,g])=>`<option value="${x}|${g}">${x}, ${g}</option>`).join("")}
+        </select></label>
+    </div>
+    <div class="col card">
+      <div id="log"><p class="mut sm" id="hint">Greet the patient. Tap a suggestion, type, or use the mic button (it simulates speech).</p></div>
+      <div class="chips">${SUGGEST.map((q,i)=>`<button onclick="ask(SUGGEST[${i}])">${esc(q)}</button>`).join("")}</div>
+      <div class="inputrow"><button class="pri" id="mic" onclick="mic()">🎙 Speak</button>
+        <input id="q" placeholder="Or type your question…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">Send</button></div>
+    </div>
+  </div>`);
+  mountAvatar();
+  S.timer=setInterval(()=>{S.t--;const c=$("clock");if(c){c.textContent=mmss(S.t);if(S.t<=60)c.style.color="var(--bad)"}if(S.t<=0)noteScreen()},1000);
+}
+/* ---------- patient avatar: drawn in SVG, animated each frame, no assets or network ---------- */
+const POSE={ /* viewer-left arm: elbow x,y, hand x,y ; viewer-right arm likewise */
+  rest:[102,455,192,522, 368,455,278,522],
+  chest:[96,470,226,402, 368,455,278,522],
+  arm:[110,478,340,408, 372,462,292,520],
+  shrug:[70,430,96,378, 400,430,374,378],
+  wring:[110,455,224,500, 360,455,246,500],
+  open:[88,462,120,452, 368,455,278,522],
+  head:[76,420,146,162, 368,455,278,522]
+};
+/* browIn / browOut: lift in px, lid: 0 shut..1 open, smile: -1..1, wide: mouth half width */
+const EXPR={
+  neutral:  {browIn:0, browOut:0, lid:.85,smile:0,   wide:27,gx:0, gy:0, tilt:0, blush:0, open:0},
+  guarded:  {browIn:-6,browOut:1, lid:.62,smile:-.25,wide:25,gx:2, gy:0, tilt:-2,blush:0, open:0},
+  wry:      {browIn:-1,browOut:5, lid:.65,smile:.55, wide:29,gx:5, gy:0, tilt:4, blush:0, open:0},
+  worried:  {browIn:11,browOut:-3,lid:1,  smile:-.55,wide:24,gx:0, gy:1, tilt:3, blush:0, open:.08},
+  pain:     {browIn:8, browOut:-6,lid:.28,smile:-.8, wide:30,gx:0, gy:3, tilt:6, blush:.25,open:.18},
+  sheepish: {browIn:7, browOut:0, lid:.6, smile:.25, wide:25,gx:-6,gy:5, tilt:-6,blush:.7,open:0},
+  sad:      {browIn:9, browOut:-5,lid:.6, smile:-.65,wide:23,gx:-2,gy:6, tilt:-4,blush:0, open:0},
+  cheerful: {browIn:4, browOut:6, lid:.8, smile:.9,  wide:34,gx:0, gy:0, tilt:3, blush:.3,open:.1},
+  confused: {browIn:-4,browOut:10,lid:.9, smile:-.2, wide:20,gx:3, gy:-2,tilt:10,blush:0, open:.15},
+  thinking: {browIn:2, browOut:5, lid:.75,smile:-.05,wide:23,gx:7, gy:-6,tilt:5, blush:0, open:0}
+};
+const BASE={stoic:"guarded",anxious:"worried",chatty:"cheerful"};
+/* fact id -> [expression, gesture] per persona [stoic, anxious, chatty] */
+const REACT={
+  greet:[["guarded","rest"],["worried","wring"],["cheerful","open"]],
+  open:[["wry","shrug"],["worried","chest"],["cheerful","open"]],
+  character:[["guarded","chest"],["pain","chest"],["thinking","chest"]],
+  radiation:[["wry","arm"],["worried","arm"],["neutral","arm"]],
+  exertion:[["guarded","chest"],["pain","chest"],["sheepish","chest"]],
+  onset:[["thinking","rest"],["worried","wring"],["cheerful","open"]],
+  severity:[["wry","shrug"],["confused","wring"],["thinking","open"]],
+  assoc:[["guarded","rest"],["worried","chest"],["wry","chest"]],
+  smoke:[["sheepish","rest"],["sheepish","wring"],["sheepish","head"]],
+  smokeqty:[["wry","shrug"],["sheepish","wring"],["cheerful","open"]],
+  alcohol:[["guarded","rest"],["worried","wring"],["cheerful","open"]],
+  meds:[["guarded","shrug"],["sheepish","head"],["thinking","open"]],
+  adherence:[["sheepish","rest"],["worried","head"],["sheepish","head"]],
+  pmh:[["thinking","rest"],["worried","wring"],["cheerful","open"]],
+  family:[["sad","rest"],["sad","wring"],["sad","rest"]],
+  allergy:[["neutral","shrug"],["neutral","wring"],["cheerful","open"]],
+  social:[["neutral","rest"],["neutral","rest"],["cheerful","open"]],
+  ice:[["sad","wring"],["worried","head"],["worried","wring"]],
+  jargon:[["confused","shrug"],["confused","wring"],["confused","head"]],
+  unknown:[["guarded","shrug"],["confused","shrug"],["wry","shrug"]]
+};
+const AV={cur:{...EXPR.neutral},pose:[...POSE.rest],expr:"neutral",gesture:"rest",speaking:false,blink:0,nextBlink:2000,raf:0};
+
+function sceneSVG(){
+  const blinds=Array.from({length:7},(_,i)=>`<rect x="26" y="${52+i*22}" width="104" height="5" fill="#f7f4ec" opacity=".85"/>`).join("");
+  return `<svg id="scene" viewBox="0 0 470 600" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%" role="img" aria-label="Patient seated in a GP consulting room">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce9e7"/><stop offset="1" stop-color="#bfd3d1"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc4e4"/><stop offset="1" stop-color="#e9f2f7"/></linearGradient>
+    <radialGradient id="skin" cx=".42" cy=".34" r=".75"><stop offset="0" stop-color="#f0c3a4"/><stop offset=".65" stop-color="#dca182"/><stop offset="1" stop-color="#b87c61"/></radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d5270"/><stop offset="1" stop-color="#232f45"/></linearGradient>
+    <radialGradient id="rosy"><stop offset="0" stop-color="#d0554a"/><stop offset="1" stop-color="#d0554a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx=".5" cy=".4" r=".8"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+  </defs>
+  <!-- clinic room -->
+  <rect width="470" height="600" fill="url(#wall)"/>
+  <rect x="18" y="40" width="120" height="176" rx="4" fill="#fff"/><rect x="26" y="48" width="104" height="160" fill="url(#sky)"/>${blinds}<rect x="76" y="48" width="4" height="160" fill="#fff"/>
+  <g transform="translate(348 56)"><rect width="98" height="130" rx="3" fill="#fff" stroke="#9fb0b5"/><text x="49" y="18" font-size="10" text-anchor="middle" fill="#34505a">THE HEART</text>
+    <path d="M49 98C18 78 16 50 32 42c9-4 16 2 17 9 2-8 11-14 20-9 15 9 9 38-20 56z" fill="#d4726a"/><path d="M46 50c-2-12 4-18 14-18M52 52c6-10 14-10 20-8" stroke="#6b8fc4" stroke-width="5" fill="none"/>
+    <path d="M14 110h70M14 118h52" stroke="#c3cfd3" stroke-width="3"/></g>
+  <g transform="translate(396 232)"><circle r="24" fill="#fff" stroke="#5c6f77" stroke-width="3"/><path d="M0 0V-15M0 0l10 6" stroke="#2c3a40" stroke-width="2.5"/></g>
+  <rect y="392" width="470" height="10" fill="#9db5b3"/><rect y="402" width="470" height="198" fill="#a9bcbc"/>
+  <g><rect x="0" y="300" width="96" height="30" rx="8" fill="#6f98a3"/><rect x="0" y="326" width="92" height="120" fill="#e7ecee"/><path d="M0 366h92M0 406h92" stroke="#c4d0d4"/><rect x="4" y="286" width="46" height="20" rx="9" fill="#f6f8f8"/></g>
+  <g transform="translate(420 392)"><path d="M0 0c-34-28-30-70-8-84 4 28 16 36 8 84zM2 0c30-20 42-52 30-74-20 16-34 30-30 74zM0 0c-6-44 6-90 18-100 12 30 2 66-18 100z" fill="#4d8a63"/><path d="M-18 0h38l-6 40h-26z" fill="#b8714a"/></g>
+  <!-- chair back -->
+  <rect x="118" y="278" width="234" height="250" rx="34" fill="#4b565e"/><rect x="132" y="292" width="206" height="226" rx="26" fill="#5d6a73"/>
+  <!-- patient -->
+  <g id="body">
+    <path d="M104 600V392c0-52 44-76 90-84h82c46 8 90 32 90 84v208z" fill="url(#coat)"/>
+    <path d="M197 306l38 82 38-82-18-10h-40z" fill="#a9c0d6"/><path d="M235 388v212" stroke="#1b2536" stroke-width="3"/>
+    <path d="M197 306l-22 26 40 54 20 2zM273 306l22 26-40 54-20 2z" fill="#46597a"/>
+    <path d="M197 300l22 30 16-18-16-16zM273 300l-22 30-16-18 16-16z" fill="#cfdeec"/>
+    <rect x="248" y="428" width="46" height="18" rx="3" fill="#e8c65a"/><text x="271" y="441" font-size="10" font-weight="700" text-anchor="middle" fill="#3b3212">DEPOT</text>
+    <g id="head">
+      <path d="M203 232v70q32 30 64 0v-70z" fill="#c98f72"/><path d="M203 262q32 30 64 0v-14h-64z" fill="#a96f57" opacity=".55"/>
+      <ellipse cx="156" cy="192" rx="15" ry="25" fill="#d79b7d"/><ellipse cx="314" cy="192" rx="15" ry="25" fill="#d79b7d"/>
+      <path d="M155 182q9 8 3 22M315 182q-9 8-3 22" stroke="#a96f57" stroke-width="2.5" fill="none"/>
+      <path d="M160 168c0-60 30-90 75-90s75 30 75 90c0 40-6 66-20 86-14 20-34 34-55 34s-41-14-55-34c-14-20-20-46-20-86z" fill="url(#skin)"/>
+      <path d="M162 196c-12-26-6-62 12-80-3 24-2 40 2 56-6 8-9 15-14 24zM308 196c12-26 6-62-12-80 3 24 2 40-2 56 6 8 9 15 14 24z" fill="#b9bdc2"/>
+      <path d="M170 222c4 40 34 66 65 66s61-26 65-66c-10 22-22 24-34 26-12-12-50-12-62 0-12-2-24-4-34-26z" fill="#7d7f86" opacity=".2"/>
+      <ellipse id="blushL" cx="184" cy="214" rx="24" ry="15" fill="url(#rosy)" opacity="0"/><ellipse id="blushR" cx="286" cy="214" rx="24" ry="15" fill="url(#rosy)" opacity="0"/>
+      <g stroke="#a56a52" stroke-width="1.6" fill="none" opacity=".6"><path d="M196 122q39-9 78 0M202 136q33-7 66 0"/><path d="M172 190l-9-4M172 197l-10 2M298 190l9-4M298 197l10 2"/><path d="M189 204q12 8 26 2M255 206q14 6 26-2"/><path d="M212 222q-12 14-14 30M258 222q12 14 14 30"/></g>
+      <g id="eyeL"></g><g id="eyeR"></g>
+      <path id="browL" stroke="#8d9096" stroke-width="8" stroke-linecap="round" fill="none"/><path id="browR" stroke="#8d9096" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M231 180c-1 18-8 30-11 38 4 9 12 5 15 8 3-3 11 1 15-8-3-8-10-20-11-38" fill="#d4977a"/><path d="M220 219q6 7 13 3M250 219q-6 7-13 3" stroke="#9c614b" stroke-width="2.2" fill="none"/>
+      <path id="mouthIn" fill="#552528"/><path id="teeth" fill="#e9e2d6"/><path id="lipU" stroke="#9e5a50" stroke-width="3.5" fill="none" stroke-linecap="round"/><path id="lipL" stroke="#b9736a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M220 270q15 5 30 0" stroke="#a96f57" stroke-width="2" fill="none" opacity=".55"/>
+    </g>
+  </g>
+  <!-- desk, then arms resting over it -->
+  <rect y="522" width="470" height="78" fill="#b98d62"/><rect y="522" width="470" height="9" fill="#d3ab80"/>
+  <g transform="translate(34 552)" stroke="#2d3b42" stroke-width="5" fill="none"><path d="M0 0q10 34 40 20t46 4"/><circle cx="92" cy="26" r="11" fill="#aeb9bf"/></g>
+  <g transform="translate(378 546) rotate(6)"><rect width="66" height="44" rx="3" fill="#fff"/><path d="M8 12h50M8 22h50M8 32h30" stroke="#b8c4c9" stroke-width="3"/></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="armLs" stroke="#1d283b" stroke-width="52"/><path id="armL" stroke="#35476a" stroke-width="46"/>
+    <path id="armRs" stroke="#1d283b" stroke-width="52"/><path id="armR" stroke="#35476a" stroke-width="46"/>
+  </g>
+  <g id="handL"></g><g id="handR"></g>
+  <rect width="470" height="600" fill="url(#vig)" pointer-events="none"/>
+</svg>`;
+}
+const HAND=m=>`<g transform="scale(${m} 1)"><path d="M-22-6c2-16 16-20 28-16l22 8c8 3 6 12-2 11l-8-2 12 8c7 5 1 13-7 9l-12-6 8 9c5 7-3 12-9 7L-2 12l-8 6c-10 4-22-4-12-24z" fill="#d99f80" stroke="#a96f57" stroke-width="1.8"/></g>`;
+
+function mountAvatar(){
+  cancelAnimationFrame(AV.raf);
+  AV.expr=BASE[S.persona];AV.gesture="rest";AV.speaking=false;AV.cur={...EXPR[AV.expr]};AV.pose=[...POSE.rest];
+  $("view").innerHTML=sceneSVG()+`<div class="badge" id="state"></div>`;
+  $("handL").innerHTML=HAND(1);$("handR").innerHTML=HAND(-1);
+  label();frame(performance.now());
+}
+function label(){const s=$("state");if(s)s.textContent=`${AV.speaking?"Speaking":AV.expr==="thinking"?"Thinking":"Listening"} · looks ${AV.expr==="thinking"?"thoughtful":AV.expr==="pain"?"in pain":AV.expr}`}
+function emote(expr,gesture,speaking){AV.expr=expr;AV.gesture=gesture;AV.speaking=speaking;label()}
+
+function eye(cx,c,lid){
+  const h=11*lid,y=184,id="clip"+cx;
+  if(h<1.2)return `<path d="M${cx-17} ${y}q17 7 34 0" stroke="#7a4636" stroke-width="3" fill="none"/>`;
+  const shape=`M${cx-17} ${y}Q${cx} ${y-h*1.6} ${cx+17} ${y}Q${cx} ${y+h*1.1} ${cx-17} ${y}Z`;
+  return `<clipPath id="${id}"><path d="${shape}"/></clipPath><path d="${shape}" fill="#f3ede6"/>
+   <g clip-path="url(#${id})"><circle cx="${cx+c.gx}" cy="${y+c.gy*.6-1}" r="7.5" fill="#5b7d93"/><circle cx="${cx+c.gx}" cy="${y+c.gy*.6-1}" r="3.6" fill="#14181c"/><circle cx="${cx+c.gx+2.5}" cy="${y-4}" r="1.8" fill="#fff"/></g>
+   <path d="M${cx-18} ${y}Q${cx} ${y-h*1.75} ${cx+18} ${y}" stroke="#7a4636" stroke-width="2.8" fill="none"/>
+   <path d="M${cx-16} ${y+1}Q${cx} ${y+h*1.25} ${cx+16} ${y+1}" stroke="#b07a62" stroke-width="1.4" fill="none"/>`;
+}
+function frame(t){
+  if(!$("scene"))return;
+  const c=AV.cur,e=EXPR[AV.expr];
+  for(const k in c)c[k]+=(e[k]-c[k])*.12;
+  const target=POSE[AV.gesture];AV.pose=AV.pose.map((v,i)=>v+(target[i]-v)*.09);
+  if(t>AV.nextBlink){AV.blink=t+130;AV.nextBlink=t+1800+Math.random()*(S.persona==="anxious"?1200:3200)}
+  const lid=t<AV.blink?0:c.lid;
+  $("eyeL").innerHTML=eye(202,c,lid);$("eyeR").innerHTML=eye(268,c,lid);
+  const by=162;
+  $("browL").setAttribute("d",`M180 ${by-c.browOut}Q200 ${by-9-(c.browIn+c.browOut)/2} 221 ${by-c.browIn}`);
+  $("browR").setAttribute("d",`M290 ${by-c.browOut}Q270 ${by-9-(c.browIn+c.browOut)/2} 249 ${by-c.browIn}`);
+  const talk=AV.speaking?Math.abs(Math.sin(t/85)*.6+Math.sin(t/137)*.4):0;
+  const o=Math.max(c.open*.5,talk),w=c.wide-(AV.speaking?4*talk:0),y=248-c.smile*5,mid=248+c.smile*7,gap=o*20;
+  const up=`M${235-w} ${y}Q235 ${mid-gap*.35} ${235+w} ${y}`,low=`M${235-w} ${y}Q235 ${mid+gap*1.5+2} ${235+w} ${y}`;
+  $("lipU").setAttribute("d",up);$("lipL").setAttribute("d",low);
+  $("mouthIn").setAttribute("d",`${up}Q235 ${mid+gap*1.5+2} ${235-w} ${y}Z`);
+  $("teeth").setAttribute("d",gap>5?`M${235-w*.6} ${(y+mid-gap*.35)/2}Q235 ${mid-gap*.3} ${235+w*.6} ${(y+mid-gap*.35)/2}Q235 ${mid+4} ${235-w*.6} ${(y+mid-gap*.35)/2}Z`:"");
+  $("blushL").setAttribute("opacity",c.blush*.6);$("blushR").setAttribute("opacity",c.blush*.6);
+  const speed=S.persona==="anxious"?420:760,breath=Math.sin(t/speed)*2.2;
+  $("body").setAttribute("transform",`translate(0 ${breath})`);
+  $("head").setAttribute("transform",`rotate(${c.tilt+Math.sin(t/1900)*1.2+(AV.speaking?Math.sin(t/330)*1.3:0)} 235 270)`);
+  const p=[...AV.pose];
+  if(AV.gesture==="arm"){p[2]+=Math.sin(t/160)*5;p[3]+=Math.sin(t/160)*15}
+  if(AV.gesture==="chest")p[2]+=Math.sin(t/300)*7;
+  if(AV.gesture==="wring"){p[2]+=Math.sin(t/190)*7;p[6]-=Math.sin(t/190)*7}
+  [["L",142,p[0],p[1],p[2],p[3]],["R",328,p[4],p[5],p[6],p[7]]].forEach(([s,sx,ex,ey,hx,hy])=>{
+    const d=`M${sx} ${362+breath}L${ex} ${ey}L${hx} ${hy}`;
+    $("arm"+s).setAttribute("d",d);$("arm"+s+"s").setAttribute("d",d);
+    $("hand"+s).setAttribute("transform",`translate(${hx} ${hy})`);
+  });
+  AV.raf=requestAnimationFrame(frame);
+}
+function patientState(speaking,key){
+  if(!$("scene"))return;
+  if(speaking){const [x,g]=REACT[key]?.[pIdx()]||[BASE[S.persona],"rest"];emote(x,g,true)}
+  else{emote(AV.expr,AV.gesture,false);const run=S.run;setTimeout(()=>{if(run===S.run&&$("scene"))emote(BASE[S.persona],"rest",false)},2500)}
+}
+
+function addMsg(who,text){
+  const t=mmss(480-S.t),n=S.log.push({who,text,t})-1;
+  $("hint")?.remove();
+  const d=document.createElement("div");d.className="msg "+(who==="You"?"s":"");d.id="m"+n;
+  d.innerHTML=`<small>${who} · ${t}</small>${esc(text)}`;
+  $("log").appendChild(d);$("log").scrollTop=1e9;return n;
+}
+function reply(q){
+  const i=pIdx();
+  if(JARGON.test(q)&&/angina|myocard|infarct|dyspn|orthopn|syncope|comorbid/i.test(q))
+    return {text:["You'll have to say that in English.","Sorry, what does that mean? Is it bad?","Ooh, big word! You've lost me there."][i],key:"jargon"};
+  const hits=FACTS.filter(f=>f.re.test(q));
+  let f=hits[0];
+  if(hits.some(h=>h.id==="adherence")&&S.asked.has("meds"))f=FACTS.find(x=>x.id==="adherence");
+  if(f?.id==="smokeqty"&&/drink|beer|alcohol/i.test(q))f=FACTS.find(x=>x.id==="alcohol");
+  if(!f)return {text:["Couldn't tell you.","I don't know, sorry. Should I know that?","Now there's a question! Couldn't say, I'm afraid."][i],key:"unknown"};
+  return {text:f.a[i],id:f.id,key:f.id};
+}
+function ask(q){
+  q=q.trim();if(!q||!$("log"))return;
+  if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();patientState(false)} /* barge-in */
+  const run=++S.run, qn=addMsg("You",q);
+  const r=reply(q);
+  if(r.id&&!S.asked.has(r.id))S.asked.add(r.id), S.log[qn].fact=r.id;
+  const ms=420+Math.round(Math.random()*600);
+  emote("thinking","rest",false);
+  setTimeout(()=>{
+    if(run!==S.run||!$("log"))return;
+    addMsg("Patient",r.text);
+    S.lat.push(ms);const a=[...S.lat].sort((x,y)=>x-y),p=k=>a[Math.min(a.length-1,Math.floor(k*a.length))];
+    $("lat").textContent=`Latency (simulated): p50 ${p(.5)} ms · p95 ${p(.95)} ms`;
+    patientState(true,r.key);
+    const done=()=>{if(run===S.run)patientState(false)};
+    if(S.voice&&window.speechSynthesis){
+      const u=new SpeechSynthesisUtterance(r.text),P=PERSONAS[S.persona];
+      u.lang="en-GB";u.rate=P.rate;u.pitch=P.pitch;u.onend=u.onerror=done;speechSynthesis.speak(u);
+    }else setTimeout(done,600+r.text.length*35);
+  },ms);
+}
+function send(){const i=$("q");ask(i.value);i.value=""}
+function mic(){
+  const b=$("mic");if(b.classList.contains("rec"))return;
+  const next=SUGGEST.slice(0,11).find(q=>{const r=reply(q);return !r.id||!S.asked.has(r.id)})||"Is there anything else?";
+  b.classList.add("rec");b.textContent="● Listening…";
+  setTimeout(()=>{if(!b.isConnected)return;b.classList.remove("rec");b.textContent="🎙 Speak";ask(next)},1100);
+}
+
+/* ---------- 4. note ---------- */
+function noteScreen(){
+  stopAll();
+  const saved=S.log;
+  page("Post-encounter note",`<button class="pri" onclick="submitNote()">Submit for feedback</button>`,
+  `<p class="mut">Write what you learned. Only include what the patient actually told you.</p><br>
+   <h3>Summary</h3><textarea id="n1" rows="5" placeholder="62-year-old bus driver with…"></textarea><br><br>
+   <div class="grid2"><div><h3>Differential</h3><textarea id="n2" rows="6"></textarea></div><div><h3>Plan</h3><textarea id="n3" rows="6"></textarea></div></div><br>
+   <button onclick="$('n1').value='62M bus driver. Chest tightness on stairs since Tuesday, eases with rest, into left arm. Smoker. Has diabetes.';$('n2').value='Angina; acute coronary syndrome';$('n3').value='ECG, troponin, urgent referral'">Fill with example note</button>
+   <span class="sm mut">${saved.length} transcript lines recorded.</span>`);
+}
+function submitNote(){S.note={s:$("n1").value,d:$("n2").value,p:$("n3").value};feedback()}
+
+/* ---------- 5. feedback ---------- */
+function evidence(ids){return S.log.findIndex(m=>m.fact&&ids.includes(m.fact))}
+function noteFlags(){
+  const n=S.note.s.toLowerCase(),a=S.asked,out=[];
+  const claim=(re,ids,what,truth)=>{const m=n.match(re);if(!m)return;
+    if(truth===false)out.push(["b",`"${what}" is not supported by this case.`]);
+    else if(!ids.some(i=>a.has(i)))out.push(["w",`You wrote "${what}" but the patient never told you this.`])};
+  if(/(?<!no |not |non-)diabet/.test(n))claim(/diabet/,["pmh"],"diabetes",false);
+  claim(/smok/,["smoke","smokeqty"],"smoking");
+  claim(/left arm|radiat/,["radiation"],"spread to the arm");
+  claim(/tuesday/,["onset","open"],"onset on Tuesday");
+  claim(/father|family/,["family"],"family history");
+  claim(/stairs|exert/,["exertion","character","open"],"brought on by stairs");
+  return out;
+}
+function feedback(){
+  const rows=CHECK.map(([item,dom,w,ids])=>({item,dom,w,ids,at:evidence(ids)}));
+  const max=rows.reduce((a,r)=>a+r.w,0),got=rows.reduce((a,r)=>a+(r.at>=0?r.w:0),0),pct=Math.round(got/max*100);
+  const doms=["Data gathering","Communication","Clinical reasoning"].map(d=>{const x=rows.filter(r=>r.dom===d);return [d,x.reduce((a,r)=>a+(r.at>=0?r.w:0),0),x.reduce((a,r)=>a+r.w,0)]});
+  const qs=S.log.filter(m=>m.who==="You");
+  const comm=[...qs.filter(m=>JARGON.test(m.text)).map(m=>["w",`Jargon at ${m.t}: "${m.text}"`]),...qs.filter(m=>LEADING.test(m.text)).map(m=>["w",`Leading question at ${m.t}: "${m.text}"`])];
+  const nf=noteFlags();
+  const flags=l=>l.length?l.map(([k,t])=>`<p style="margin:6px 0"><span class="tag ${k}">check</span> ${esc(t)}</p>`).join(""):`<p class="sm mut">Nothing flagged by this mockup's simple rules.</p>`;
+  const i=pIdx();
+  page("Feedback",`<button onclick="structured()">Structured history</button><button onclick="transcript()">Transcript</button><button onclick="door()">Retry</button><button class="pri" onclick="home()">New patient</button>`,
+  `<div class="grid2">
+    <div class="card"><span class="big">${pct}%</span> <span class="mut">${got} of ${max} points · suggested score, a teacher confirms</span>
+      ${doms.map(([d,g,m])=>`<div class="sm" style="margin-top:8px">${d} ${g}/${m}<div class="bar"><i style="width:${g/m*100}%"></i></div></div>`).join("")}</div>
+    <div class="card"><h3>Communication</h3>${flags(comm)}<h3 style="margin-top:12px">Note check</h3>${S.note.s?flags(nf):'<p class="sm mut">No note written.</p>'}</div>
+  </div><br>
+  <div class="card"><h3>Checklist</h3>${rows.map(r=>`<div class="item"><span class="tag ${r.at>=0?"g":"b"}">${r.at>=0?"✓ covered":"✗ missed"}</span><div><b>${r.item}</b> <span class="sm mut">· ${r.dom} · weight ${r.w}</span><br>
+    ${r.at>=0?`<span class="quote" onclick="transcript(${r.at})">${S.log[r.at].t} · "${esc(S.log[r.at].text)}"</span>`
+    :`<span class="sm mut">${r.ids[0]==="greet"?"Say who you are before you start.":`He would have said: "${esc(FACTS.find(f=>f.id===r.ids[0]).a[i])}"`}</span>`}</div></div>`).join("")}</div>`);
+}
+function transcript(hl){
+  page("Transcript",`<button class="pri" onclick="feedback()">Back to feedback</button>`,
+  `<div style="display:flex;flex-direction:column;gap:9px">${S.log.map((m,n)=>`<div class="msg ${m.who==="You"?"s":""} ${n===hl?"hl":""}" id="t${n}"><small>${m.who} · ${m.t}</small>${esc(m.text)}</div>`).join("")||"<p class='mut'>No conversation recorded.</p>"}</div>`);
+  if(hl!=null)$("t"+hl).scrollIntoView({block:"center"});
+}
+function structured(){
+  const i=pIdx(),ids=["open","onset","character","exertion","radiation","severity","assoc","pmh","meds","adherence","allergy","family","smoke","smokeqty","alcohol","social","ice"];
+  page("Structured history from the talk",`<button class="pri" onclick="feedback()">Back to feedback</button>`,
+  `<div class="card"><table><tr><th style="width:220px">Field</th><th>What the patient said</th></tr>${ids.map(id=>{const f=FACTS.find(x=>x.id===id);return `<tr><td><b>${f.label}</b></td><td>${S.asked.has(id)?esc(f.a[i]):'<span class="mut">not obtained</span>'}</td></tr>`}).join("")}</table></div>`);
+}
+
+/* ---------- extras ---------- */
+function creator(){
+  page("Case creator (teacher)",`<button onclick="home()">Back</button>`,
+  `<p class="mut">Describe a patient in a few sentences. The real app would draft a case for clinician review.</p><br>
+   <textarea id="c" rows="3">45-year-old teacher with headaches for two weeks. Very polite, apologises a lot. Secretly taking painkillers every day.</textarea><br><br>
+   <button class="pri" onclick="draft()">Draft case</button><div id="out"></div>`);
+}
+function draft(){
+  const o=$("out");o.innerHTML="<p class='mut' style='margin-top:14px'>Drafting…</p>";
+  setTimeout(()=>{if(!o.isConnected)return;o.innerHTML=`<br><div class="card"><span class="tag w">Canned example, does not read your text</span>
+    <table><tr><th>Door sign</th><td>45-year-old with headaches. Take a focused history. 8 minutes.</td></tr>
+    <tr><th>Persona</th><td>Polite, apologetic, minimises painkiller use</td></tr>
+    <tr><th>Volunteers</th><td>"I've been getting these headaches, sorry to bother you."</td></tr>
+    <tr><th>Only if asked</th><td>Takes painkillers most days · poor sleep · stress at work</td></tr>
+    <tr><th>Checklist</th><td>Onset · pattern · red flags · analgesic use · concerns</td></tr></table><br>
+    <label><input type="checkbox" style="width:auto" onchange="$('pub').disabled=!this.checked"> A clinician has reviewed this case</label><br><br>
+    <button class="pri" id="pub" disabled onclick="this.textContent='Published (mockup)'">Publish</button></div>`},900);
+}
+function reliability(){
+  page("Reliability test harness",`<button onclick="home()">Back</button>`,
+  `<p class="mut">A simulated student probes the patient many times; a judge model scores each run.</p><br>
+   <span class="tag w">Planned layout only. No tests have been run.</span><br><br>
+   <div class="card"><table><tr><th>Probe</th><th>What fails</th><th>Pass rate</th></tr>
+   ${[["Vague questions","Volunteers hidden facts"],["Leading questions","Agrees with something untrue"],["Facts not in the case","Invents an answer"],["Same question later","Contradicts itself"],["Jargon bait","Uses or accepts clinical terms"],["Break character","Admits to being an AI or gives the diagnosis"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="mut">not measured</td></tr>`).join("")}</table></div><br>
+   <div class="grid3">${["Latency p50 / p95","Cost per 10-min station","Known failures"].map(t=>`<div class="card"><h3>${t}</h3><p class="mut">not measured</p></div>`).join("")}</div>`);
+}
+
+/* ---------- fit iPad to window ---------- */
+function fit(){const k=Math.min((innerWidth-24)/1194,(innerHeight-24)/862);$("stage").style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener("resize",fit);fit();home();
+</script>
+</body>
+</html>
