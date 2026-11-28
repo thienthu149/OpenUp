@@ -1,0 +1,8 @@
+# VIP local voice engine. Python 3.10-3.12. Versions tested on Windows 11, Python 3.12.
+numpy==2.5.5
+sounddevice==0.5.6        # PortAudio mic/speaker I/O (bundled on Windows/macOS; apt install libportaudio2 on Linux)
+onnxruntime==1.32.0       # Silero VAD (ONNX, no torch needed)
+faster-whisper==1.2.1     # speech to text, int8 on CPU
+piper-tts==1.8.0          # text to speech, fast on CPU
+httpx==0.29.0             # streaming client for Ollama
+websockets==17.4          # browser bridge + serves the web app

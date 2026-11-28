@@ -1,0 +1,15 @@
+# Scripted consultation with Klaus. Run:  python main.py --case klaus --script tests/klaus.txt
+What brings you in today?
+Is there anything else going on?
+Can you tell me more about the tightness?
+When did it start?
+Does it spread anywhere?
+Do you smoke?
+Thanks for coming in. I know it's hard to make time.
+Lots of drivers smoke to stay awake. Roughly how many a day?
+Do you take any medication?
+Any exertional angina or dyspnoea?
+Does heart trouble run in your family?
+Have you ever had surgery?
+What worries you most about it?
+Sorry, when did it start again?
