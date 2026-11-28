@@ -319,8 +319,48 @@ h1 em{font-style:italic}
 @keyframes fd{to{transform:translateY(-3px)}}
 .talk{animation:t .22s infinite alternate;transform-origin:200px 118px;transform-box:view-box}
 @keyframes t{to{transform:scaleY(.35)}}
+/* emotion label for the audience */
+.badge .emotag{order:3;font-weight:700;padding-left:10px}
+.badge .emotag:empty{display:none}
+.badge .emotag::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0;background:#cfd6df}
+.emotag[data-f=good]::before{background:#4fd08f}.emotag[data-f=fear]::before{background:#ffc94d}.emotag[data-f=sad]::before{background:#6aa8ff}
+.emotag[data-f=anger]::before{background:#ff5d4a}.emotag[data-f=closed]::before{background:#b99cff}
+.emotag.pop{animation:tagpop .5s ease-out}
+@keyframes tagpop{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.badge #clock{order:4}
+/* realistic 3D patient */
+.av3d{position:absolute;inset:0;z-index:0}
+.av3d canvas{display:block}
+.stage.real{background:radial-gradient(60% 55% at 78% 18%,rgba(255,246,226,.55),transparent 70%),radial-gradient(40% 40% at 12% 30%,rgba(255,255,255,.18),transparent 70%),linear-gradient(180deg,#c9d3dc 0%,#b4c0cb 55%,#8e9aa6 100%)}
+.stage.real #pat{display:none}
+.stage.real::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(18% 30% at 80% 22%,rgba(255,255,255,.55),transparent 70%),radial-gradient(10% 18% at 14% 70%,rgba(80,110,150,.25),transparent 70%);filter:blur(6px)}
+.stage.real .badge div{background:rgba(10,20,45,.45)}
+.avload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:rgba(10,20,45,.6);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.avload[hidden]{display:none}
+/* realism layer: vibe chips, self-view, stage directions, AI dialog */
+.vibe{position:absolute;left:14px;right:150px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:1;pointer-events:none}
+.vibe span{background:rgba(10,20,45,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 11px;font-size:13px;color:#fff;animation:vin .4s ease-out}
+.vibe span.neg{border-color:rgba(255,130,110,.85)}.vibe span.pos{border-color:rgba(120,230,180,.85)}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+.cam{position:absolute;right:14px;bottom:12px;width:128px;border-radius:12px;overflow:hidden;z-index:2;border:1px solid rgba(255,255,255,.35);background:#000}
+.cam[hidden]{display:none}
+.cam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
+.cam span{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:1.3;padding:3px 6px;background:rgba(0,0,0,.6);color:#fff}
+.msg.act{align-self:flex-start;background:transparent;border:0;box-shadow:none;color:var(--mut);font-style:italic;font-size:14px;padding:0 6px}
+.msg.p.inter{border-left:3px solid var(--coral)}
+.mic[aria-pressed=true]{animation:micp 1.4s infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 35%,transparent)}50%{box-shadow:0 0 0 11px color-mix(in srgb,var(--coral) 8%,transparent)}}
+.tools{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.dlg{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
+.dlg::backdrop{background:rgba(10,15,25,.45)}
+.dlg h3{margin:0 0 6px}
+.dlg label{display:grid;gap:4px;font-weight:600;font-size:14px;margin:12px 0}
+.dlg input,.dlg select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.dlg .row{justify-content:flex-start;margin-top:12px}
+@media(max-width:600px){.vibe{right:110px;bottom:8px}.vibe span{font-size:12px;padding:4px 9px}.cam{width:96px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="app">
@@ -383,8 +423,12 @@ h1 em{font-style:italic}
     <section class="view room" data-v="room" hidden>
       <div class="left">
         <div class="stage">
-          <div class="badge"><div class="live" id="status">Listening</div><div id="clock">00:00</div></div>
+          <div class="badge"><div class="live" id="status">Listening</div><div id="aiPill">Patient: scripted</div><div class="emotag" id="emoTag" data-f="calm" aria-live="polite"></div><div id="clock">00:00</div></div>
           <svg id="pat" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The patient, seated"></svg>
+          <div class="av3d" id="av3d" aria-hidden="true"></div>
+          <div class="avload" id="avLoad" hidden></div>
+          <div class="vibe" id="vibe" aria-live="polite"></div>
+          <div class="cam" id="camBox" hidden><video id="selfcam" muted playsinline></video><span id="camLbl">Camera</span></div>
         </div>
         <div class="notes">
           <div class="row"><h3 style="margin:0">My notes</h3><span class="hint" id="wheels">✓ = covered in the conversation</span></div>
@@ -398,11 +442,11 @@ h1 em{font-style:italic}
         <div class="compose">
           <div class="chips" id="chips"></div>
           <div class="bar" id="form">
-            <button type="button" class="mic" id="mic" aria-label="Hold to talk"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M4 10a6 6 0 0 0 12 0M10 16v3" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+            <button type="button" class="mic" id="mic" aria-pressed="false" aria-label="Talk to the patient"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M4 10a6 6 0 0 0 12 0M10 16v3" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
             <input id="inp" autocomplete="off" placeholder="Say something to the patient">
             <button class="btn" type="button" id="sendBtn">Send</button>
           </div>
-          <div class="row"><span class="toast" id="toast">In this mock, type or tap a suggestion. The real build uses voice.</span><span><button class="ghost" id="voiceBtn" aria-pressed="false">Patient voice off</button> <button class="ghost" id="endBtn">End and hand over</button></span></div>
+          <div class="row"><span class="toast" id="toast">Type, tap a suggestion, or press the mic and just talk. You can interrupt, and so can the patient.</span><span class="tools"><button class="ghost" id="aiBtn" type="button">Patient AI: off</button><button class="ghost" id="camBtn" type="button" aria-pressed="false">Camera off</button><button class="ghost" id="voiceBtn" type="button" aria-pressed="true">Patient voice on</button><button class="ghost" id="endBtn" type="button">End and hand over</button></span></div>
         </div>
       </div>
     </section>
@@ -457,6 +501,15 @@ h1 em{font-style:italic}
     <div class="src" id="srcBox"></div>
     <details><summary>Case file (JSON)</summary><pre id="caseJson"></pre></details>
   </aside>
+  <dialog class="dlg" id="aiDlg" aria-labelledby="aiH">
+    <h3 id="aiH">Patient AI</h3>
+    <p class="small mut" style="margin:0">Without a key, the patient runs on the built-in script. With a Claude API key, Claude plays the patient: free conversation, real emotions, and reactions to how you come across.</p>
+    <label>Claude API key<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+    <label>Model<select id="aiModel"><option value="claude-opus-5-5">Claude Opus 5.5 (most natural)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest replies)</option></select></label>
+    <p class="small mut">The key stays in this browser (localStorage) and goes straight to api.anthropic.com. Use a personal development key with a spending limit, never a shared production key.</p>
+    <p class="small" id="aiMsg" aria-live="polite"></p>
+    <div class="row"><button class="btn" type="button" id="aiSave">Save and test</button><button class="ghost" type="button" id="aiClear">Use scripted patient</button><button class="ghost" type="button" id="aiClose">Close</button></div>
+  </dialog>
 </div>
 <script>
 {
@@ -550,6 +603,7 @@ function buildMarks(){
    {dom:'Communication'},
    {label:'Avoids jargon',how:()=>[S.jar?S.jar>1?0:1:2,S.jar?`${S.jar} jargon question${S.jar>1?'s':''}`:'Plain language throughout']},
    {label:'Non-judgemental',how:()=>[S.judge?0:2,S.judge?'Judgemental or dismissive remark':'No judgement']},
+   {label:'Lets the patient finish',how:()=>[S.cutoffs?S.cutoffs>1?0:1:2,S.cutoffs?`Cut the patient off ${S.cutoffs}×`:'Never talked over the patient']},
    {label:'Follows up vague answers',how:()=>{const g=CASE.facts.filter(f=>S.st[f.id]==='guarded').length;return[g?S.recovered?1:0:2,g?`${g} vague answer${g>1?'s':''} left unchecked`:'No vague answer left']}},
    {dom:'Management'},
    {label:CASE.invTitle==='Take action'?'Right actions taken':'Appropriate investigations',how:()=>{const n=h.invNeed.filter(x=>S.inv.has(x)).length,tr=Object.keys(h.traps).some(x=>S.inv.has(x));const sc=Math.max(0,(n===h.invNeed.length?2:n?1:0)-(tr?1:0));return[sc,(n===h.invNeed.length?'Did '+h.invNeedLabel:n?'Only part of '+h.invNeedLabel:'Missed '+h.invNeedLabel)+(tr?'; one unnecessary order':'')]}},
@@ -632,6 +686,7 @@ Object.assign(PERSONAS,{
     bye:'Fine. You said 30 minutes. I’m holding you to that.',
     th:{emp:'Finally someone who listens. I can stop shouting.',jar:'More excuses in fancy words.',judge:'“Calm down”? Now I’m really angry.'}}
 });
+PERSONAS.klaus.sex='m';PERSONAS.weber.sex='f';PERSONAS.jonas.sex='m';PERSONAS.marco.sex='m';
 PERSONAS.klaus.case='chest';PERSONAS.klaus.hello='Klaus. Go ahead, fire away.';PERSONAS.klaus.look='moustache';
 PERSONAS.weber.case='chest';PERSONAS.weber.hello='Yes, of course. Ingrid. Sorry, yes.';PERSONAS.weber.look='bob';
 
@@ -785,9 +840,9 @@ try{PROG=JSON.parse(localStorage.getItem('np-prog'))||PROG}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('np-prog',JSON.stringify(PROG))}catch(e){}};
 
 /* ---------- STATE ---------- */
-let S=null,pid='klaus',eng=false,voice=false,tick=null,exam=false,night=false,sec='open',mode='practice';
+let S=null,pid='klaus',eng=false,voice=true,tick=null,exam=false,night=false,sec='open',mode='practice';
 const P=()=>PERSONAS[pid];
-function fresh(){S={trust:P().start,t0:Date.now(),log:[],st:{},skills:{},used:new Set(),busy:false,notes:{},hand:null,gestureUntil:0,chat:[],jar:0,judge:0,recovered:0,openPC:0,empN:0,apol:0,inv:new Set()};}
+function fresh(){S={trust:P().start,t0:Date.now(),log:[],st:{},skills:{},used:new Set(),busy:false,notes:{},hand:null,gestureUntil:0,chat:[],jar:0,judge:0,recovered:0,openPC:0,empN:0,apol:0,inv:new Set(),tx:[],queue:[],thinking:false,cutoffs:0,silences:0,lastAct:Date.now(),patEnd:0,lastPat:'',lastCamAt:Date.now()};}
 const el=()=>Math.round((Date.now()-S.t0)/1000);
 const mmss=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
@@ -829,22 +884,76 @@ function engine(txt){
   return{text:parts.join(' '),d,notes,revealed};
 }
 
-/* ---------- DRAWING ---------- */
+/* ---------- PATIENT BODY + FACE RIG ----------
+   The scene is drawn once per consultation. A 60 fps loop then eases every facial
+   parameter (brows, lids, gaze, mouth, blush, sweat, tears, head, posture, arms)
+   toward the current emotion, gesture and gaze, and adds life: blinks, saccades,
+   breathing, nods, lip movement while speaking. */
 const mood=()=>S.trust<30?'guarded':S.trust<60?'neutral':'open';
-function drawPatient(talking){
-  const p=P(),m=mood(),lk=p.look,w=lk==='bob',sk=p.skin||'#e9b48f',gest=Date.now()<S.gestureUntil;
-  const look=m==='guarded'?[5,3]:[0,0];
-  const brows=m==='open'&&!w?'M181 86 Q187 82 193 86 M207 86 Q213 82 219 86':(w||m==='guarded')?'M181 84 L193 88 M207 88 L219 84':'M181 86 L193 86 M207 86 L219 86';
-  const mouth=talking?'<ellipse class="talk" cx="200" cy="118" rx="7" ry="5" fill="#5a2a22"/>':m==='open'?'<path d="M189 115 Q200 124 211 115" stroke="#5a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>':m==='neutral'?'<path d="M191 118 L209 118" stroke="#5a2a22" stroke-width="3" stroke-linecap="round"/>':'<path d="M191 121 Q200 114 209 121" stroke="#5a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>';
-  const hand=(x,y,cls)=>`<g class="${cls||''}"><circle cx="${x}" cy="${y}" r="10" fill="${sk}"/><path d="M${x-6} ${y-4} q6 -4 12 0" stroke="#c98d6a" stroke-width="1.6" fill="none"/></g>`;
-  let arms;
-  if(gest)arms=`<rect x="148" y="160" width="20" height="78" rx="10" fill="${p.shirtD}"/>${hand(158,240,p.anxious?'fidget':'')}<path d="M242 158 L232 196 L206 172" stroke="${p.shirtD}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="204" cy="170" r="12" fill="${sk}"/><path d="M196 166 h16 M196 171 h16 M197 176 h14" stroke="#c98d6a" stroke-width="1.6"/>`;
-  else if(m==='guarded')arms=`<rect x="154" y="180" width="92" height="24" rx="12" fill="${p.shirtD}"/><circle cx="160" cy="186" r="9" fill="${sk}"/><circle cx="240" cy="190" r="9" fill="${sk}"/>`;
-  else arms=`<rect x="148" y="160" width="20" height="78" rx="10" fill="${p.shirtD}"/><rect x="232" y="160" width="20" height="78" rx="10" fill="${p.shirtD}"/>${hand(158,240,p.anxious?'fidget':'')}${hand(242,240)}`;
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const N0={bi:0,bo:0,by:0,lid:1,mc:0,mw:1,mo:0,bl:0,sw:0,tr:0,tilt:0,drop:0,lean:0,red:0,asym:0};
+const EMO={neutral:{},
+ warm:{bi:.15,bo:.25,by:-1,lid:.9,mc:.7,mw:1.12,mo:.04,tilt:-2,lean:2},
+ relieved:{bi:.35,bo:.1,by:-1,lid:.82,mc:.45,mw:1.05,tilt:-3,lean:1},
+ amused:{bi:.05,bo:.45,by:-2,lid:.72,mc:.9,mw:1.2,mo:.16,tilt:4},
+ worried:{bi:.9,bo:-.35,by:-1,lid:1.06,mc:-.35,mw:.86,sw:.15,tilt:-2,lean:1},
+ afraid:{bi:1,bo:.25,by:-4,lid:1.32,mc:-.4,mw:.8,mo:.22,sw:.6,lean:-4},
+ sad:{bi:1,bo:-.65,by:1,lid:.66,mc:-.6,mw:.9,tr:.6,drop:4,tilt:-4,lean:-2},
+ angry:{bi:-1,bo:.45,by:3,lid:.74,mc:-.55,mw:1.1,mo:.08,red:.7,lean:6},
+ irritated:{bi:-.6,bo:.2,by:2,lid:.82,mc:-.28,mw:.9,red:.25,tilt:2},
+ impatient:{bi:-.35,bo:.3,by:1,lid:.86,mc:-.2,mw:.9,tilt:3,lean:-1},
+ guarded:{bi:-.3,by:1,lid:.8,mc:-.15,mw:.82,lean:-4,tilt:2},
+ embarrassed:{bi:.5,bo:-.2,lid:.7,mc:.18,mw:.9,bl:.9,drop:3,tilt:-5},
+ confused:{bi:.2,by:0,lid:.92,mc:-.12,mw:.82,tilt:7,asym:1},
+ pain:{bi:.85,bo:-.8,by:2,lid:.42,mc:-.5,mw:1.1,mo:.1,sw:.7,lean:-2},
+ surprised:{bi:.6,bo:.6,by:-5,lid:1.35,mo:.35,mw:.7,lean:-3}};
+const EMOS=Object.keys(EMO);
+/* arms: [elbow, hand] per side, screen-left arm A, screen-right arm B; sh = shoulder lift; os = oscillation */
+const G={rest:{A:[[154,200],[160,240]],B:[[246,200],[240,240]]},
+ hand_on_chest:{A:[[154,200],[160,240]],B:[[244,198],[206,172]]},
+ arms_crossed:{A:[[160,198],[232,192]],B:[[240,198],[168,186]]},
+ rub_neck:{A:[[154,200],[160,240]],B:[[262,158],[226,126]],os:[3,1,5]},
+ hand_to_mouth:{A:[[154,200],[160,240]],B:[[240,186],[206,124]]},
+ open_palms:{A:[[140,192],[128,170]],B:[[260,192],[272,170]],os:[0,2,2]},
+ shrug:{A:[[146,190],[134,206]],B:[[254,190],[266,206]],sh:-7},
+ wring_hands:{A:[[156,204],[194,228]],B:[[244,204],[206,228]],os:[2,1,7],m:'AB'},
+ point_chest:{A:[[154,200],[160,240]],B:[[246,198],[214,166]],os:[0,2,6]},
+ rub_arm:{A:[[172,206],[236,182]],B:[[246,200],[240,240]],os:[2,3,4],m:'A'},
+ wave_off:{A:[[154,200],[160,240]],B:[[258,188],[270,162]],os:[7,0,9]},
+ fidget:{A:[[156,204],[192,236]],B:[[244,204],[208,236]],os:[2,2,11],m:'AB'}};
+const GESTS=Object.keys(G),GAZES=['at_doctor','away','down','at_door','at_chest','up'],HEADS=['none','nod','shake','tilt'];
+const GZ={at_doctor:[0,0],away:[6,-1],down:[0,3.4],at_door:[-6.5,.5],at_chest:[1,4.2],up:[3,-3.6]};
+const R={cur:{...N0},emo:'neutral',int:.6,holdUntil:0,peek:null,peekI:.6,peekUntil:0,gest:'rest',gestUntil:0,gaze:'at_doctor',gazeUntil:0,
+ head:null,headT0:0,talk:false,amp:0,pulse:0,blinkAt:0,blinkT:-1e4,sac:[0,0],sacAt:0,pup:[0,0],arm:null,sh:0,last:0,think:false,listen:0,raf:0};
+const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function baseLook(){
+  const t=S?S.trust:50,p=pid;
+  if(p==='marco')return t<35?['angry',.75,'arms_crossed']:t<60?['irritated',.5,'rest']:['worried',.4,'rest'];
+  if(p==='weber')return t<45?['worried',.75,'wring_hands']:['worried',.4,'rest'];
+  if(p==='jonas')return t<40?['impatient',.5,'fidget']:t<65?['neutral',.5,'rest']:['warm',.35,'rest'];
+  return t<30?['guarded',.6,'arms_crossed']:t<60?['neutral',.5,'rest']:['warm',.4,'rest'];
+}
+const TAG={shown:'',cand:'',since:0};
+function emoTag(e,i){
+  const word=(i>=.78&&e!=='neutral'?'very ':i<.38&&e!=='neutral'?'a little ':'')+(EMO_WORD[e]||e),now=performance.now();
+  if(word!==TAG.cand){TAG.cand=word;TAG.since=now;return}
+  if(word===TAG.shown||now-TAG.since<450)return;
+  TAG.shown=word;const el=$('#emoTag');if(!el)return;
+  el.textContent=P().first+' · '+word;el.dataset.f=EMO_FAM[e]||'calm';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+}
+function rigEmotion(e,i,ms){if(!EMO[e])return;R.emo=e;R.int=clamp(i==null?.6:+i,0,1);R.holdUntil=performance.now()+(ms||7000)}
+function rigPeek(e,ms,i){if(!EMO[e])return;R.peek=e;R.peekI=i==null?.6:i;R.peekUntil=performance.now()+(ms||1800)}
+function rigGesture(g,ms){if(!G[g])return;R.gest=g;R.gestUntil=performance.now()+(ms||6000);av3Gesture(g)}
+function rigGaze(g,ms){if(!GZ[g])return;R.gaze=g;R.gazeUntil=performance.now()+(ms||3500);if(g==='away')R.awaySide=Math.random()<.5?-1:1}
+function rigHead(h){if(h==='nod'||h==='shake'){R.head=h;R.headT0=performance.now();av3Head(h)}}
+function rigTalk(on){R.talk=!!on}
+
+function drawPatient(){
+  const p=P(),lk=p.look,w=lk==='bob',sk=p.skin||'#e9b48f';
   const hair=w?`<path d="M162 104 C160 62 186 56 200 56 C220 56 242 64 238 104 L230 118 L228 88 C216 80 186 78 172 88 L170 118Z" fill="${p.hair}"/>`
     :lk==='young'?`<path d="M163 98 C158 56 242 54 237 98 C232 84 222 76 210 80 C204 70 190 74 186 82 C176 78 168 86 163 98Z" fill="${p.hair}"/>`
     :lk==='stubble'?`<path d="M166 90 C166 62 234 62 234 90 C226 78 174 78 166 90Z" fill="${p.hair}"/><path d="M168 106 Q172 134 200 138 Q228 134 232 106 Q226 128 200 131 Q174 128 168 106Z" fill="${p.hair}" opacity=".35"/>`
-    :`<path d="M166 92 C166 62 234 62 234 92 C226 76 174 76 166 92Z" fill="${p.hair}"/><path d="M188 109 Q200 104 212 109 Q200 113 188 109Z" fill="${p.hair}"/>`;
+    :`<path d="M166 92 C166 62 234 62 234 92 C226 76 174 76 166 92Z" fill="${p.hair}"/><path d="M188 110 Q200 105 212 110 Q200 114 188 110Z" fill="${p.hair}"/>`;
   const glasses=w?`<circle cx="187" cy="98" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><circle cx="213" cy="98" r="9" fill="none" stroke="#2b2b2b" stroke-width="2.4"/><path d="M196 98 h8" stroke="#2b2b2b" stroke-width="2.4"/>`:'';
   $('#pat').innerHTML=`
    <defs>
@@ -865,22 +974,241 @@ function drawPatient(talking){
    <rect x="138" y="228" width="124" height="22" rx="8" fill="#0b2458"/>
    <rect x="148" y="250" width="8" height="50" fill="#0b2458"/><rect x="244" y="250" width="8" height="50" fill="#0b2458"/>
    <rect x="164" y="226" width="32" height="74" rx="13" fill="${p.pants}"/><rect x="204" y="226" width="32" height="74" rx="13" fill="${p.pants}"/>
-   <g class="breathe">
+   <g id="rgBody">
     <rect x="156" y="140" width="88" height="100" rx="36" fill="${p.shirt}"/>
     <path d="M156 176 Q200 196 244 176 L244 186 Q200 206 156 186Z" fill="#000" opacity=".08"/>
     <path d="M236 150 Q244 170 240 210" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>
     <rect x="190" y="122" width="20" height="24" rx="6" fill="#d99f7b"/>
-    <circle cx="200" cy="100" r="36" fill="${sk}"/><path d="M200 64 A36 36 0 0 1 236 100 L230 100 A30 30 0 0 0 200 70Z" fill="#fff" opacity=".2"/>
-    <ellipse cx="185" cy="111" rx="6" ry="3.5" fill="#e3876e" opacity="${w?.5:.25}"/><ellipse cx="215" cy="111" rx="6" ry="3.5" fill="#e3876e" opacity="${w?.5:.25}"/>
-    <g class="blink"><circle cx="${187+look[0]}" cy="${98+look[1]}" r="3.4" fill="#1d1d1d"/><circle cx="${213+look[0]}" cy="${98+look[1]}" r="3.4" fill="#1d1d1d"/></g>
-    <path d="${brows}" stroke="#4a3a30" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${hair}${glasses}${mouth}
-    ${arms}
+    <g id="rgHead">
+     <circle cx="200" cy="100" r="36" fill="${sk}"/><path d="M200 64 A36 36 0 0 1 236 100 L230 100 A30 30 0 0 0 200 70Z" fill="#fff" opacity=".2"/>
+     <path id="rgLines" d="M186 74 Q200 70 214 74 M189 79 Q200 76 211 79" stroke="#b9805f" stroke-width="1.4" fill="none" opacity="0"/>
+     <path id="rgFrown" d="M197 85 L198 91 M203 85 L202 91" stroke="#b9805f" stroke-width="1.4" opacity="0"/>
+     <ellipse id="rgBl1" cx="184" cy="111" rx="6.5" ry="3.8" fill="#e3876e" opacity=".25"/><ellipse id="rgBl2" cx="216" cy="111" rx="6.5" ry="3.8" fill="#e3876e" opacity=".25"/>
+     <ellipse id="rgE1" cx="187" cy="98" rx="4.8" ry="3.6" fill="#fff"/><ellipse id="rgE2" cx="213" cy="98" rx="4.8" ry="3.6" fill="#fff"/>
+     <ellipse id="rgP1" cx="187" cy="98" rx="2.7" ry="2.7" fill="#1d1d1d"/><ellipse id="rgP2" cx="213" cy="98" rx="2.7" ry="2.7" fill="#1d1d1d"/>
+     <path id="rgLid1" d="" fill="${sk}"/><path id="rgLid2" d="" fill="${sk}"/>
+     <path id="rgBr" d="" stroke="#4a3a30" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+     ${hair}${glasses}
+     <path id="rgM" d="" fill="#5a2a22" stroke="#5a2a22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+     <path id="rgSw" d="M233 78 q3 5 0 8 q-3 -3 0 -8Z" fill="#cfe8ff" opacity="0"/>
+     <path id="rgT1" d="M186 104 q2.5 4 0 6.5 q-2.5 -2.5 0 -6.5Z" fill="#bfe3ff" opacity="0"/><path id="rgT2" d="M214 104 q2.5 4 0 6.5 q-2.5 -2.5 0 -6.5Z" fill="#bfe3ff" opacity="0"/>
+    </g>
+    <path id="rgAA" d="" stroke="${p.shirtD}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path id="rgAB" d="" stroke="${p.shirtD}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle id="rgHA" r="10" fill="${sk}"/><circle id="rgHB" r="10" fill="${sk}"/>
    </g>
    </g><g class="lay lay-fg"><rect x="-30" y="284" width="460" height="40" fill="url(#desk)"/><rect x="-10" y="284" width="420" height="4" fill="#fff"/>
    <rect x="250" y="290" width="70" height="26" rx="3" fill="#fff"/><path d="M258 298 h52 M258 305 h40" stroke="#9aa6b6" stroke-width="2"/>
    <rect x="70" y="276" width="44" height="12" rx="3" fill="#9aa6b6"/><path d="M82 276 Q92 258 104 262" stroke="#7a8597" stroke-width="3" fill="none"/></g>`;
+  R.el={};['rgBody','rgHead','rgLines','rgFrown','rgBl1','rgBl2','rgE1','rgE2','rgP1','rgP2','rgLid1','rgLid2','rgBr','rgM','rgSw','rgT1','rgT2','rgAA','rgAB','rgHA','rgHB'].forEach(id=>R.el[id]=document.getElementById(id));
+  R.cur={...N0};R.arm=JSON.parse(JSON.stringify(G.rest));R.emo='neutral';R.holdUntil=0;R.peekUntil=0;R.gestUntil=0;R.gazeUntil=0;R.talk=false;
+  if(!R.raf)R.raf=requestAnimationFrame(rigFrame);
 }
+const at=(el,k,v)=>el&&el.setAttribute(k,v);
+function rigFrame(){
+  R.raf=requestAnimationFrame(rigFrame);
+  const E=R.el;if(!E||!E.rgHead||!S||!E.rgHead.isConnected)return;
+  const now=performance.now(),dt=Math.min(.05,(now-(R.last||now))/1000)||.016;R.last=now;
+  /* 1. targets */
+  const [be,bi,bg]=baseLook();
+  let emo=now<R.holdUntil?R.emo:be,ii=now<R.holdUntil?R.int:bi;
+  if(R.peek&&now<R.peekUntil){emo=R.peek;ii=R.peekI}
+  const pre=EMO[emo]||{},tg={};
+  for(const k in N0)tg[k]=N0[k]+((pre[k]==null?N0[k]:pre[k])-N0[k])*ii;
+  if(R.listen>now&&!R.talk){tg.by-=.6;tg.bi+=.12;tg.tilt+=1.5}
+  if(R.think){tg.mc-=.08;tg.lid*=.94}
+  const k=RM?1:Math.min(1,dt*5);
+  for(const q in tg)R.cur[q]=lerp(R.cur[q],tg[q],k);
+  const c=R.cur;
+  /* 2. blink, gaze, saccades */
+  const anx=pid==='weber'||c.sw>.3;
+  if(now>R.blinkAt){R.blinkT=now;R.blinkAt=now+(1800+Math.random()*3800)/(anx?1.7:1)}
+  const bt=(now-R.blinkT)/150,blink=bt<1?1-Math.sin(bt*Math.PI)*.95:1;
+  let gz=now<R.gazeUntil?R.gaze:(R.think?'up':(c.mc<-.3&&c.bi>.5&&Math.sin(now/2300)>.6?'down':'at_doctor'));
+  if(pid==='marco'&&S.trust<25&&!R.talk&&Math.sin(now/3100)>.85)gz='at_door';
+  emoTag(emo,ii);
+  if(AV3.ready){av3Sync(emo,ii,gz);return}
+  let g=GZ[gz].slice();if(gz==='away')g[0]*=R.awaySide||1;
+  if(now>R.sacAt){R.sac=[(Math.random()-.5)*1.6,(Math.random()-.5)*1];R.sacAt=now+500+Math.random()*1600}
+  const kp=RM?1:Math.min(1,dt*14);R.pup=[lerp(R.pup[0],g[0]+R.sac[0],kp),lerp(R.pup[1],g[1]+R.sac[1],kp)];
+  /* 3. head and body */
+  let hy=c.drop,hr=c.tilt+(RM?0:Math.sin(now/1900)*.8),hx=R.pup[0]*.55;
+  if(R.head){const t=(now-R.headT0)/(R.head==='nod'?900:1000);if(t>1)R.head=null;else if(R.head==='nod')hy+=Math.sin(t*Math.PI*3)*3.2*(1-t);else{hr+=Math.sin(t*Math.PI*4)*5*(1-t);hx+=Math.sin(t*Math.PI*4)*2.5*(1-t)}}
+  at(E.rgHead,'transform',`translate(${hx.toFixed(2)} ${hy.toFixed(2)}) rotate(${hr.toFixed(2)} 200 128)`);
+  const per=anx||emo==='afraid'||emo==='angry'?2600:4200,br=RM?0:Math.sin(now/per*2*Math.PI)*(anx?.016:.011),s=1+c.lean*.004;
+  at(E.rgBody,'transform',`translate(200 250) scale(${s.toFixed(4)} ${(s*(1+br)).toFixed(4)}) translate(-200 -250)`);
+  /* 4. eyes, lids, brows */
+  const ry=Math.max(.3,3.6*clamp(c.lid,.3,1.4)*blink),px=R.pup[0]*.3,py=R.pup[1]*.3,pr=Math.min(2.7,ry);
+  at(E.rgE1,'ry',ry.toFixed(2));at(E.rgE2,'ry',ry.toFixed(2));
+  at(E.rgP1,'cx',(187+px).toFixed(2));at(E.rgP1,'cy',(98+py).toFixed(2));at(E.rgP1,'ry',pr.toFixed(2));
+  at(E.rgP2,'cx',(213+px).toFixed(2));at(E.rgP2,'cy',(98+py).toFixed(2));at(E.rgP2,'ry',pr.toFixed(2));
+  const lidY=98-ry,lidd=(x)=>`M${x-6} ${(lidY-4).toFixed(2)} L${x+6} ${(lidY-4).toFixed(2)} L${x+6} ${(lidY+.6).toFixed(2)} Q${x} ${(lidY-.4).toFixed(2)} ${x-6} ${(lidY+.6).toFixed(2)}Z`;
+  at(E.rgLid1,'d',lidd(187));at(E.rgLid2,'d',lidd(213));
+  const y0=86+c.by,bi2=c.bi*4,bo2=c.bo*4,as=c.asym*3.5;
+  at(E.rgBr,'d',`M180 ${(y0-bo2-as).toFixed(2)} Q187 ${(y0-2.4-(bi2+bo2)/2-as).toFixed(2)} 194 ${(y0-bi2-as*.6).toFixed(2)} M206 ${(y0-bi2).toFixed(2)} Q213 ${(y0-2.4-(bi2+bo2)/2).toFixed(2)} 220 ${(y0-bo2).toFixed(2)}`);
+  at(E.rgLines,'opacity',clamp((c.bi-.45)*1.4,0,.7).toFixed(2));
+  at(E.rgFrown,'opacity',clamp((-c.bi-.35)*1.4,0,.8).toFixed(2));
+  /* 5. mouth: emotion shape plus lip movement while speaking */
+  R.pulse=Math.max(0,R.pulse-dt*4);
+  const ta=R.talk?(.35+.65*Math.abs(Math.sin(now/72))*Math.abs(Math.sin(now/233+1)))*.9+R.pulse*.3:0;
+  R.amp=lerp(R.amp,ta,RM?1:Math.min(1,dt*18));
+  const hw=9*c.mw,cy=119-c.mc*4,tc=119+c.mc*4,op=(c.mo+R.amp)*7;
+  at(E.rgM,'d',`M${(200-hw).toFixed(2)} ${cy.toFixed(2)} Q200 ${(tc-op*.25).toFixed(2)} ${(200+hw).toFixed(2)} ${cy.toFixed(2)} Q200 ${(tc+op*2).toFixed(2)} ${(200-hw).toFixed(2)} ${cy.toFixed(2)}Z`);
+  /* 6. skin: blush or flush, sweat, tears */
+  const fl=Math.max(c.bl,c.red);at(E.rgBl1,'opacity',(.22+fl*.5).toFixed(2));at(E.rgBl2,'opacity',(.22+fl*.5).toFixed(2));
+  const red=c.red>c.bl?'#e0533f':'#e3876e';at(E.rgBl1,'fill',red);at(E.rgBl2,'fill',red);
+  at(E.rgSw,'opacity',clamp(c.sw,0,.9).toFixed(2));
+  const tf=(now%2400)/2400*9;at(E.rgT1,'opacity',clamp(c.tr*(1-tf/12),0,.9).toFixed(2));at(E.rgT2,'opacity',clamp(c.tr*(1-tf/12),0,.9).toFixed(2));
+  at(E.rgT1,'transform',`translate(0 ${tf.toFixed(2)})`);at(E.rgT2,'transform',`translate(0 ${tf.toFixed(2)})`);
+  /* 7. arms */
+  const gn=now<R.gestUntil?R.gest:bg,gd=G[gn]||G.rest,ka=RM?1:Math.min(1,dt*6),os=gd.os||[0,0,0];
+  R.sh=lerp(R.sh,gd.sh||0,ka);
+  ['A','B'].forEach((side,si)=>{const tgt=gd[side],cur=R.arm[side];
+    for(let j=0;j<2;j++)for(let a=0;a<2;a++)cur[j][a]=lerp(cur[j][a],tgt[j][a],ka);
+    const mv=(gd.m||'B').includes(side)?1:0,wob=RM?0:Math.sin(now/1000*os[2]+si*2.1)*mv;const hx2=cur[1][0]+os[0]*wob,hy2=cur[1][1]+os[1]*wob;
+    const sx=si?234:166,sy=152+R.sh;
+    at(E['rgA'+side],'d',`M${sx} ${sy.toFixed(2)} L${cur[0][0].toFixed(2)} ${cur[0][1].toFixed(2)} L${hx2.toFixed(2)} ${hy2.toFixed(2)}`);
+    at(E['rgH'+side],'cx',hx2.toFixed(2));at(E['rgH'+side],'cy',hy2.toFixed(2));});
+}
+
+/* ---------- REALISTIC 3D PATIENT ----------
+   TalkingHead (MIT) renders a rigged 3D human with ARKit facial blend shapes and lip-sync.
+   The 2D rig above keeps deciding WHAT the patient feels and where they look; this layer
+   turns that into a real face: a mood plus fine blend-shape offsets, gaze, nods, gestures,
+   and visemes timed to every spoken word. If WebGL or the download fails, the 2D patient stays. */
+const TH_URL='https://cdn.jsdelivr.net/npm/@met4citizen/talkinghead@1.8.2/modules/talkinghead.mjs';
+const AVB='https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.8.2/avatars/';
+/* ready-made avatars from the TalkingHead repo, free for non-commercial use (Avaturn, AvatarSDK) */
+const AVATARS={
+ M:{url:AVB+'avatarsdk.glb',body:'M',retarget:{Neck:{z:-.01,rx:-.15},Neck1:{z:-.01,rx:-.15},Neck2:{z:-.01,rx:-.15},LeftShoulder:{rz:-.3},RightShoulder:{rz:.3},scaleToEyesLevel:1,origin:{y:-.1}},baseline:{headRotateX:-.04,eyeBlinkLeft:.05,eyeBlinkRight:.05}},
+ F:{url:AVB+'avaturn.glb',body:'F',retarget:{Hips:{y:.03},Spine:{y:.02},Spine1:{y:.02,z:.01},Spine2:{y:.02,z:.01},Neck:{z:.02,y:.01},Head:{z:.02},LeftShoulder:{rx:-.5},RightShoulder:{rx:-.5},scaleToHipsLevel:1},baseline:{headRotateX:-.05,eyeBlinkLeft:.15,eyeBlinkRight:.15}}};
+const MOOD3={neutral:'neutral',warm:'happy',relieved:'happy',amused:'happy',worried:'fear',afraid:'fear',surprised:'fear',sad:'sad',pain:'sad',angry:'angry',irritated:'angry',impatient:'neutral',guarded:'neutral',embarrassed:'neutral',confused:'neutral'};
+/* blend-shape offsets on top of the mood; names without Left/Right apply to both sides */
+const FACE3={
+ neutral:{},
+ warm:{mouthSmile:.55,cheekSquint:.35,eyeSquint:.2,browInnerUp:.1},
+ relieved:{mouthSmile:.35,browInnerUp:.3,eyeSquint:.1},
+ amused:{mouthSmile:.85,cheekSquint:.6,eyeSquint:.45,jawOpen:.08},
+ worried:{browInnerUp:.95,mouthFrown:.35,eyeWide:.2,mouthPress:.25,mouthStretch:.1},
+ afraid:{browInnerUp:1,browOuterUp:.6,eyeWide:.85,mouthStretch:.35,jawOpen:.08},
+ sad:{browInnerUp:1,browDown:.15,mouthFrown:.75,eyeSquint:.25,mouthPucker:.1,eyesLookDown:.25},
+ angry:{browDown:1,eyeSquint:.55,noseSneer:.55,mouthPress:.5,mouthFrown:.25,jawForward:.1},
+ irritated:{browDown:.65,eyeSquint:.35,mouthPress:.4,noseSneer:.15},
+ impatient:{browDown:.4,mouthPress:.45,mouthRollLower:.15,eyeSquint:.15},
+ guarded:{browDown:.3,mouthPress:.55,eyeSquint:.25,mouthRollLower:.1},
+ embarrassed:{browInnerUp:.55,mouthSmile:.3,mouthPress:.3,eyesLookDown:.45},
+ confused:{browInnerUp:.35,browDownLeft:.75,browOuterUpRight:.8,mouthPress:.3,mouthLeft:.15},
+ pain:{browDown:.65,browInnerUp:.55,eyeSquint:.9,cheekSquint:.6,mouthStretch:.45,noseSneer:.3},
+ surprised:{browInnerUp:.9,browOuterUp:.9,eyeWide:.9,jawOpen:.25}};
+/* brows, eyes, cheeks and nose are held firmly (speech never touches them);
+   mouth shapes sit underneath the lip-sync so the patient can still talk */
+const FIXED3=/^(brow|eyeSquint|eyeWide|cheek|noseSneer)/;
+const EMO_WORD={neutral:'calm',warm:'warm',relieved:'relieved',amused:'amused',worried:'worried',afraid:'scared',sad:'sad',angry:'angry',irritated:'irritated',impatient:'impatient',guarded:'guarded',embarrassed:'embarrassed',confused:'confused',pain:'in pain',surprised:'surprised'};
+const EMO_FAM={neutral:'calm',warm:'good',relieved:'good',amused:'good',worried:'fear',afraid:'fear',surprised:'fear',sad:'sad',pain:'sad',angry:'anger',irritated:'anger',impatient:'anger',guarded:'closed',embarrassed:'closed',confused:'closed'};
+/* rim-light colour per feeling, and how much the face flushes */
+const TINT3={calm:[.85,.9,1],good:[1,.86,.66],fear:[.78,.84,1],sad:[.6,.72,1],anger:[1,.62,.5],closed:[.85,.85,.95]};
+const FLUSH3={angry:.9,irritated:.45,embarrassed:1,impatient:.2};
+const GEST3={shrug:['shrug'],open_palms:['handup',true],wave_off:['side'],point_chest:['index'],rub_neck:['side',true]};
+/* the three men share one body, so each gets his own clothes (also hides the vendor logo on the shirt) */
+const SHIRT3={klaus:'#3a5372',jonas:'#7a2e3b',marco:'#43474e'};
+function av3Dress(){
+  const h=AV3.head,c=SHIRT3[pid];if(!h||!c)return;
+  try{(h.scene||h.armature).traverse(o=>{if(o.isMesh&&o.name==='outfit_top'){if(!o.userData.np){o.material=o.material.clone();o.userData.np=1}o.material.map=null;o.material.color.set(c);o.material.needsUpdate=true}})}catch(e){}
+}
+const AV3={head:null,ready:false,url:'',loading:null,failed:false,mood:'',emo:'',int:-1,gaze:'',fixed:[],based:[],close:false,viewAt:0,flush:0,skin:[],rim:null,key:null,tint:[.85,.9,1]};
+function av3Load(){
+  if(AV3.failed)return Promise.resolve(false);
+  const cfg=AVATARS[P().sex==='f'?'F':'M'];
+  if(AV3.ready&&AV3.url===cfg.url){av3Dress();return Promise.resolve(true)}
+  if(AV3.loading&&AV3.loadingUrl===cfg.url)return AV3.loading;
+  AV3.loadingUrl=cfg.url;
+  AV3.loading=(async()=>{
+    try{
+      if(!AV3.head){
+        const mod=await import(TH_URL);
+        AV3.head=new mod.TalkingHead($('#av3d'),{lipsyncModules:['en'],lipsyncLang:'en',cameraView:'upper',cameraDistance:-.55,cameraY:-.06,cameraRotateEnable:false,cameraZoomEnable:false,cameraPanEnable:false,
+          avatarMood:'neutral',modelFPS:30,modelPixelRatio:1,avatarIdleEyeContact:.6,avatarIdleHeadMove:.4,avatarSpeakingEyeContact:.7,avatarSpeakingHeadMove:.5,
+          lightAmbientIntensity:1.6,lightDirectColor:0xffe6cc,lightDirectIntensity:18,lightDirectPhi:.7,lightDirectTheta:2.1});
+        /* portrait lighting: warm key from the window side, soft fill, cool rim behind the head */
+        try{const T=await import('three'),h=AV3.head;h.renderer.toneMappingExposure=1.05;
+          const key=new T.DirectionalLight(0xffe2c4,2.4);key.position.set(1.8,2.4,2.4);key.target.position.set(0,1.45,0);
+          const fill=new T.DirectionalLight(0xdfe8ff,.8);fill.position.set(-2.2,1.6,1.8);fill.target.position.set(0,1.4,0);
+          const rim=new T.DirectionalLight(0xd9e6ff,4.5);rim.position.set(-1.2,2.4,-2.6);rim.target.position.set(0,1.5,0);
+          [key,fill,rim].forEach(l=>{h.scene.add(l);h.scene.add(l.target)});AV3.key=key;AV3.rim=rim;
+        }catch(e){}
+      }
+      AV3.ready=false;const box=$('#avLoad');box.hidden=false;box.textContent=P().first+' is coming in…';
+      await AV3.head.showAvatar({...cfg,avatarMood:'neutral',lipsyncLang:'en'},ev=>{if(ev&&ev.lengthComputable)box.textContent=P().first+' is coming in… '+Math.round(ev.loaded/ev.total*100)+'%'});
+      AV3.url=cfg.url;AV3.ready=true;av3Dress();av3Skin();AV3.fixed=[];AV3.based=[];AV3.close=false;AV3.mood='';AV3.emo='';AV3.int=-1;AV3.gaze='';
+      box.hidden=true;$('.stage').classList.add('real');
+      return true;
+    }catch(e){
+      console.warn('3D patient unavailable, using the 2D patient:',e);
+      AV3.failed=true;AV3.ready=false;$('#avLoad').hidden=true;$('.stage').classList.remove('real');
+      $('#toast').textContent='The 3D patient couldn’t load here (WebGL or network), so the drawn patient is shown.';
+      return false;
+    }finally{AV3.loading=null}
+  })();
+  return AV3.loading;
+}
+function av3Skin(){
+  AV3.skin=[];const h=AV3.head;
+  /* skinned meshes can be wrongly culled when the camera moves in close; always draw them */
+  try{(h.scene||h.armature).traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(o.isMesh&&/head|body/i.test(o.name)&&!/eye|teeth|tongue|lash/i.test(o.name)&&o.material&&o.material.emissive){if(!o.userData.npSkin){o.material=o.material.clone();o.userData.npSkin=1}AV3.skin.push(o.material)}})}catch(e){}
+}
+function av3Face(e,i){
+  const h=AV3.head,m=MOOD3[e]||'neutral';
+  AV3.fixed.forEach(n=>{try{h.setFixedValue(n,null)}catch(x){}});AV3.fixed=[];
+  AV3.based.forEach(([n,v])=>{try{h.setBaselineValue(n,v)}catch(x){}});AV3.based=[];
+  if(AV3.mood!==m){try{h.setMood(m)}catch(x){}AV3.mood=m}
+  const f=FACE3[e]||{},mt=h.mtAvatar||{},k=Math.min(1.2,.4+i*.85);
+  for(const [key,v] of Object.entries(f)){
+    const names=mt[key]?[key]:[key+'Left',key+'Right'].filter(n=>mt[n]);
+    for(const n of names){const val=Math.min(1,v*k);
+      try{if(FIXED3.test(n)){h.setFixedValue(n,val);AV3.fixed.push(n)}
+      else{const b=h.getBaselineValue(n)||0;AV3.based.push([n,b]);h.setBaselineValue(n,Math.min(1,b+val))}}catch(x){}}
+  }
+}
+/* per-frame: rim colour follows the feeling, the face flushes, the camera moves in for strong moments */
+function av3Frame(emo,ii){
+  const fam=EMO_FAM[emo]||'calm',tg=TINT3[fam],k=.04;
+  AV3.tint=AV3.tint.map((v,j)=>v+(tg[j]-v)*k);
+  if(AV3.rim)AV3.rim.color.setRGB(AV3.tint[0],AV3.tint[1],AV3.tint[2]);
+  const fl=(FLUSH3[emo]||0)*ii;AV3.flush+=(fl-AV3.flush)*.05;
+  AV3.skin.forEach(mat=>{mat.emissive.setRGB(.2*AV3.flush,.025*AV3.flush,.02*AV3.flush)});
+  const strong=emo!=='neutral'&&ii>=.55&&fam!=='calm',now=performance.now();
+  if(strong!==AV3.close&&now-AV3.viewAt>3500){AV3.close=strong;AV3.viewAt=now;
+    try{AV3.head.setView('upper',strong?{cameraDistance:-1.35,cameraY:-.32}:{cameraDistance:-.55,cameraY:-.06})}catch(e){}}
+}
+function av3Sync(emo,ii,gz){
+  const h=AV3.head;if(!h)return;
+  av3Frame(emo,ii);
+  if(emo!==AV3.emo||Math.abs(ii-AV3.int)>.15){AV3.emo=emo;AV3.int=ii;av3Face(emo,ii)}
+  if(gz!==AV3.gaze){
+    AV3.gaze=gz;
+    try{
+      if(gz==='at_doctor')h.lookAtCamera(2000);
+      else{const r=$('#av3d').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.3,s=R.awaySide||1;
+        const p={away:[cx+s*r.width*.7,cy-r.height*.05],down:[cx+r.width*.05,cy+r.height*.7],at_door:[cx-r.width*.9,cy],at_chest:[cx,cy+r.height*.9],up:[cx+r.width*.35,cy-r.height*.45]}[gz];
+        if(p)h.lookAt(p[0],p[1],2400)}
+    }catch(x){}
+  }
+}
+function av3Gesture(g){
+  if(!AV3.ready)return;const m=GEST3[g];if(!m)return;
+  try{AV3.head.playGesture(m[0],2.6,!!m[1],700)}catch(e){}
+}
+function av3Head(hd){if(AV3.ready)try{AV3.head.playGesture(hd==='nod'?'yes':'no',1.2)}catch(e){}}
+/* lips: a silent clip the length of the utterance, with the words timed exactly as the text appears */
+function av3Speak(sched,total){
+  if(!AV3.ready)return;
+  try{
+    const h=AV3.head,ac=h.audioCtx;if(ac.state!=='running')ac.resume();
+    const buf=ac.createBuffer(1,Math.max(1,Math.ceil(ac.sampleRate*(total+150)/1000)),ac.sampleRate);
+    h.speakAudio({audio:buf,words:sched.map(o=>o.word),wtimes:sched.map(o=>o.t),wdurations:sched.map(o=>o.dur)},{isRaw:true});
+  }catch(e){console.warn(e)}
+}
+function av3Hush(){if(AV3.head)try{AV3.head.stopSpeaking()}catch(e){}}
 
 function renderEngine(){
   if(!S)return;
@@ -932,6 +1260,7 @@ function renderRot(){
       return `<div class="door3d lock">${doorHTML({plate:rm,lock:true})}<div class="meta"><strong>${esc(x.syn)}</strong><span>${esc(x.blurb)}</span></div></div>`}).join('')}</div></div>`}).join('');
 }
 function openWait(p,isNight){
+  setTimeout(()=>av3Load(),0);
   pid=p;night=!!isNight;CASE=CASES[P().case];renderSource();
   $('#refText').textContent=P().referral;
   $('#bigDoorWrap').innerHTML=`<div class="door3d big" id="bigDoor">${doorHTML({plate:'Consultation 3',pp:P(),pc:P().shirt})}</div>`;
@@ -982,6 +1311,7 @@ function renderTabs(){
 /* ---------- FLOW ---------- */
 const ORDER=['rot','wait','room','hand','deb'];
 function go(v){
+  if(v!=='room'){if(SPEAK)SPEAK.cancel();try{speechSynthesis.cancel()}catch(e){}av3Hush();if(MIC.on)micStop();if(CAM.on)camStop()}
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.dataset.v!==v);
   const i=ORDER.indexOf(v)-1;
   $('#steps').hidden=v==='rot';
@@ -1000,48 +1330,500 @@ function addMsg(box,cls,who,text){
   if(who){const s=document.createElement('small');s.textContent=who;d.append(s)}
   d.append(document.createTextNode(text));box.append(d);box.scrollTop=1e6;return d;
 }
-function speak(t){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.pitch=P().pitch;u.rate=P().rate;speechSynthesis.speak(u)}catch(e){}}
-function patientSays(text,thought){
-  S.log.push({t:el(),who:'p',text,thought});
-  addMsg($('#log'),'p',P().first,text);speak(text);
-  drawPatient(true);$('#status').textContent='Speaking';
-  setTimeout(()=>{drawPatient(false);$('#status').textContent='Listening'},Math.min(4200,900+text.length*45));
-  setTimeout(()=>drawPatient(false),5200);
+/* ---------- HOW EACH PATIENT TALKS WHEN THEY INTERRUPT, FILL A SILENCE, OR GET CUT OFF ---------- */
+const LINES={
+ klaus:{fill:['Well…','Hm.','Look,'],long:[['Doc. Sorry. Short version?','impatient'],['Hang on, hang on. In normal words?','confused']],look:[['You still with me, doc?','confused']],
+   silence:[['…So. Do I just sit here?','impatient'],['Doc? Everything alright?','confused']],cut:[['Right. Go on, then.','irritated'],['Fine. You first.','irritated']],calm:[]},
+ weber:{fill:['Um…','Sorry, um,','I just…'],long:[['Sorry. Sorry. Is it bad? You can just tell me.','afraid']],look:[['Is something wrong? You keep looking away.','worried']],
+   silence:[['Is… is something wrong?','afraid'],['Sorry. Should I be saying something?','worried']],cut:[['Oh. Sorry. Sorry, go on.','embarrassed']],calm:[]},
+ jonas:{fill:['Uh,','I mean,','Honestly,'],long:[['Sorry, I kind of have a lecture at two. Is this about the inhaler?','impatient']],look:[['…Hello?','irritated']],
+   silence:[['So… can I get the inhaler?','impatient'],['Uh. Should I, like, say something?','confused']],cut:[['Oh. Okay, yeah, go.','neutral']],calm:[]},
+ marco:{fill:['Look,','Listen,','No, no.'],long:[['Stop. Stop. Is his arm broken or not?','angry']],look:[['Hey. Look at me when I’m talking to you.','angry']],
+   silence:[['Hello? Are you going to say something?','angry'],['Unbelievable. Four hours, and now silence.','angry']],cut:[['Let me finish!','angry'],['No. You listen to me first.','angry']],calm:[['Don’t. Don’t tell me to calm down!','angry']]}};
+const SILENCE_MS={klaus:16000,weber:12000,jonas:12000,marco:9000};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- PATIENT VOICE (browser speech synthesis, shaped by emotion) ---------- */
+let VOICES=[];const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+const FEM=/samantha|karen|serena|kate|martha|moira|tessa|fiona|victoria|susan|zira|hazel|libby|sonia|female|aria|jenny|emma|amy/i,MAL=/daniel|arthur|oliver|\balex\b|fred|rishi|\btom\b|george|ryan|david|mark|thomas|male|guy|brian|james/i;
+function pickVoice(){const en=VOICES.filter(v=>/^en/i.test(v.lang)),re=P().sex==='f'?FEM:MAL;return en.find(v=>re.test(v.name)&&/GB/i.test(v.lang))||en.find(v=>re.test(v.name))||en.find(v=>/GB/i.test(v.lang))||en[0]||null}
+const PROS={angry:[1.12,.92],irritated:[1.06,.96],impatient:[1.1,1],afraid:[1.1,1.08],worried:[1.05,1.04],sad:[.86,.9],pain:[.9,.95],relieved:[.95,1],warm:[.97,1.02],amused:[1.02,1.05],embarrassed:[.94,1],confused:[.95,1.04],surprised:[1.05,1.1],guarded:[.96,.97]};
+
+/* ---------- DELIVERY: the patient speaks in chunks, word by word, and can be cut off ---------- */
+let SPEAK=null;
+function stageDir(text){if(!text)return;const d=document.createElement('div');d.className='msg act';d.textContent=text;$('#log').append(d);$('#log').scrollTop=1e6}
+function deliver(r,opt){
+  opt=opt||{};
+  return new Promise(done=>{
+    const s0=S,sp={cancelled:false,said:'',full:r.utt.map(u=>u.text).join(' '),bubble:null,node:null,timers:[],thought:r.thought||null};SPEAK=sp;
+    if(r.action)stageDir(r.action);
+    if(r.emotion)rigEmotion(r.emotion,r.intensity,8000);
+    if(r.emotion&&!opt.inter)S.lastPatEmo=r.emotion;
+    if(r.gesture&&r.gesture!=='rest')rigGesture(r.gesture,r.gesture==='arms_crossed'?9000:5500);
+    if(r.gaze&&r.gaze!=='at_doctor')rigGaze(r.gaze,2600);
+    if(r.head==='nod'||r.head==='shake')rigHead(r.head);
+    $('#status').textContent='Speaking';
+    let i=0;
+    const finish=(cut)=>{
+      if(sp.over)return;sp.over=true;sp.timers.forEach(clearTimeout);rigTalk(false);
+      if(cut&&sp.said.length>=sp.full.length-8)cut=false;
+      if(cut&&sp.node){sp.node.nodeValue=sp.said.trim()+'—';sp.bubble.classList.add('cut')}
+      if(SPEAK===sp)SPEAK=null;
+      if(S!==s0)return done();
+      const said=sp.said.trim();
+      if(said){S.log.push({t:el(),who:'p',text:said,thought:sp.thought});S.tx.push({who:'p',text:said+(cut?' [you were cut off here]':''),inter:opt.inter});S.lastPat=said}
+      S.patEnd=Date.now();S.lastAct=Date.now();$('#status').textContent='Listening';
+      if(!cut)afterSpeech(sp);
+      done({cut,said});
+    };
+    sp.cancel=()=>{sp.cancelled=true;try{speechSynthesis.cancel()}catch(e){}av3Hush();finish(true)};
+    const next=()=>{
+      if(sp.cancelled||sp.over)return;
+      if(i>=r.utt.length)return finish(false);
+      const u=r.utt[i++],pause=clamp(+u.pause_ms||0,0,2600);
+      rigTalk(false);
+      sp.timers.push(setTimeout(()=>{if(sp.cancelled)return;
+        if(u.emotion&&u.emotion!==r.emotion)rigPeek(u.emotion,Math.max(1800,u.text.length*70),r.intensity==null?.65:r.intensity);
+        if(!sp.bubble){sp.bubble=addMsg($('#log'),'p',P().first,'');if(opt.inter)sp.bubble.classList.add('inter');sp.node=sp.bubble.lastChild}
+        speakOne(sp,u,next)},pause));
+    };
+    next();
+  });
 }
-function student(txt){
-  if(!txt||S.busy||S.ended)return;
-  S.busy=true;S.used.add(txt);
-  addMsg($('#log'),'s','You',txt);
-  const r=engine(txt);
-  S.log.push({t:el(),who:'s',text:txt,d:r.d,trust:S.trust,rev:r.revealed.map(f=>f.id)});
-  const wait=document.createElement('div');wait.className='msg p dots';wait.innerHTML='<span></span><span></span><span></span>';$('#log').append(wait);$('#log').scrollTop=1e6;
-  const lat=550+Math.round(Math.random()*450);
-  $('#status').textContent='Thinking';
-  setTimeout(()=>{wait.remove();patientSays(r.text,r.notes.join(' ')||null);
-    $('#engNote').textContent=`Last turn: trust ${r.d>=0?'+':''}${r.d}. Revealed: ${r.revealed.map(f=>f.label).join(', ')||'nothing new'}. Simulated latency: ${lat} ms.`;
-    renderEngine();renderChips();renderTabs();S.busy=false},lat);
+function speakOne(sp,u,next){
+  const text=u.text.trim(),base=sp.said?sp.said+' ':'';let shown=0,ended=false,useTTS=false;
+  const show=n=>{n=Math.min(text.length,Math.max(shown,n));if(n===shown)return;shown=n;sp.said=base+text.slice(0,n);sp.node.nodeValue=sp.said;$('#log').scrollTop=1e6};
+  const pr=PROS[u.emotion]||[1,1],rate=(P().rate||1)*pr[0],step=60000/(175*rate);
+  /* timeline: longer words take longer, punctuation adds a pause */
+  let t=0;const sched=[...text.matchAll(/\S+\s*/g)].map(m=>{const tok=m[0],wd=tok.trim().replace(/[^\p{L}\p{N}']/gu,'');
+    const dur=step*Math.min(1.7,Math.max(.55,.45+wd.length/7)),extra=/…\s*$/.test(tok)?650:/[.!?]["”’]?\s*$/.test(tok)?380:/[,;:—–]\s*$/.test(tok)?190:0;
+    const o={t,dur,end:m.index+tok.length,word:wd||tok.trim(),extra};t+=dur+extra;return o});
+  const total=t;
+  const end=()=>{if(ended||sp.cancelled)return;ended=true;rigTalk(false);show(text.length);sp.said=base+text;next()};
+  sched.forEach((o,k)=>{
+    sp.timers.push(setTimeout(()=>{if(sp.cancelled)return;show(o.end);rigTalk(true);R.pulse=1},o.t));
+    if(o.extra)sp.timers.push(setTimeout(()=>{if(!sp.cancelled)rigTalk(false)},o.t+o.dur));
+  });
+  sp.timers.push(setTimeout(()=>{if(sp.cancelled)return;if(!useTTS)end();else{rigTalk(false);sp.timers.push(setTimeout(end,1500))}},total));
+  if(voice&&'speechSynthesis' in window){
+    try{const ut=new SpeechSynthesisUtterance(text),v=pickVoice();if(v)ut.voice=v;ut.lang=v?v.lang:'en-GB';ut.pitch=(P().pitch||1)*pr[1];ut.rate=rate;
+      ut.onboundary=e=>{if(e.name&&e.name!=='word')return;show((e.charIndex||0)+(e.charLength||0))};
+      ut.onend=()=>{if(Date.now()-t0>total*.6)end()};ut.onerror=()=>{useTTS=false};speechSynthesis.speak(ut);useTTS=true;}catch(e){useTTS=false}
+  }
+  const t0=Date.now();
+  av3Speak(sched,total);
+}
+/* after the patient finishes: notice whether the student was looking away the whole time */
+function afterSpeech(sp){
+  if(CAM.on&&sp.full.length>50&&CAM.awayDuringSpeech>.65&&Date.now()-(S.lookAt||0)>45000){S.lookAt=Date.now();setTimeout(()=>interject('look'),700)}
+  CAM.awayDuringSpeech=0;CAM.speechSamples=0;CAM.awaySamples=0;
+}
+
+/* ---------- WHAT THE PATIENT PICKS UP ABOUT YOU ---------- */
+function showVibe(items){
+  const v=$('#vibe');if(!v)return;
+  v.innerHTML=items.filter(Boolean).slice(0,4).map(([t,c])=>`<span class="${c||''}">${esc(t)}</span>`).join('');
+  clearTimeout(showVibe.t);showVibe.t=setTimeout(()=>{v.innerHTML=''},9000);
+}
+const NEG_CUE=/rush|curt|shout|raised|cut|talked over|away|barely|annoy|smiled while|fast|several questions|jump/i,POS_CUE=/concerned|warm|calm|steady/i;
+
+/* typing behaviour: speed, hesitation, deletions, capitals */
+const TY={start:0,last:0,bs:0,maxPause:0,flags:{},nodAt:0};
+function resetTyping(){TY.start=0;TY.last=0;TY.bs=0;TY.maxPause=0;TY.flags={}}
+function typingCues(txt){
+  const c=[];if(!TY.start)return c;
+  if(TY.maxPause>4500||TY.bs>14)c.push('hesitant, stopped and restarted');
+  if(/[A-Z]{4,}/.test(txt)&&txt===txt.toUpperCase())c.push('raised their voice');else if(/!{2,}/.test(txt))c.push('emphatic');
+  if((txt.match(/\?/g)||[]).length>=3)c.push('fired several questions at once');
+  if(txt.split(/\s+/).length<=2&&!/\?/.test(txt)&&!/^(hi|hello|thanks|thank you|ok|okay|yes|no|sure|right|go on|mm+)\b/i.test(txt))c.push('very curt');
+  return c;
+}
+/* the patient reacts on their face while you are still typing or speaking, like a listener does */
+function liveReact(v){
+  if(!S||S.ended||!v)return;
+  const now=Date.now();R.listen=performance.now()+2500;
+  if(!TY.flags.jar&&(JARGON.test(v)||(CASE.jargon&&CASE.jargon.test(v)))){TY.flags.jar=1;rigPeek(P().anxious?'afraid':'confused',2600,.75);rigHead('none')}
+  if(!TY.flags.judge&&(JUDGE.test(v)||(CASE.judge&&CASE.judge.test(v)))){TY.flags.judge=1;rigPeek(pid==='marco'?'angry':'embarrassed',2600,.8);rigGaze('down',2000)}
+  if(!TY.flags.emp&&EMP.test(v)){TY.flags.emp=1;rigPeek('relieved',2200,.45)}
+  if(pid==='marco'&&!TY.flags.calm&&/calm down|relax|lower your voice/i.test(v)){TY.flags.calm=1;interject('calm')}
+  if(!TY.flags.long&&v.length>210){TY.flags.long=1;interject('long')}
+  if(!SPEAK&&S.trust>35&&now>TY.nodAt&&v.length>30){TY.nodAt=now+3500+Math.random()*3000;if(Math.random()<.45)rigHead('nod')}
+}
+/* the patient talks first: interrupting, filling a silence */
+function interject(kind){
+  if(!S||S.ended||SPEAK||S.thinking)return;
+  const L=LINES[pid]&&LINES[pid][kind];if(!L||!L.length)return;
+  const [text,emo]=pick(L);
+  if(kind==='calm'){S.trust=Math.max(0,S.trust-6);S.judge++}
+  const r={utt:[{text,emotion:emo,pause_ms:0}],emotion:emo,intensity:.75,gesture:kind==='long'&&pid==='marco'?'open_palms':kind==='look'?'rest':'',head:kind==='look'?'none':'',thought:kind==='long'?'Too many words. I stopped following.':kind==='look'?'They weren’t even looking at me.':kind==='calm'?'“Calm down”? Now I’m really angry.':null};
+  S.tx.push({who:'scene',text:`[${P().first} interrupts the doctor${kind==='long'?' mid-explanation':''}]`});
+  deliver(r,{inter:true});renderEngine();
+}
+
+/* ---------- SCRIPTED PATIENT (works offline) ---------- */
+function splitUtt(text){
+  const ss=(text.match(/[^.!?…]+(?:[.!?…]+["”’]?|$)\s*/g)||[text]).map(x=>x.trim()).filter(Boolean),out=[];
+  for(const x of ss){if(out.length<3)out.push(x);else out[2]+=' '+x}
+  return out;
+}
+function scriptedTurn(txt,cues){
+  const r=engine(txt),p=P();let d2=0;const per=[];
+  for(const c of cues){
+    if(/cut you off|talked over/.test(c)){d2-=4;per.push('You cut me off.')}
+    else if(/raised their voice/.test(c)){d2-=6;per.push('You raised your voice.')}
+    else if(/rushed|several questions|jumped in/.test(c)){d2-=2;per.push('You seemed in a hurry.')}
+    else if(/very curt/.test(c)){d2-=2;per.push('That felt short.')}
+    else if(/looked away|barely looked/.test(c)){d2-=3;per.push('You barely looked at me.')}
+    else if(/smiled while you were upset/.test(c)){d2-=5;per.push('Why are they smiling? This isn’t funny.')}
+    else if(/genuinely concerned/.test(c)){d2+=3;per.push('You looked like you meant it.')}
+    else if(/looked annoyed/.test(c)){d2-=3;per.push('You looked annoyed with me.')}
+    else if(/hesitant/.test(c)&&p.anxious){per.push('You seemed unsure. That made me more nervous.')}
+  }
+  S.trust=clamp(S.trust+d2,0,100);
+  const jar=r.notes.includes(p.th.jar),judge=r.notes.includes(p.th.judge),red=r.revealed.find(f=>f.red),guard=CASE.facts.some(f=>S.st[f.id]==='guarded'&&f.kw.test(txt));
+  let emotion=baseLook()[0],intensity=.6,gesture='',gaze='',head='',action='';
+  if(jar){emotion=p.anxious?'afraid':'confused';intensity=.8;gesture=pid==='marco'?'open_palms':'shrug';head='tilt'}
+  else if(judge){emotion=pid==='marco'?'angry':'embarrassed';intensity=.9;gaze='down';gesture='arms_crossed'}
+  else if(red){emotion=p.anxious?'afraid':'worried';intensity=p.anxious?.85:.55;gesture=red.id==='radiation'?'rub_arm':red.id==='family'?'':'hand_on_chest';gaze=red.id==='family'?'down':'';if(red.id==='family')emotion='sad'}
+  else if(r.revealed.find(f=>f.gesture)){emotion=p.anxious?'worried':'neutral';gesture='hand_on_chest'}
+  else if(guard){emotion='guarded';intensity=.65;gaze='away';gesture=pid==='klaus'?'wave_off':pid==='jonas'?'shrug':'rub_neck'}
+  else if(EMP.test(txt)){emotion=pid==='marco'&&S.trust<40?'irritated':'relieved';intensity=.55;head='nod'}
+  if(cues.some(c=>/cut you off/.test(c))&&pid==='marco'){emotion='angry';intensity=.9}
+  if(d2<=-4&&!jar&&!judge&&emotion!=='angry'){emotion=pid==='marco'?'angry':'irritated';intensity=.6}
+  const parts=splitUtt(r.text||'…');
+  let utt=parts.map((t,k)=>({text:t,emotion:'',pause_ms:k?260+Math.random()*420:250+Math.random()*450}));
+  if(guard&&utt.length){utt[0].pause_ms=700+Math.random()*500;if(Math.random()<.6)utt[0].text=pick(LINES[pid].fill)+' '+utt[0].text.charAt(0).toLowerCase()+utt[0].text.slice(1)}
+  if(red&&p.anxious&&utt.length)utt[0].pause_ms=900;
+  const thought=[...r.notes,...per].join(' ')||null;
+  return{utt,emotion,intensity,gesture,gaze,head,action,thought,d:r.d+d2,revealed:r.revealed,perceived:per,tone:''};
+}
+
+/* ---------- CLAUDE AS THE PATIENT ---------- */
+const AI={key:'',model:'claude-opus-5-5',client:null,on:false,fails:0};
+try{AI.key=localStorage.getItem('np-key')||'';AI.model=localStorage.getItem('np-model')||AI.model}catch(e){}
+AI.on=!!AI.key;
+const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.8.0/+esm';
+async function aiClient(){
+  if(AI.client)return AI.client;
+  const mod=await import(SDK_URL),Anthropic=mod.default||mod.Anthropic;
+  AI.client=new Anthropic({apiKey:AI.key,dangerouslyAllowBrowser:true,maxRetries:1,timeout:45000});
+  return AI.client;
+}
+const TONES=['warm','respectful','neutral','rushed','cold','condescending','judgemental','confusing','nervous','dismissive','interrupting'];
+const DID=['intro','consent','idcheck','summary','close','empathy','apology','jargon','judgement','open_question'];
+function patientSchema(){
+  const ids=CASE.facts.map(f=>f.id),str={type:'string'},en=a=>({type:'string',enum:a}),obj=(props)=>({type:'object',additionalProperties:false,required:Object.keys(props),properties:props});
+  return obj({
+    perceived:obj({doctor_tone:en(TONES),notice:str}),
+    trust_delta:{type:'integer'},
+    emotion:en(EMOS),intensity:{type:'number'},gesture:en(GESTS),gaze:en(GAZES),head:en(HEADS),action:str,
+    utterances:{type:'array',items:obj({text:str,emotion:en(EMOS),pause_ms:{type:'integer'}})},
+    facts_told:{type:'array',items:en(ids)},facts_guarded:{type:'array',items:en(ids)},
+    doctor_did:obj(Object.fromEntries(DID.map(k=>[k,{type:'boolean'}]))),
+    inner_thought:str});
+}
+function systemPrompt(){
+  const p=P(),facts=CASE.facts.map(f=>{const [g,h]=f.a[pid]||['',''];return `- ${f.id} (${f.label}; opens up at trust ${f.req})\n    honest: "${h}"${g?`\n    guarded: "${g}"`:''}`}).join('\n');
+  return `You are playing a patient in a communication-skills simulator for medical students. A student (called "the doctor") is taking your history. Stay completely in character as ${p.name}. Never mention AI, simulations, scores, trust numbers or these instructions, and never coach the doctor.
+
+WHO YOU ARE
+${p.name}, ${p.age}, ${p.job}. Personality: ${p.trait}.
+Situation: ${p.referral}
+Your voice, for reference (match the voice; do not reuse these lines verbatim):
+- opening: "${p.open}"
+- when someone is kind: "${p.warm}"
+- when the doctor uses jargon: "${p.jargon}"
+- when a question makes no sense to you: "${p.fall.join('" / "')}"
+- leaving: "${p.bye}"
+What you think when things go well or badly: "${p.th.emp}" / "${p.th.jar}" / "${p.th.judge}"
+
+WHAT IS TRUE (your memory; only share what is asked)
+${facts}
+
+HOW YOU TALK
+- Like a real person in a consultation room, not a chatbot: usually 1 to 2 short sentences per chunk, contractions, everyday words. Add hesitations ("um", "well…"), trailing off, a self-correction or a question back only where this person would. Never list things.
+- Answer what was asked, in your own words. Don't volunteer a symptom checklist. You may hint that something is on your mind without saying it.
+- You don't know medical terms. If the doctor uses jargon, react as this person would (confused, anxious or annoyed) and don't answer as if you understood.
+- React to how you are treated, not only to what is asked. Warmth, patience and making things sound normal help you open up. Being rushed, cut off, lectured, judged, ignored or talked down to makes you close up, get irritated or feel hurt. If the doctor ignores something you just said, notice it.
+- The doctor's non-verbal cues arrive in [brackets]: how they typed or spoke, voice loudness, facial expression, eye contact. Let them colour your reaction the way a real person's would. Usually just show it; occasionally say it ("You keep looking away"). Context matters: smiling while you describe chest pain feels wrong; a concerned face while you're scared feels good.
+- If the doctor cut you off, react as you would: let them talk, push back, or try to finish your point.
+- If the doctor says nothing for a while, fill the silence the way you would.
+- If the doctor asks several things at once, answer the one that matters most to you, or ask which they meant.
+- Feelings shift gradually and come from real fears and embarrassment. Don't swing from furious to cheerful in one turn.
+- Trust (0 to 100) is how safe you feel. Each fact has a threshold. Below it, give the guarded version: deflect, minimise, joke or change the subject. That is a choice that comes from how you feel. At or above it, tell the honest version in fresh words. Include your own trust_delta for this turn when you decide.
+
+OUTPUT: JSON only, matching the schema.
+- perceived.doctor_tone: how their last turn came across to you. perceived.notice: one short first-person sentence about what you noticed about them (e.g. "She didn't look up from her notes."), or "".
+- trust_delta: from -20 to +15. Plain polite question +1 to +3; real empathy or normalising +6 to +12; jargon -5 to -10; judging or lecturing -10 to -20; cutting you off -3 to -6; ignoring what you said -3; cold or rushed -2 to -5.
+- emotion and intensity (0 to 1), gesture, gaze, head: your visible body language while you answer. Pick gestures that fit the content (hand_on_chest for chest pain, rub_arm for the arm, arms_crossed when defensive, wring_hands when anxious, wave_off when playing it down).
+- action: an optional stage direction, third person, present tense, at most 10 words ("${p.first} glances at the door."), otherwise "".
+- utterances: 1 to 3 spoken chunks in order. pause_ms before each, 0 to 2500; pause longer before something hard to say. Each chunk has its own emotion.
+- facts_told: ids you honestly disclosed this turn. facts_guarded: ids the doctor asked about where you gave the guarded version.
+- doctor_did: about the doctor's LAST turn only: intro (introduced themselves), consent (asked permission), idcheck (checked your name, age or date of birth), summary (summarised back), close (asked "anything else", or explained next steps or closed), empathy, apology, jargon (used medical jargon), judgement (judging, lecturing or dismissive), open_question.
+- inner_thought: one first-person sentence you think but don't say.`;
+}
+function turnPrompt(ev){
+  const state=CASE.facts.map(f=>`- ${f.id} (threshold ${f.req}): ${S.st[f.id]==='told'?'already told honestly':S.st[f.id]==='guarded'?'asked before, you gave the guarded version':'not asked yet'}`).join('\n');
+  const lines=S.tx.slice(0,-1).slice(-40).map(t=>t.who==='p'?`${P().first}: ${t.text}`:t.who==='s'?`Doctor: ${t.text}${t.cues&&t.cues.length?` [${t.cues.join('; ')}]`:''}`:t.text).join('\n');
+  const now=ev.kind==='silence'?`[The doctor has said nothing for ${ev.secs} seconds.]`:`Doctor: "${ev.text}"${ev.cues.length?` [${ev.cues.join('; ')}]`:''}`;
+  return `STATE
+Your trust right now: ${S.trust}/100. Time in the room: ${mmss(el())}.
+${state}
+
+CONVERSATION SO FAR
+[${P().name} came in and sat down.]
+${lines||'(nothing yet)'}
+
+NOW
+${now}
+
+Reply as ${P().first}.`;
+}
+async function callClaude(system,user,schema){
+  const c=await aiClient();
+  const body={model:AI.model,max_tokens:4000,system:[{type:'text',text:system,cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:user}],
+    output_config:{effort:'low',format:{type:'json_schema',schema}}};
+  let res=null;
+  if(AI.model!=='claude-haiku-5-5'){
+    try{res=await c.beta.messages.create({...body,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'})}
+    catch(e){if(!(e&&e.status===400&&/fallback|beta/i.test(e.message||'')))throw e}
+  }
+  if(!res)res=await c.messages.create(body);
+  if(res.stop_reason==='refusal'||res.stop_reason==='max_tokens')return null;
+  const t=(res.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  return t?JSON.parse(t):null;
+}
+async function llmTurn(ev){
+  const j=await callClaude(systemPrompt(),turnPrompt(ev),patientSchema());
+  if(!j||!Array.isArray(j.utterances)||!j.utterances.length)return null;
+  const d=clamp(Math.round(+j.trust_delta||0),-20,15),notes=[];
+  S.trust=clamp(S.trust+d,0,100);
+  const revealed=[],dd=j.doctor_did||{};
+  if(ev.kind==='say'){
+    const t=ev.text;for(const k in SKILL)if(SKILL[k].test(t))S.skills[k]=1;
+    ['intro','consent','idcheck','summary','close'].forEach(k=>{if(dd[k])S.skills[k]=1});
+    if(dd.intro||dd.consent)S.skills.open=1;
+    if(dd.empathy||EMP.test(t))S.empN++;
+    if(dd.apology||/sorry|apologi/i.test(t))S.apol=1;
+    if(dd.jargon||JARGON.test(t)||(CASE.jargon&&CASE.jargon.test(t)))S.jar++;
+    if(dd.judgement||JUDGE.test(t)||(CASE.judge&&CASE.judge.test(t)))S.judge++;
+  }
+  for(const id of j.facts_told||[]){
+    const f=CASE.facts.find(x=>x.id===id);if(!f)continue;
+    const g=(f.a[pid]||['',''])[0],prev=S.st[id];
+    if(!g||S.trust+8>=f.req){if(prev==='guarded'){S.recovered++;notes.push('Felt safe enough to tell the truth about: '+f.label.toLowerCase()+'.')}if(prev!=='told')revealed.push(f);S.st[id]='told';
+      if(id===CASE.pc&&(dd.open_question||OPEN.test(ev.text||'')))S.openPC=1}
+    else if(prev!=='told')S.st[id]='guarded';
+  }
+  for(const id of j.facts_guarded||[]){const f=CASE.facts.find(x=>x.id===id);if(f&&S.st[id]!=='told'){S.st[id]='guarded';notes.push('Wasn’t ready to be honest about: '+f.label.toLowerCase()+'.')}}
+  const per=j.perceived&&j.perceived.notice?[j.perceived.notice]:[];
+  const thought=[j.inner_thought,...per,...notes].filter(Boolean).join(' ')||null;
+  return{utt:j.utterances.slice(0,3).map(u=>({text:String(u.text||'').trim(),emotion:EMO[u.emotion]?u.emotion:'',pause_ms:u.pause_ms})).filter(u=>u.text),
+    emotion:EMO[j.emotion]?j.emotion:'neutral',intensity:clamp(+j.intensity||.6,0,1),gesture:G[j.gesture]?j.gesture:'',gaze:GZ[j.gaze]?j.gaze:'',head:j.head,action:j.action||'',
+    thought,d,revealed,perceived:per,tone:j.perceived?j.perceived.doctor_tone:''};
+}
+function aiFailed(e){
+  AI.fails++;const m=(e&&(e.status===401||e.status===403))?'Claude rejected the API key. Back to the scripted patient.':'Couldn’t reach Claude ('+((e&&e.message)||'error').slice(0,80)+'). This turn used the scripted patient.';
+  $('#toast').textContent=m;if(e&&(e.status===401||e.status===403)||AI.fails>=3){AI.on=false;renderAiPill()}
+}
+function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=AI.on?'Patient: Claude':'Patient: scripted';const a=$('#aiBtn');if(a)a.textContent=AI.on?'Patient AI: on':'Patient AI: off'}
+
+/* ---------- THE CONVERSATION LOOP ---------- */
+function student(txt,cuesIn){
+  txt=(txt||'').trim();if(!txt||!S||S.ended)return;
+  let cues=(cuesIn||typingCues(txt)).concat(camCues());resetTyping();
+  if(SPEAK){const p=SPEAK.said.length,f=SPEAK.full.length;SPEAK.cancel();if(p<f-8){S.cutoffs++;cues.push('cut you off mid-sentence')}}
+  cues=[...new Set(cues)];
+  S.used.add(txt);addMsg($('#log'),'s','You',txt);
+  S.tx.push({who:'s',text:txt,cues});S.queue.push({kind:'say',text:txt,cues});
+  S.lastAct=Date.now();S.silences=0;S.lastCamAt=Date.now();
+  pump();
+}
+async function pump(){
+  if(!S||S.thinking||!S.queue.length||S.ended)return;
+  const s0=S,batch=S.queue.splice(0),says=batch.filter(b=>b.kind==='say');
+  const ev=says.length?{kind:'say',text:says.map(b=>b.text).join(' '),cues:[...new Set(says.flatMap(b=>b.cues))]}:batch[batch.length-1];
+  S.thinking=true;R.think=true;$('#status').textContent='Thinking';
+  const wait=document.createElement('div');wait.className='msg p dots';wait.innerHTML='<span></span><span></span><span></span>';
+  const wt=setTimeout(()=>{$('#log').append(wait);$('#log').scrollTop=1e6},AI.on?350:0);
+  const t0=Date.now(),st0={...S.st};let r=null;
+  if(AI.on){try{r=await llmTurn(ev)}catch(e){aiFailed(e)}}
+  if(S!==s0){clearTimeout(wt);wait.remove();return}
+  if(!r){
+    if(ev.kind==='silence'){const [text,emo]=pick(LINES[pid].silence);r={utt:[{text,emotion:emo,pause_ms:0}],emotion:emo,intensity:.6,thought:null,d:0,revealed:[],perceived:[]}}
+    else r=scriptedTurn(ev.text,ev.cues);
+    const lat=Date.now()-t0;if(lat<500)await new Promise(z=>setTimeout(z,500+Math.random()*450-lat));
+  }
+  clearTimeout(wt);wait.remove();S.thinking=false;R.think=false;
+  if(S!==s0)return;
+  if(ev.kind==='say')S.log.push({t:el(),who:'s',text:ev.text,d:r.d||0,trust:S.trust,rev:(r.revealed||[]).map(f=>f.id),cues:ev.cues});
+  const vibe=(ev.cues||[]).map(c=>[c,NEG_CUE.test(c)?'neg':POS_CUE.test(c)?'pos':'']);
+  if(r.tone&&r.tone!=='neutral')vibe.unshift([P().first+' felt you were '+r.tone,/warm|respectful/.test(r.tone)?'pos':'neg']);
+  (r.perceived||[]).slice(0,1).forEach(x=>vibe.push(['“'+x+'”','']));
+  if(vibe.length)showVibe(vibe);
+  $('#engNote').textContent=`Last turn: trust ${(r.d||0)>=0?'+':''}${r.d||0}. Revealed: ${(r.revealed||[]).map(f=>f.label).join(', ')||'nothing new'}. ${AI.on?'Claude ('+AI.model+')':'Scripted engine'}, ${Date.now()-t0} ms.`;
+  renderEngine();renderChips();renderTabs();
+  const res=await deliver(r);
+  if(S===s0&&res&&res.cut&&!res.said)for(const f of r.revealed||[]){if(st0[f.id])S.st[f.id]=st0[f.id];else delete S.st[f.id]}
+  renderEngine();renderTabs();
+  pump();
+}
+function silenceWatch(){
+  if(!S||S.ended||SPEAK||S.thinking||S.queue.length)return;
+  if(Date.now()-TY.last<3000||MIC.speaking)return;
+  const lim=SILENCE_MS[pid]*(1+S.silences*.8);
+  if(Date.now()-S.lastAct<lim||S.silences>=2)return;
+  S.silences++;S.lastAct=Date.now();
+  const secs=Math.round(lim/1000);S.tx.push({who:'scene',text:`[${secs} seconds of silence from the doctor]`});
+  S.queue.push({kind:'silence',secs});pump();
 }
 function start(){
-  exam=mode==='osce';fresh();sec='open';$('#log').innerHTML='';
+  exam=mode==='osce';fresh();sec='open';$('#log').innerHTML='';resetTyping();
   addMsg($('#log'),'sys','',P().name+' comes in and sits down.');
-  go('room');drawPatient(false);renderEngine();renderChips();renderTabs();
-  $('#clock').parentElement.className=exam?'exam':'';
+  go('room');drawPatient();renderEngine();renderChips();renderTabs();renderAiPill();showVibe([]);
+  $('#clock').className=exam?'exam':'';
   clearInterval(tick);
-  const upd=()=>{const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult()};
+  const upd=()=>{const e=el();$('#clock').textContent=exam?mmss(480-e)+' left':mmss(e);if(exam&&e>=480)endConsult();silenceWatch()};
   upd();tick=setInterval(upd,1000);
-  setTimeout(()=>patientSays(P().open,null),700);
+  const s0=S,[be]=baseLook();
+  if(AV3.head)try{AV3.head.start();AV3.head.audioCtx.resume()}catch(e){}
+  const greet=()=>{if(S===s0)deliver({utt:splitUtt(P().open).map((t,k)=>({text:t,emotion:'',pause_ms:k?350:0})),emotion:be,intensity:.7,gesture:pid==='marco'?'open_palms':'',thought:null})};
+  Promise.race([av3Load(),new Promise(z=>setTimeout(z,25000))]).then(()=>{if(S!==s0)return;S.t0=Date.now();S.lastAct=Date.now();if(AV3.head)try{AV3.head.audioCtx.resume()}catch(e){}setTimeout(greet,700)});
 }
 function endConsult(){
-  if(S.ended)return;S.ended=true;
-  clearInterval(tick);S.dur=el();
-  patientSays(P().bye,null);
-  addMsg($('#log'),'sys','',P().first+' leaves the room.');
+  if(!S||S.ended)return;
+  if(SPEAK)SPEAK.cancel();
+  S.ended=true;S.queue=[];clearInterval(tick);S.dur=el();
+  if(MIC.on)micStop();
+  const [be]=baseLook();
+  const s0=S;deliver({utt:[{text:P().bye,emotion:'',pause_ms:300}],emotion:S.trust>=60?'warm':be,intensity:.5,head:S.trust>=60?'nod':'',thought:null}).then(()=>{if(S===s0)addMsg($('#log'),'sys','',P().first+' leaves the room.')});
   $('#attQ').textContent=`So, tell me about ${P().first}. What did you find, what do you think is going on, and what would you do next?`;
   renderInv();$('#invRes').hidden=true;
   $('#attReply').hidden=true;$('#toDeb').hidden=true;$('#hSend').disabled=false;$('#hSend').textContent='Present to Dr. Haddad';$('#hText').value='';$('#hDx').value='';
   {const h=CASE.hand;$('#hDxLabel').textContent=h.dxLabel;$('#hDx').placeholder=h.dxPh;$('#hText').placeholder=h.ph;$('#hPlan').innerHTML='<option value="">Choose one</option>'+h.plans.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}
-  setTimeout(()=>go('hand'),1600);
+  setTimeout(()=>go('hand'),3600);
 }
+/* ---------- SENSING THE STUDENT: camera (expression, eye contact) ---------- */
+const FACE_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.esm.js',FACE_MODELS='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model';
+const CAM={on:false,fa:null,stream:null,hist:[],timer:0,awayDuringSpeech:0,speechSamples:0,awaySamples:0,mirrorAt:0,last:null};
+const EXPR={happy:'smiling',sad:'looked sad or concerned',angry:'looked annoyed, frowning',disgusted:'looked annoyed, frowning',fearful:'looked nervous',surprised:'looked surprised',neutral:'neutral face'};
+async function camStart(){
+  const btn=$('#camBtn');btn.textContent='Camera: starting…';
+  try{
+    CAM.stream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:'user'},audio:false});
+    const v=$('#selfcam');v.srcObject=CAM.stream;await v.play();$('#camBox').hidden=false;$('#camLbl').textContent='Starting…';
+    if(!CAM.fa){const fa=await import(FACE_URL);await fa.nets.tinyFaceDetector.loadFromUri(FACE_MODELS);await fa.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODELS);await fa.nets.faceExpressionNet.loadFromUri(FACE_MODELS);CAM.fa=fa}
+    CAM.on=true;btn.textContent='Camera on';btn.setAttribute('aria-pressed','true');camLoop();
+  }catch(e){camStop();$('#toast').textContent='Camera not available: '+((e&&e.message)||'blocked').slice(0,80)}
+}
+function camStop(){
+  CAM.on=false;clearTimeout(CAM.timer);try{CAM.stream&&CAM.stream.getTracks().forEach(t=>t.stop())}catch(e){}CAM.stream=null;
+  $('#camBox').hidden=true;const b=$('#camBtn');b.textContent='Camera off';b.setAttribute('aria-pressed','false');
+}
+async function camLoop(){
+  if(!CAM.on)return;
+  const fa=CAM.fa,v=$('#selfcam');let smp={t:Date.now(),face:false};
+  try{
+    const d=await fa.detectSingleFace(v,new fa.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4})).withFaceLandmarks(true).withFaceExpressions();
+    if(d){
+      const ex=d.expressions,top=Object.keys(ex).reduce((a,b)=>ex[a]>ex[b]?a:b),lm=d.landmarks;
+      const avg=pts=>pts.reduce((a,p)=>({x:a.x+p.x/pts.length,y:a.y+p.y/pts.length}),{x:0,y:0});
+      const le=avg(lm.getLeftEye()),re=avg(lm.getRightEye()),no=lm.getNose()[3],dist=Math.hypot(le.x-re.x,le.y-re.y)||1;
+      const yaw=(no.x-(le.x+re.x)/2)/dist,pitch=(no.y-(le.y+re.y)/2)/dist;
+      smp={t:Date.now(),face:true,top,score:ex[top],happy:ex.happy,angry:ex.angry+ex.disgusted,sad:ex.sad,fear:ex.fearful,contact:Math.abs(yaw)<.28&&pitch>.35&&pitch<1.15};
+    }
+  }catch(e){}
+  CAM.hist.push(smp);CAM.hist=CAM.hist.filter(x=>Date.now()-x.t<20000);CAM.last=smp;
+  if(SPEAK){CAM.speechSamples++;if(!smp.face||!smp.contact)CAM.awaySamples++;CAM.awayDuringSpeech=CAM.awaySamples/CAM.speechSamples}
+  $('#camLbl').textContent=smp.face?'Camera on':'Not in view';
+  /* the patient mirrors you, a little, like people do */
+  const now=Date.now();
+  if(S&&!S.ended&&now>CAM.mirrorAt){
+    const rec=CAM.hist.filter(x=>now-x.t<1600&&x.face);
+    if(rec.length>=3&&rec.every(x=>x.happy>.6)&&!['afraid','sad','angry'].includes(R.emo)&&S.trust>25){rigPeek('warm',1600,.45);CAM.mirrorAt=now+9000}
+    else if(rec.length>=3&&rec.every(x=>x.angry>.5)){rigPeek(P().anxious?'afraid':pid==='marco'?'angry':'guarded',2200,.6);CAM.mirrorAt=now+9000}
+  }
+  CAM.timer=setTimeout(camLoop,350);
+}
+/* Your face only becomes a cue when it stands out AND matters in the moment:
+   sustained, not a flicker, and judged against how the patient was feeling. Ordinary expressions stay silent. */
+const UPSET=['afraid','sad','worried','pain','angry','embarrassed'];
+function camCues(){
+  if(!CAM.on||!S)return[];
+  const since=S.lastCamAt||0,h=CAM.hist.filter(x=>x.t>=since-1000);if(h.length<6)return[];
+  const f=h.filter(x=>x.face),c=[],share=k=>f.length?f.filter(x=>x.top===k&&x.score>.6).length/f.length:0;
+  const ec=f.filter(x=>x.contact).length/h.length,upset=UPSET.includes(S.lastPatEmo);
+  if(ec<.3)c.push(upset?'looked away while you were telling them something hard':'barely looked at you');
+  if(upset&&share('happy')>.5)c.push('smiled while you were upset');
+  else if(upset&&share('sad')>.4)c.push('looked genuinely concerned');
+  if(share('angry')+share('disgusted')>.6)c.push('looked annoyed');
+  return c;
+}
+/* ---------- SENSING THE STUDENT: voice (speech-to-text, loudness, pace, fillers) ---------- */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC={on:false,rec:null,stream:null,ac:null,an:null,buf:null,lv:[],t0:0,fin:'',endT:0,speaking:false,cut:false,lvT:0};
+function echoOf(t){
+  /* the mic also hears the patient's voice from the speakers; ignore text that matches what the patient is saying */
+  const ref=((SPEAK&&SPEAK.full)||'')+' '+(S&&S.lastPat||''),w=t.toLowerCase().match(/[a-z']{3,}/g)||[];
+  if(!w.length)return false;const r=ref.toLowerCase();return w.filter(x=>r.includes(x)).length/w.length>.6;
+}
+async function micStart(){
+  if(!SRC){$('#toast').textContent='Speech recognition isn’t supported in this browser. Chrome or Edge work best. Type instead.';return}
+  $('#toast').textContent='Allow the microphone if your browser asks.';
+  /* loudness meter runs alongside speech recognition; if it fails, recognition still works */
+  navigator.mediaDevices&&navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(stream=>{
+    if(!MIC.on){stream.getTracks().forEach(t=>t.stop());return}
+    MIC.stream=stream;MIC.ac=new (window.AudioContext||window.webkitAudioContext)();const src=MIC.ac.createMediaStreamSource(stream);MIC.an=MIC.ac.createAnalyser();MIC.an.fftSize=1024;src.connect(MIC.an);MIC.buf=new Float32Array(MIC.an.fftSize);
+    MIC.lvT=setInterval(()=>{if(!MIC.an)return;MIC.an.getFloatTimeDomainData(MIC.buf);let s=0;for(const x of MIC.buf)s+=x*x;const rms=Math.sqrt(s/MIC.buf.length);if(MIC.speaking)MIC.lv.push(rms)},100);
+  }).catch(()=>{});
+  const rec=new SRC();rec.lang='en-GB';rec.continuous=true;rec.interimResults=true;MIC.rec=rec;
+  rec.onresult=e=>{
+    let interim='',fin='';
+    for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else interim+=r[0].transcript}
+    const live=(fin+' '+interim).trim();if(!live)return;
+    if(echoOf(live))return;
+    if(!MIC.t0){MIC.t0=Date.now();MIC.lv=[];MIC.jump=!SPEAK&&S&&S.patEnd&&MIC.t0-S.patEnd<450&&(S.lastPat||'').length>60}
+    MIC.speaking=true;S&&(S.lastAct=Date.now());
+    const all=(MIC.fin+' '+live).trim();$('#inp').value=all;liveReact(all);
+    if(SPEAK&&all.split(/\s+/).length>=3){const p=SPEAK.said.length,f=SPEAK.full.length;SPEAK.cancel();if(p<f-8){S.cutoffs++;MIC.cut=true}}
+    clearTimeout(MIC.endT);
+    if(fin){MIC.fin=(MIC.fin+' '+fin).trim();MIC.endT=setTimeout(micFlush,1100)}else MIC.endT=setTimeout(micFlush,2600);
+  };
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('#toast').textContent='Microphone blocked. Allow it in the browser to talk to the patient.';micStop()}};
+  rec.onend=()=>{if(MIC.on)try{rec.start()}catch(x){}};
+  try{rec.start()}catch(e){}
+  MIC.on=true;$('#mic').setAttribute('aria-pressed','true');$('#mic').setAttribute('aria-label','Stop talking');$('#toast').textContent='Listening. Just talk; pause when you’re done. Headphones stop the patient hearing themselves.';
+}
+function micFlush(){
+  const text=(MIC.fin||$('#inp').value||'').trim(),dur=MIC.t0?(Date.now()-MIC.t0)/1000:0,lv=MIC.lv;
+  MIC.fin='';MIC.t0=0;MIC.speaking=false;MIC.lv=[];$('#inp').value='';
+  if(!text||echoOf(text)){MIC.cut=false;return}
+  const c=[],words=text.split(/\s+/).length,wpm=dur>1.5?words/dur*60:0;
+  if(lv.length>4){const m=lv.reduce((a,b)=>a+b,0)/lv.length;if(m>.11)c.push('raised their voice');else if(m<.012)c.push('spoke very quietly')}
+  if(wpm>195)c.push('spoke fast, a bit rushed');else if(wpm&&wpm<85&&words>5)c.push('spoke slowly, carefully');
+  if((text.match(/\b(um+|uh+|erm|er)\b/gi)||[]).length>=2)c.push('hesitant (um, uh)');
+  if(MIC.cut)c.push('talked over you mid-sentence');else if(MIC.jump)c.push('jumped in the moment you stopped');MIC.cut=false;MIC.jump=false;
+  student(text,c);
+}
+function micStop(){
+  MIC.on=false;clearTimeout(MIC.endT);clearInterval(MIC.lvT);try{MIC.rec&&MIC.rec.stop()}catch(e){}
+  try{MIC.stream&&MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{MIC.ac&&MIC.ac.close()}catch(e){}
+  MIC.rec=MIC.stream=MIC.ac=MIC.an=null;MIC.speaking=false;
+  $('#mic').setAttribute('aria-pressed','false');$('#mic').setAttribute('aria-label','Talk to the patient');
+}
+
+/* ---------- PATIENT AI SETTINGS ---------- */
+function openAi(){$('#aiKey').value=AI.key;$('#aiModel').value=AI.model;$('#aiMsg').textContent=AI.on?'Claude is playing the patient.':'Scripted patient is active.';try{$('#aiDlg').showModal()}catch(e){$('#aiDlg').setAttribute('open','')}}
+async function saveAi(){
+  const k=$('#aiKey').value.trim(),m=$('#aiModel').value;
+  if(!k){$('#aiMsg').textContent='Paste a key first, or choose “Use scripted patient”.';return}
+  AI.key=k;AI.model=m;AI.client=null;AI.fails=0;$('#aiMsg').textContent='Testing the key…';
+  try{const c=await aiClient();await c.messages.create({model:m,max_tokens:64,output_config:{effort:'low'},messages:[{role:'user',content:'Reply with: ok'}]});
+    AI.on=true;try{localStorage.setItem('np-key',k);localStorage.setItem('np-model',m)}catch(e){}
+    $('#aiMsg').textContent='Connected. Claude now plays the patient.';renderAiPill();
+  }catch(e){AI.on=false;AI.client=null;$('#aiMsg').textContent='That didn’t work: '+((e&&e.message)||'error').slice(0,140);renderAiPill()}
+}
+function clearAi(){AI.on=false;AI.key='';AI.client=null;try{localStorage.removeItem('np-key')}catch(e){}$('#aiKey').value='';$('#aiMsg').textContent='Scripted patient is active. Your key was removed from this browser.';renderAiPill()}
 function notesToText(){
   return secs().filter(s=>S.notes[s.id]).map(s=>s.label+': '+S.notes[s.id].trim()).join('\n')||CASE.hand.ph;
 }
@@ -1129,13 +1911,20 @@ $('[data-v=rot]').addEventListener('click',e=>{const b=e.target.closest('button[
 $('#nightBtn').addEventListener('click',()=>openWait(PLAYABLE[Math.floor(Math.random()*PLAYABLE.length)],true));
 $('#callBtn').addEventListener('click',()=>{const d=$('#bigDoor');if(d)d.classList.add('open');setTimeout(start,650)});
 /* No <form> submits: the artifact viewer's sandbox blocks them. Buttons + Enter key instead. */
-const sendMsg=()=>{const v=$('#inp').value.trim();$('#inp').value='';student(v)};
+const sendMsg=()=>{const v=$('#inp').value.trim();$('#inp').value='';if(MIC.on){clearTimeout(MIC.endT);MIC.fin='';MIC.t0=0;MIC.speaking=false}student(v)};
+$('#inp').addEventListener('keydown',e=>{const n=Date.now();if(e.key==='Enter')return;if(!TY.start)TY.start=n;if(e.key==='Backspace')TY.bs++;if(TY.last)TY.maxPause=Math.max(TY.maxPause,n-TY.last);TY.last=n;if(S)S.lastAct=n});
+$('#inp').addEventListener('input',e=>{if(!e.target.value)resetTyping();else liveReact(e.target.value)});
 $('#sendBtn').addEventListener('click',sendMsg);
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendMsg()}});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)student(b.dataset.q)});
 $('#ntabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sec=b.dataset.s;renderTabs();$('#ntext').focus()});
 $('#ntext').addEventListener('input',e=>{S.notes[sec]=e.target.value;const b=$(`#ntabs button[data-s="${sec}"]`);if(b)b.classList.toggle('has',!!e.target.value)});
-$('#mic').addEventListener('click',()=>{$('#toast').textContent='Voice input runs on the OpenAI Realtime API in the real build. For this mock, type here.';$('#inp').focus()});
+$('#mic').addEventListener('click',()=>{MIC.on?micStop():micStart()});
+$('#camBtn').addEventListener('click',()=>{CAM.on?camStop():camStart()});
+$('#aiBtn').addEventListener('click',openAi);
+$('#aiSave').addEventListener('click',saveAi);
+$('#aiClear').addEventListener('click',clearAi);
+$('#aiClose').addEventListener('click',()=>{try{$('#aiDlg').close()}catch(e){$('#aiDlg').removeAttribute('open')}});
 $('#voiceBtn').addEventListener('click',e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'Patient voice on':'Patient voice off';if(!voice)try{speechSynthesis.cancel()}catch(x){}});
 $('#endBtn').addEventListener('click',endConsult);
 $('#useNotes').addEventListener('click',()=>{$('#hText').value=notesToText()});
