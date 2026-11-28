@@ -593,6 +593,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- PERSONAS: same illness, different people ---------- */
+/* how the patient would name a topic in their own head ("Wasn't ready to be honest about smoking.") */
+const TOPICS={smoking:'smoking',meds:'my tablets',ice:'what really worries me',family:'my family history',alcohol:'my drinking',
+  radiation:'where the pain spreads',assoc:'the other symptoms',pmh:'my past health'};
+const topicOf=f=>TOPICS[f.id]||f.label.toLowerCase();
 const PERSONAS={
   klaus:{name:'Klaus Brenner',first:'Klaus',age:58,job:'Truck driver',trait:'Dry humour, plays everything down',start:30,shirt:'#ff8a3d',shirtD:'#d96a22',pants:'#2b3442',hair:'#c9c9c9',pitch:.75,rate:1,anxious:false,
     referral:'Klaus, 58, truck driver. Came in with his wife. Says he is "just tired".',
@@ -952,8 +956,8 @@ function engine(txt){
       const [g,h]=f.a[pid]||['',''],prev=S.st[f.id],honest=!g||S.trust>=f.req||prev==='told';
       parts.push(honest?h:g);
       if(f.id==='complaint'&&honest&&OPEN.test(t))S.openPC=1;
-      if(honest){if(prev==='guarded'){S.recovered++}if(prev==='guarded')notes.push('Felt safe enough to tell the truth about: '+f.label.toLowerCase()+'.');S.st[f.id]='told';revealed.push(f);if(f.gesture)S.gestureUntil=Date.now()+5000}
-      else{if(prev!=='told')S.st[f.id]='guarded';notes.push('Wasn’t ready to be honest about: '+f.label.toLowerCase()+'.')}
+      if(honest){if(prev==='guarded'){S.recovered++}if(prev==='guarded')notes.push('Felt safe enough to tell the truth about '+topicOf(f)+'.');S.st[f.id]='told';revealed.push(f);if(f.gesture)S.gestureUntil=Date.now()+5000}
+      else{if(prev!=='told')S.st[f.id]='guarded';notes.push('Wasn’t ready to be honest about '+topicOf(f)+'.')}
     }
     if(!hits.length){
       if(SKILL.open.test(t))parts.push(p.hello);
@@ -1699,11 +1703,11 @@ async function llmTurn(ev){
   for(const id of j.facts_told||[]){
     const f=CASE.facts.find(x=>x.id===id);if(!f)continue;
     const g=(f.a[pid]||['',''])[0],prev=S.st[id];
-    if(!g||S.trust+8>=f.req){if(prev==='guarded'){S.recovered++;notes.push('Felt safe enough to tell the truth about: '+f.label.toLowerCase()+'.')}if(prev!=='told')revealed.push(f);S.st[id]='told';
+    if(!g||S.trust+8>=f.req){if(prev==='guarded'){S.recovered++;notes.push('Felt safe enough to tell the truth about '+topicOf(f)+'.')}if(prev!=='told')revealed.push(f);S.st[id]='told';
       if(id===CASE.pc&&(dd.open_question||OPEN.test(ev.text||'')))S.openPC=1}
     else if(prev!=='told')S.st[id]='guarded';
   }
-  for(const id of j.facts_guarded||[]){const f=CASE.facts.find(x=>x.id===id);if(f&&S.st[id]!=='told'){S.st[id]='guarded';notes.push('Wasn’t ready to be honest about: '+f.label.toLowerCase()+'.')}}
+  for(const id of j.facts_guarded||[]){const f=CASE.facts.find(x=>x.id===id);if(f&&S.st[id]!=='told'){S.st[id]='guarded';notes.push('Wasn’t ready to be honest about '+topicOf(f)+'.')}}
   const per=j.perceived&&j.perceived.notice?[j.perceived.notice]:[];
   const thought=[j.inner_thought,...per,...notes].filter(Boolean).join(' ')||null;
   return{utt:j.utterances.slice(0,3).map(u=>({text:String(u.text||'').trim(),emotion:EMO[u.emotion]?u.emotion:'',pause_ms:u.pause_ms})).filter(u=>u.text),
@@ -2060,8 +2064,9 @@ function debrief(){
   $('#globalWhy').innerHTML=`<strong>Examiner’s global rating: ${esc(GLOBAL[sc.g])}.</strong> ${esc((sc.pct>=70?'A structured, safe history. ':sc.pct>=50?'The structure was there, but important parts were missing. ':'The history was incomplete and would not be safe in practice. ')+(sc.redMiss?`${sc.redMiss} red flag${sc.redMiss>1?'s were':' was'} missed, which pulls the rating down. `:'All red flags were found. ')+`The patient rated you ${sc.pr}/5: `+(sc.pr>=4?'they would happily see you again.':sc.pr>=3?'polite, but they didn’t fully open up.':'they felt you weren’t really listening.'))} <span class="note">The system suggests; a real examiner can confirm or change the score.</span>`;
   notesVsTruth();renderHistory();renderCoach();
   $('#eyesTitle').textContent='Through '+p.first+'’s eyes';
-  const th=S.log.filter(l=>l.who==='p'&&l.thought);
-  $('#tl').innerHTML=th.length?th.map(l=>`<li><time>${mmss(l.t)}</time><q>${esc(l.thought)}</q></li>`).join(''):'<li><q>Nothing stood out. Ask more and the patient will react more.</q></li>';
+  const th=[];
+  for(const l of S.log.filter(l=>l.who==='p'&&l.thought)){const prev=th[th.length-1];if(prev&&prev.thought===l.thought)prev.n++;else th.push({t:l.t,thought:l.thought,n:1})}
+  $('#tl').innerHTML=th.length?th.map(l=>`<li><time>${mmss(l.t)}</time><q>${esc(l.thought)}</q>${l.n>1?` <span class="mut small">${l.n} times in a row</span>`:''}</li>`).join(''):'<li><q>Nothing stood out. Ask more and the patient will react more.</q></li>';
   const ss=S.log.filter(l=>l.who==='s'),pick=[];
   const up=ss.slice().sort((a,b)=>b.d-a.d)[0],dn=ss.slice().sort((a,b)=>a.d-b.d)[0],rf=ss.find(l=>l.rev.some(id=>f.find(x=>x.id===id).red));
   if(up&&up.d>0)pick.push([up,'Trust went up here']);
@@ -2149,7 +2154,7 @@ function engCase(){
   const p=P();
   return{id:pid,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
     voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
-    facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:f.label,label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
+    facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:topicOf(f),label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
 function engControls(){
   for(const id of ['#aiBtn','#voiceBtn'])$(id).hidden=ENG.on;

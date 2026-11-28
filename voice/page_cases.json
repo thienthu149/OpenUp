@@ -38,7 +38,7 @@
   "facts": [
    {
     "id": "onset",
-    "topic": "Started on Tuesday",
+    "topic": "started on tuesday",
     "label": "Started on Tuesday",
     "sec": "hpc",
     "req": 0,
@@ -49,7 +49,7 @@
    },
    {
     "id": "trigger",
-    "topic": "Comes on with effort",
+    "topic": "comes on with effort",
     "label": "Comes on with effort",
     "sec": "hpc",
     "req": 0,
@@ -60,7 +60,7 @@
    },
    {
     "id": "relief",
-    "topic": "Eases with rest",
+    "topic": "eases with rest",
     "label": "Eases with rest",
     "sec": "hpc",
     "req": 0,
@@ -71,7 +71,7 @@
    },
    {
     "id": "radiation",
-    "topic": "Spreads to left arm",
+    "topic": "where the pain spreads",
     "label": "Spreads to left arm",
     "sec": "hpc",
     "req": 15,
@@ -82,7 +82,7 @@
    },
    {
     "id": "assoc",
-    "topic": "Sweating, short of breath",
+    "topic": "the other symptoms",
     "label": "Sweating, short of breath",
     "sec": "hpc",
     "req": 35,
@@ -93,7 +93,7 @@
    },
    {
     "id": "pmh",
-    "topic": "High blood pressure",
+    "topic": "my past health",
     "label": "High blood pressure",
     "sec": "pmh",
     "req": 0,
@@ -104,7 +104,7 @@
    },
    {
     "id": "meds",
-    "topic": "BP tablets, not taken",
+    "topic": "my tablets",
     "label": "BP tablets, not taken",
     "sec": "dh",
     "req": 40,
@@ -115,7 +115,7 @@
    },
    {
     "id": "allergy",
-    "topic": "Allergies",
+    "topic": "allergies",
     "label": "Allergies",
     "sec": "dh",
     "req": 0,
@@ -126,7 +126,7 @@
    },
    {
     "id": "family",
-    "topic": "Father had heart attack",
+    "topic": "my family history",
     "label": "Father had heart attack",
     "sec": "fh",
     "req": 20,
@@ -137,7 +137,7 @@
    },
    {
     "id": "smoking",
-    "topic": "Smoker",
+    "topic": "smoking",
     "label": "Smoker",
     "sec": "sh",
     "req": 50,
@@ -148,7 +148,7 @@
    },
    {
     "id": "alcohol",
-    "topic": "Alcohol",
+    "topic": "my drinking",
     "label": "Alcohol",
     "sec": "sh",
     "req": 20,
@@ -159,7 +159,7 @@
    },
    {
     "id": "social",
-    "topic": "Work and home",
+    "topic": "work and home",
     "label": "Work and home",
     "sec": "sh",
     "req": 0,
@@ -170,7 +170,7 @@
    },
    {
     "id": "ros",
-    "topic": "Other systems",
+    "topic": "other systems",
     "label": "Other systems",
     "sec": "ros",
     "req": 0,
@@ -181,7 +181,7 @@
    },
    {
     "id": "ice",
-    "topic": "Fears it is the heart",
+    "topic": "what really worries me",
     "label": "Fears it is the heart",
     "sec": "ice",
     "req": 30,
@@ -192,7 +192,7 @@
    },
    {
     "id": "site",
-    "topic": "Middle of the chest",
+    "topic": "middle of the chest",
     "label": "Middle of the chest",
     "sec": "hpc",
     "req": 0,
@@ -203,7 +203,7 @@
    },
    {
     "id": "severity",
-    "topic": "How bad it is",
+    "topic": "how bad it is",
     "label": "How bad it is",
     "sec": "hpc",
     "req": 0,
@@ -214,7 +214,7 @@
    },
    {
     "id": "surgery",
-    "topic": "No operations",
+    "topic": "no operations",
     "label": "No operations",
     "sec": "pmh",
     "req": 0,
@@ -225,7 +225,7 @@
    },
    {
     "id": "complaint",
-    "topic": "Chest tightness",
+    "topic": "chest tightness",
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
@@ -275,7 +275,7 @@
   "facts": [
    {
     "id": "onset",
-    "topic": "Started on Tuesday",
+    "topic": "started on tuesday",
     "label": "Started on Tuesday",
     "sec": "hpc",
     "req": 0,
@@ -286,7 +286,7 @@
    },
    {
     "id": "trigger",
-    "topic": "Comes on with effort",
+    "topic": "comes on with effort",
     "label": "Comes on with effort",
     "sec": "hpc",
     "req": 0,
@@ -297,7 +297,7 @@
    },
    {
     "id": "relief",
-    "topic": "Eases with rest",
+    "topic": "eases with rest",
     "label": "Eases with rest",
     "sec": "hpc",
     "req": 0,
@@ -308,7 +308,7 @@
    },
    {
     "id": "radiation",
-    "topic": "Spreads to left arm",
+    "topic": "where the pain spreads",
     "label": "Spreads to left arm",
     "sec": "hpc",
     "req": 0,
@@ -319,7 +319,7 @@
    },
    {
     "id": "assoc",
-    "topic": "Sweating, short of breath",
+    "topic": "the other symptoms",
     "label": "Sweating, short of breath",
     "sec": "hpc",
     "req": 0,
@@ -330,7 +330,7 @@
    },
    {
     "id": "pmh",
-    "topic": "High blood pressure",
+    "topic": "my past health",
     "label": "High blood pressure",
     "sec": "pmh",
     "req": 0,
@@ -341,7 +341,7 @@
    },
    {
     "id": "meds",
-    "topic": "BP tablets, not taken",
+    "topic": "my tablets",
     "label": "BP tablets, not taken",
     "sec": "dh",
     "req": 40,
@@ -352,7 +352,7 @@
    },
    {
     "id": "allergy",
-    "topic": "Allergies",
+    "topic": "allergies",
     "label": "Allergies",
     "sec": "dh",
     "req": 0,
@@ -363,7 +363,7 @@
    },
    {
     "id": "family",
-    "topic": "Father had heart attack",
+    "topic": "my family history",
     "label": "Father had heart attack",
     "sec": "fh",
     "req": 0,
@@ -374,7 +374,7 @@
    },
    {
     "id": "smoking",
-    "topic": "Smoker",
+    "topic": "smoking",
     "label": "Smoker",
     "sec": "sh",
     "req": 50,
@@ -385,7 +385,7 @@
    },
    {
     "id": "alcohol",
-    "topic": "Alcohol",
+    "topic": "my drinking",
     "label": "Alcohol",
     "sec": "sh",
     "req": 0,
@@ -396,7 +396,7 @@
    },
    {
     "id": "social",
-    "topic": "Work and home",
+    "topic": "work and home",
     "label": "Work and home",
     "sec": "sh",
     "req": 0,
@@ -407,7 +407,7 @@
    },
    {
     "id": "ros",
-    "topic": "Other systems",
+    "topic": "other systems",
     "label": "Other systems",
     "sec": "ros",
     "req": 0,
@@ -418,7 +418,7 @@
    },
    {
     "id": "ice",
-    "topic": "Fears it is the heart",
+    "topic": "what really worries me",
     "label": "Fears it is the heart",
     "sec": "ice",
     "req": 0,
@@ -429,7 +429,7 @@
    },
    {
     "id": "site",
-    "topic": "Middle of the chest",
+    "topic": "middle of the chest",
     "label": "Middle of the chest",
     "sec": "hpc",
     "req": 0,
@@ -440,7 +440,7 @@
    },
    {
     "id": "severity",
-    "topic": "How bad it is",
+    "topic": "how bad it is",
     "label": "How bad it is",
     "sec": "hpc",
     "req": 0,
@@ -451,7 +451,7 @@
    },
    {
     "id": "surgery",
-    "topic": "No operations",
+    "topic": "no operations",
     "label": "No operations",
     "sec": "pmh",
     "req": 0,
@@ -462,7 +462,7 @@
    },
    {
     "id": "complaint",
-    "topic": "Chest tightness",
+    "topic": "chest tightness",
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
@@ -512,7 +512,7 @@
   "facts": [
    {
     "id": "onset",
-    "topic": "Worse for three weeks",
+    "topic": "worse for three weeks",
     "label": "Worse for three weeks",
     "sec": "hpc",
     "req": 0,
@@ -523,7 +523,7 @@
    },
    {
     "id": "reliever",
-    "topic": "Reliever 5–6 times a day",
+    "topic": "reliever 5–6 times a day",
     "label": "Reliever 5–6 times a day",
     "sec": "hpc",
     "req": 25,
@@ -534,7 +534,7 @@
    },
    {
     "id": "night",
-    "topic": "Wakes most nights",
+    "topic": "wakes most nights",
     "label": "Wakes most nights",
     "sec": "hpc",
     "req": 15,
@@ -545,7 +545,7 @@
    },
    {
     "id": "trigger",
-    "topic": "Cat, cold air, exercise",
+    "topic": "cat, cold air, exercise",
     "label": "Cat, cold air, exercise",
     "sec": "hpc",
     "req": 0,
@@ -556,7 +556,7 @@
    },
    {
     "id": "limits",
-    "topic": "Stopped playing football",
+    "topic": "stopped playing football",
     "label": "Stopped playing football",
     "sec": "hpc",
     "req": 0,
@@ -567,7 +567,7 @@
    },
    {
     "id": "pmh",
-    "topic": "Intensive care at 16",
+    "topic": "my past health",
     "label": "Intensive care at 16",
     "sec": "pmh",
     "req": 30,
@@ -578,7 +578,7 @@
    },
    {
     "id": "meds",
-    "topic": "Stopped preventer",
+    "topic": "my tablets",
     "label": "Stopped preventer",
     "sec": "dh",
     "req": 40,
@@ -589,7 +589,7 @@
    },
    {
     "id": "allergy",
-    "topic": "Hay fever, cats",
+    "topic": "hay fever, cats",
     "label": "Hay fever, cats",
     "sec": "dh",
     "req": 0,
@@ -600,7 +600,7 @@
    },
    {
     "id": "family",
-    "topic": "Mum has asthma",
+    "topic": "my family history",
     "label": "Mum has asthma",
     "sec": "fh",
     "req": 0,
@@ -611,7 +611,7 @@
    },
    {
     "id": "smoking",
-    "topic": "Vapes, shisha",
+    "topic": "smoking",
     "label": "Vapes, shisha",
     "sec": "sh",
     "req": 50,
@@ -622,7 +622,7 @@
    },
    {
     "id": "social",
-    "topic": "Student, exams soon",
+    "topic": "student, exams soon",
     "label": "Student, exams soon",
     "sec": "sh",
     "req": 0,
@@ -633,7 +633,7 @@
    },
    {
     "id": "ros",
-    "topic": "Night cough, no fever",
+    "topic": "night cough, no fever",
     "label": "Night cough, no fever",
     "sec": "ros",
     "req": 0,
@@ -644,7 +644,7 @@
    },
    {
     "id": "ice",
-    "topic": "Fears intensive care again",
+    "topic": "what really worries me",
     "label": "Fears intensive care again",
     "sec": "ice",
     "req": 35,
@@ -655,7 +655,7 @@
    },
    {
     "id": "complaint",
-    "topic": "Breathing worse",
+    "topic": "breathing worse",
     "label": "Breathing worse",
     "sec": "pc",
     "req": 0,
@@ -705,7 +705,7 @@
   "facts": [
    {
     "id": "injury",
-    "topic": "Fell, swollen wrist",
+    "topic": "fell, swollen wrist",
     "label": "Fell, swollen wrist",
     "sec": "story",
     "req": 15,
@@ -716,7 +716,7 @@
    },
    {
     "id": "pain",
-    "topic": "No pain relief yet",
+    "topic": "no pain relief yet",
     "label": "No pain relief yet",
     "sec": "story",
     "req": 0,
@@ -727,7 +727,7 @@
    },
    {
     "id": "wait",
-    "topic": "No update in 4 hours",
+    "topic": "no update in 4 hours",
     "label": "No update in 4 hours",
     "sec": "story",
     "req": 0,
@@ -738,7 +738,7 @@
    },
    {
     "id": "previous",
-    "topic": "Missed fracture last year",
+    "topic": "missed fracture last year",
     "label": "Missed fracture last year",
     "sec": "story",
     "req": 25,
@@ -749,7 +749,7 @@
    },
    {
     "id": "mother",
-    "topic": "Mother on night shift",
+    "topic": "mother on night shift",
     "label": "Mother on night shift",
     "sec": "story",
     "req": 0,
@@ -760,7 +760,7 @@
    },
    {
     "id": "work",
-    "topic": "Missing his shift",
+    "topic": "missing his shift",
     "label": "Missing his shift",
     "sec": "concern",
     "req": 20,
@@ -771,7 +771,7 @@
    },
    {
     "id": "fear",
-    "topic": "Fears another missed fracture",
+    "topic": "fears another missed fracture",
     "label": "Fears another missed fracture",
     "sec": "concern",
     "req": 40,
@@ -782,7 +782,7 @@
    },
    {
     "id": "guilt",
-    "topic": "Feels guilty",
+    "topic": "feels guilty",
     "label": "Feels guilty",
     "sec": "concern",
     "req": 55,
@@ -793,7 +793,7 @@
    },
    {
     "id": "complaint",
-    "topic": "Angry about the wait",
+    "topic": "angry about the wait",
     "label": "Angry about the wait",
     "sec": "emotion",
     "req": 0,
