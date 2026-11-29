@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NextPatient Mock</title>
+<title>OpenUp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ouG%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f8dff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232f5fe0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a4dff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%202.5C8.5%202.5%202.5%208.1%202.5%2015c0%203.4%201.5%206.5%203.9%208.8L5%2029.5l6.4-2.8c1.4.4%203%20.6%204.6.6%207.5%200%2013.5-5.6%2013.5-12.3S23.5%202.5%2016%202.5z%22%20fill%3D%22url%28%23ouG%29%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212.6%22%20r%3D%223.7%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M14.1%2014.6h3.8l1.4%206.9h-6.6z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2224.6%22%20cy%3D%227.4%22%20r%3D%222.1%22%20fill%3D%22%23ffc94d%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +25,10 @@ button{cursor:pointer}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:16px;min-height:64px;padding:8px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
 .brand{justify-self:start;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;border-radius:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
-.brand i{width:30px;height:30px;border-radius:9px;background:var(--field);display:inline-grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.brand .mark{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 6px rgba(47,95,224,.35));transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.brand:hover .mark{transform:rotate(-8deg) scale(1.06)}
+.brand .word{font-size:20px;letter-spacing:-.03em}
+.brand .word b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;letter-spacing:0;color:var(--blue);margin-left:1px}
 .brand:hover{background:var(--soft)}
 .track{list-style:none;margin:0;padding:0;display:flex;width:100%;max-width:560px;justify-self:center}
 .track[hidden]{visibility:hidden;display:flex}
@@ -205,6 +209,8 @@ h1 em{font-style:italic}
 .rothead{display:block}
 .hwrap{max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap}
 .hwrap p{margin:0;opacity:.9;max-width:52ch}
+.tagkick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.hwrap h1 em{color:var(--sun)}
 .rothead>*{position:relative;z-index:1}
 .rothead h1{font-size:clamp(42px,5.4vw,68px);margin-bottom:10px}
 .pulse{position:absolute;left:42%;right:0;bottom:2px;height:70px;z-index:0;opacity:.3;pointer-events:none}
@@ -365,7 +371,7 @@ h1 em{font-style:italic}
 <body>
 <div class="app">
   <header class="top">
-    <button class="brand" id="home" type="button" aria-label="NextPatient, back to rotations"><i><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#fff"/></svg></i><span>NextPatient</span></button>
+    <button class="brand" id="home" type="button" aria-label="OpenUp, back to rotations"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ouG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset=".55" stop-color="#2f5fe0"/><stop offset="1" stop-color="#7a4dff"/></linearGradient></defs><path d="M16 2.5C8.5 2.5 2.5 8.1 2.5 15c0 3.4 1.5 6.5 3.9 8.8L5 29.5l6.4-2.8c1.4.4 3 .6 4.6.6 7.5 0 13.5-5.6 13.5-12.3S23.5 2.5 16 2.5z" fill="url(#ouG)"/><circle cx="16" cy="12.6" r="3.7" fill="#fff"/><path d="M14.1 14.6h3.8l1.4 6.9h-6.6z" fill="#fff"/><circle cx="24.6" cy="7.4" r="2.1" fill="#ffc94d"/></svg><span class="word">Open<b>Up</b></span></button>
     <ol class="track" id="steps" aria-label="Case progress" hidden>
       <li data-s="wait"><i></i><span>Waiting room</span></li>
       <li data-s="room"><i></i><span>Consultation</span></li>
@@ -383,7 +389,7 @@ h1 em{font-style:italic}
       <div class="rothead">
         <svg class="pulse" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 H260 l10 -6 l10 6 H330 l6 10 l10 -58 l10 70 l8 -22 H420 q22 -18 44 0 H700 l10 -6 l10 6 H770 l6 10 l10 -58 l10 70 l8 -22 H860 q22 -18 44 0 H1200"/></svg>
         <div class="hwrap">
-          <div><h1>Your <em>rotations</em></h1><p>Practise history-taking and difficult conversations, ward by ward, with patients who only open up when you earn their trust.</p></div>
+          <div><span class="tagkick">Your rotations</span><h1>Every patient has a secret. <em>Earn&nbsp;it.</em></h1><p>Practise history-taking and difficult conversations, ward by ward, with patients who only open up when you earn their trust.</p></div>
           <div class="stats" id="stats"></div>
         </div>
       </div>
@@ -408,7 +414,7 @@ h1 em{font-style:italic}
     <section class="view wait" data-v="wait" hidden>
       <div class="door">
         <div class="stagewall" id="bigDoorWrap"></div>
-        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span>Just talk. No setup needed.</span></div>
+        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span>Your patient is hiding something. Find it.</span></div>
       </div>
       <div class="side">
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
@@ -478,7 +484,7 @@ h1 em{font-style:italic}
         <div class="figs" id="figs"></div>
         <div class="panel"><div class="row"><h2 style="margin:0">OSCE mark sheet</h2><span class="note" id="passNote"></span></div><div class="scroll" style="margin-top:10px"><table class="ms stack"><thead><tr><th>Item</th><th>Score</th><th>Evidence</th></tr></thead><tbody id="ms"></tbody></table></div><p id="globalWhy" style="margin:12px 0 0"></p></div>
         <div class="cols">
-          <div class="panel"><h2>Your notes vs. what was true</h2><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Your notes</th><th>Result</th></tr></thead><tbody id="nvt"></tbody></table></div></div>
+          <div class="panel"><h2>What they were hiding, and what you found</h2><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Your notes</th><th>Result</th></tr></thead><tbody id="nvt"></tbody></table></div></div>
           <div class="panel chat"><div><h2 style="margin-bottom:4px">Ask Dr. Haddad</h2><p class="note" style="margin:0 0 6px">AI attending for teaching. Not clinical advice.</p></div>
             <div class="clog" id="clog"></div>
             <div class="chips" id="cchips"></div>
@@ -1937,7 +1943,7 @@ $('#askBtn').addEventListener('click',sendAsk);
 $('#cinp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendAsk()}});
 $('#cchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q)});
 $('#engBtn').addEventListener('click',e=>{eng=!eng;e.currentTarget.setAttribute('aria-pressed',eng);$('#engine').hidden=!eng;renderEngine()});
-$('#copyBtn').addEventListener('click',()=>{const link='https://nextpatient.app/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
+$('#copyBtn').addEventListener('click',()=>{const link='https://openup.app/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
 
 renderSource();go('rot');
 }
