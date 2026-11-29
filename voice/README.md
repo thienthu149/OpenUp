@@ -27,7 +27,7 @@ the patient's face, the hidden engine state and the debrief. The engine also wor
 - **Thinking aloud.** "Um", "hmm" or "let me think" on their own get no reply. The patient just waits.
 - **Selective disclosure that can't drift.** The gate in `patient.py` (the same rules as the web app) decides which facts may be revealed on each turn, based on the question and the trust level. The LLM only phrases them in character. It is told never to add symptoms, numbers or history.
 - **Emotion in the voice.** Each patient has their own Piper voice and speed. Delivery changes with mood: guarded is slower and flatter, open is a little quicker and more expressive.
-- **Sounds spoken, not written.** The prompt asks for short turns, fillers and plain words. Research on virtual patients found that missing fillers and overly formal wording are what give an AI patient away (see `../docs/datasets.md`).
+- **Sounds spoken, not written.** The prompt asks for short turns, fillers and plain words.
 
 ## Measured on the dev laptop
 
@@ -101,7 +101,7 @@ That's the natural next step.
 ## Testing and evaluation
 
 ```powershell
-python -m unittest discover -s tests                     # disclosure gate: 11 behaviour tests, no models needed
+python -m unittest discover -s tests                     # unit tests, no models needed
 python main.py --case klaus --script tests/klaus.txt     # replays a consultation through the LLM and flags leaks and invented numbers
 python tests/sim_audio.py                                # full real-time loop with a synthetic student: pause, barge-in, "um"
 ```
