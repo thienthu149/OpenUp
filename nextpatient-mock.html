@@ -529,7 +529,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
         <div class="referral"><b>Referral note</b><p id="refText"></p></div>
         <div class="seg" id="mode"><button type="button" data-m="practice" aria-pressed="true">Practice<span>Hints, suggested questions, no time limit</span></button><button type="button" data-m="osce" aria-pressed="false">OSCE station<span>8 minutes, no hints, formal mark sheet</span></button></div>
-        <label class="coachopt"><input type="checkbox" id="coachChk"><span><b>Bedside manner coaching</b>Uses your camera to notice eye contact, frowning and smiling, and the patient reacts. Analysed in this browser; no video is recorded or sent. Practice feedback only, never part of your mark.</span></label>
+        <label class="coachopt"><input type="checkbox" id="coachChk"><span><b>Bedside manner coaching</b>Uses your camera (eye contact, frowning, smiling) and how you speak (loudness, pitch, pace). The patient notices and reacts, and it appears in your feedback. Analysed on this computer; no video or sound is stored or sent for this. Not part of the checklist score, but it changes the patient’s trust and their rating of you.</span></label>
         <div class="sheet" id="sheet" hidden><div class="row"><strong id="sheetTitle">Station 3</strong><strong>8 minutes</strong></div><p id="sheetTask"></p><p class="small mut" style="margin:0">You will be marked on a checklist, an examiner’s global rating and the patient’s own rating.</p></div>
         <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>Watch their body language. It can be a clue.</li><li>Take notes with the Notes button. They become your handover.</li></ul></div>
       </div>
@@ -675,6 +675,15 @@ const PERSONAS={
     th:{emp:'They were kind. I could breathe again.',jar:'I didn’t understand that and it frightened me.',judge:'I felt ashamed. I won’t tell them anything else.'}}
 };
 
+/* what each patient says when they notice how the student comes across (defaults are in voice/patient.py) */
+const REACTIONS={
+  klaus:{hostile:'There’s no need for that, doc.',sharp:'You sound angry, doc. Did I say something wrong?',raised:'Easy, doc. I can hear you fine.',rushed:'Slow down a bit, doc.',refuse:'I’m not answering anything while you talk to me like that.',sorry:'Alright. No hard feelings.',away:'You still with me, doc?',tense:'That’s quite a frown, doc.',smile_distress:'Not sure what’s funny, doc.',unsettled:'You look worried, doc. Should I be?'},
+  weber:{hostile:'Please don’t talk to me like that.',sharp:'Are you angry with me? I’m sorry. I’m trying.',raised:'Please don’t raise your voice. It makes me more nervous.',rushed:'Sorry, that was too quick for me.',refuse:'I can’t do this. I’d like to speak to someone else, please.',sorry:'Thank you. I just got scared.',away:'Is something wrong? You keep looking away.',tense:'You’re frowning. Is it bad?',smile_distress:'Why are you smiling? I’m really scared.',unsettled:'You look worried. Is it serious?'},
+  jonas:{hostile:'Whoa. What’s your problem?',sharp:'Okay, why are you so angry?',raised:'You don’t have to shout.',rushed:'Wow, slow down.',refuse:'Yeah, no. Not if you talk to me like that.',sorry:'It’s fine. Thanks.',away:'Hello? Are you even listening?',tense:'Why are you looking at me like that?',smile_distress:'What’s funny?',unsettled:'You look kind of worried. Is that bad?'},
+  marco:{hostile:'Don’t you dare talk to me like that.',sharp:'You’re angry? I’m the one who waited four hours!',raised:'Don’t shout at me!',rushed:'Don’t rush me. I’ve waited long enough for this.',refuse:'Get me somebody else. Now.',sorry:'…Fine. Okay. Let’s just help my son.',away:'Look at me when I’m talking to you.',tense:'Don’t make that face at me.',smile_distress:'You think this is funny?',unsettled:'What’s that look? What is it?'},
+  lena:{hostile:'Excuse me? Please don’t speak to me like that.',sharp:'You sound angry. I only came to ask for help.',raised:'There’s no need to raise your voice.',rushed:'Sorry, could you slow down a little?',refuse:'I’m not going to answer while you talk to me like that.',sorry:'Okay. Thank you for saying that.',away:'Are you still with me?',tense:'You’re frowning. Did I say something wrong?',smile_distress:'Sorry, is this funny to you?',unsettled:'You look worried. Should I be?'}};
+const HOSTILE=/\b(shut up|hurry up|just answer|answer me|stop (wasting|whining|complaining|moaning|lying)|wast(e|ing) my time|(don['’]?t|do not) have (the )?time for (this|you)|what the hell|are you (deaf|stupid)|i (really )?don['’]?t care|you['’]?re (lying|pathetic|ridiculous|an? idiot|being (ridiculous|difficult|dramatic))|idiot|moron|pathetic|for (god|christ|heaven)['’]?s sake|damn it|get (on with it|to the point)|(i['’]?m|i am) (sick of|fed up|losing my patience)|fuck\w*|bullshit)\b/i;
+
 /* ---------- NOTE SECTIONS (standard history structure) ---------- */
 const SECTIONS0=[
  {id:'open',label:'Opening',hint:'Introduce yourself, check the name, ask consent.'},
@@ -744,7 +753,7 @@ function buildMarks(){
    {label:'Closes and explains next steps',how:()=>[S.skills.close?2:0,S.skills.close?'Closed the conversation':'No closing']},
    {dom:'Communication'},
    {label:'Avoids jargon',how:()=>[S.jar?S.jar>1?0:1:2,S.jar?`${S.jar} jargon question${S.jar>1?'s':''}`:'Plain language throughout']},
-   {label:'Non-judgemental',how:()=>[S.judge?0:2,S.judge?'Judgemental or dismissive remark':'No judgement']},
+   {label:'Respectful and non-judgemental',how:()=>[S.judge||S.hostile?0:2,S.hostile?`Rude or aggressive words ${S.hostile}×`:S.judge?'Judgemental or dismissive remark':'No judgement']},
    {label:'Lets the patient finish',how:()=>[S.cutoffs?S.cutoffs>1?0:1:2,S.cutoffs?`Cut the patient off ${S.cutoffs}×`:'Never talked over the patient']},
    {label:'Follows up vague answers',how:()=>{const g=CASE.facts.filter(f=>S.st[f.id]==='guarded').length;return[g?S.recovered?1:0:2,g?`${g} vague answer${g>1?'s':''} left unchecked`:'No vague answer left']}},
    {dom:'Management'},
@@ -1078,7 +1087,9 @@ function engine(txt){
   if(SKILL.open.test(t))d+=5;
   const jar=JARGON.test(t)||!!(CASE.jargon&&CASE.jargon.test(t));
   if(jar){d-=8;notes.push(p.th.jar);S.jar++}
-  if(JUDGE.test(t)||(CASE.judge&&CASE.judge.test(t))){d-=15;notes.push(p.th.judge);S.judge++}
+  const hostile=HOSTILE.test(t);
+  if(hostile){d-=18;notes.push('They were aggressive with me.');spokeEvent('hostile',t)}
+  if(JUDGE.test(t)||(CASE.judge&&CASE.judge.test(t))){if(!hostile)d-=15;notes.push(p.th.judge);S.judge++}
   S.trust=Math.max(0,Math.min(100,S.trust+d));
   let hits=SKILL.open.test(t)&&!/\?.*\?/.test(t)&&!/bring|today/i.test(t)?[]:CASE.facts.filter(f=>f.kw.test(t));
   if(hits.length>1)hits=hits.filter(f=>f.id!=='complaint');
@@ -1692,10 +1703,11 @@ function splitUtt(text){
   return out;
 }
 /* how the patient looks after a turn */
-function reactTo(txt,{jar,judge,red,revealed,guard,cues,d}){
+function reactTo(txt,{jar,judge,manner,red,revealed,guard,cues,d}){
   const p=P();
   let emotion=baseLook()[0],intensity=.6,gesture='',gaze='',head='',action='';
-  if(jar){emotion=p.anxious?'afraid':'confused';intensity=.8;gesture=pid==='marco'?'open_palms':'shrug';head='tilt'}
+  if(/hostile|sharp|raised/.test(manner||'')){emotion=p.anxious?'afraid':'angry';intensity=manner==='raised'?.7:.95;gaze=p.anxious?'down':'';gesture='arms_crossed'}
+  else if(jar){emotion=p.anxious?'afraid':'confused';intensity=.8;gesture=pid==='marco'?'open_palms':'shrug';head='tilt'}
   else if(judge){emotion=pid==='marco'?'angry':'embarrassed';intensity=.9;gaze='down';gesture='arms_crossed'}
   else if(red){emotion=p.anxious?'afraid':'worried';intensity=p.anxious?.85:.55;gesture=red.id==='radiation'?'rub_arm':red.id==='family'?'':'hand_on_chest';gaze=red.id==='family'?'down':'';if(red.id==='family')emotion='sad'}
   else if(revealed.find(f=>f.gesture)){emotion=p.anxious?'worried':'neutral';gesture='hand_on_chest'}
@@ -1954,6 +1966,12 @@ const COACHING={
   smile_distress:{ms:1500,tip:'They are upset. Soften the smile.',log:'Smiled while the patient was upset',advice:'Match the moment: a steady, attentive face when the patient is worried.'},
   smile:{ms:1200,tip:'Warm smile. Your patient noticed.',log:'Warm smile',good:true},
   composed:{ms:20000,tip:'Calm and attentive. Good.',log:'Calm and attentive',good:true}};
+/* how the student spoke: the engine hears it, the patient answers it */
+const SPOKEN={
+  hostile:{tip:'That came across as aggressive. Apologise and start again.',log:'Rude or aggressive words',advice:'Apologise straight away, name what went wrong, and ask the question again calmly.'},
+  sharp:{tip:'You sound sharp. Breathe, and lower your voice.',log:'Sounded angry (louder, higher or faster than usual)',advice:'Pause for one breath before you speak. Say you can see this is hard rather than pushing on.'},
+  raised:{tip:'Your voice is raised. Bring it down.',log:'Raised voice',advice:'Lower your volume when the patient gets upset. They tend to follow you down.'},
+  rushed:{tip:'You are speaking fast. Slow down.',log:'Rushed speech',advice:'Ask one thing at a time and leave a short silence after each answer.'}};
 function coachReset(){Object.assign(COACH,{n:0,face:0,contact:0,steady:0,since:{},last:{},events:[],tipTimer:0});$('#coachTip').hidden=true}
 coachReset();
 const FACE_NAMES={happy:'Smiling',neutral:'Neutral',sad:'Downturned',angry:'Frowning',disgusted:'Frowning',fearful:'Wide eyes',surprised:'Surprised'};
@@ -1979,9 +1997,9 @@ async function startAnalysis(){
   camLoop(g);
 }
 function toggleCoach(){
-  COACH.on=!COACH.on;$('#coachChk').checked=COACH.on;
+  COACH.on=!COACH.on;$('#coachChk').checked=COACH.on;if(ENG.on)engSend({type:'coach',on:COACH.on});
   if(!COACH.on){CAM.gen++;clearTimeout(CAM.timer);CAM.hist=[];CAM.last=null;hideFace();$('#coachTip').hidden=true;coachUI();return}
-  $('#toast').textContent='Coaching on: your camera is analysed in this browser. Nothing is recorded.';
+  $('#toast').textContent='Coaching on: your camera and tone of voice are analysed on this computer. Nothing is recorded.';
   if(CAM.on)startAnalysis();else camStart();
   coachUI();
 }
@@ -1999,6 +2017,28 @@ function coachSample(x){
     COACH.last[k]=now;delete COACH.since[k];coachEvent(k);
   }
 }
+const coachDef=k=>COACHING[k]||SPOKEN[k];
+function spokeEvent(k,txt){
+  const c=SPOKEN[k];if(!c)return;
+  COACH.events.push({t:el(),kind:k,text:txt});
+  if(k==='hostile')S.hostile=(S.hostile||0)+1;
+  const tip=$('#coachTip');tip.textContent=c.tip;tip.className='coachtip warn';tip.hidden=false;
+  clearTimeout(COACH.tipTimer);COACH.tipTimer=setTimeout(()=>{tip.hidden=true},4000);
+}
+/* what to say about the student's manner in the feedback: [good?, sentence] */
+function mannerSummary(){
+  const n=k=>COACH.events.filter(e=>e.kind===k).length,bad=[];
+  if(n('hostile'))bad.push(`you used rude or aggressive words ${n('hostile')}×`);
+  if(n('sharp'))bad.push(`you sounded angry ${n('sharp')}×`);
+  if(n('raised'))bad.push(`you raised your voice ${n('raised')}×`);
+  if(n('rushed'))bad.push(`you rushed ${n('rushed')}×`);
+  if(n('away'))bad.push(`you looked away for a while ${n('away')}×`);
+  if(n('tense'))bad.push(`you frowned ${n('tense')}×`);
+  if(n('smile_distress'))bad.push(`you smiled while ${P().first} was upset ${n('smile_distress')}×`);
+  if(n('unsettled'))bad.push(`you looked alarmed ${n('unsettled')}×`);
+  if(bad.length)return[false,`${P().first} noticed how you came across: ${bad.join(', ')}. `];
+  return COACH.n>=10?[true,'You came across as calm and attentive. ']:[true,''];
+}
 function coachEvent(k){
   const c=COACHING[k],tip=$('#coachTip');
   COACH.events.push({t:el(),kind:k});
@@ -2010,12 +2050,16 @@ function coachEvent(k){
   if(ENG.on)engSend({type:'cue',kind:k});   /* the scripted patient already weighs camera cues on each turn */
 }
 function renderCoach(){
-  const used=COACH.on||COACH.n>0;$('#coachPanel').hidden=!used;if(!used)return;
-  if(COACH.n<10){$('#coachBody').innerHTML='<p class="mut">Not enough camera data this time. Start your video and stay in view.</p>';return}
-  const pc=v=>Math.round(v/COACH.n*100)+'%';
-  const seen={};for(const e of COACH.events)(seen[e.kind]=seen[e.kind]||[]).push(mmss(e.t));
-  const rows=Object.entries(seen).filter(([k])=>!COACHING[k].good).map(([k,t])=>`<li><b>${esc(COACHING[k].log)}</b> ${t.length}× <span class="mut small">at ${t.slice(0,4).join(', ')}</span><div class="small">${esc(COACHING[k].advice)}</div></li>`).join('');
-  $('#coachBody').innerHTML=`<div class="coachfigs"><div><b>${pc(COACH.face)}</b><span class="small mut">in view</span></div><div><b>${pc(COACH.contact)}</b><span class="small mut">looking at patient</span></div><div><b>${pc(COACH.steady)}</b><span class="small mut">calm and attentive</span></div></div>${rows?`<ul>${rows}</ul>`:'<p>No frowning, long look-aways or ill-timed smiles noticed.</p>'}<p class="note">Camera estimates from one webcam. Lighting, glasses and your resting face affect them. Not an assessment.</p>`;
+  const used=COACH.on||COACH.n>0||COACH.events.length;$('#coachPanel').hidden=!used;if(!used)return;
+  const pc=v=>Math.round(v/COACH.n*100)+'%',cam=COACH.n>=10;
+  const seen={};for(const e of COACH.events)(seen[e.kind]=seen[e.kind]||[]).push(e);
+  const order=['hostile','sharp','raised','rushed','away','tense','smile_distress','unsettled'];
+  const rows=order.filter(k=>seen[k]).map(k=>{const es=seen[k],c=coachDef(k),said=es.find(e=>e.text);
+    return `<li><b>${esc(c.log)}</b> ${es.length}× <span class="mut small">at ${es.slice(0,4).map(e=>mmss(e.t)).join(', ')}</span>${said?`<div class="small">You said: “${esc(said.text)}”</div>`:''}<div class="small">${esc(c.advice)}</div></li>`}).join('');
+  const good=Object.keys(seen).filter(k=>coachDef(k).good).map(k=>`${coachDef(k).log.toLowerCase()} ${seen[k].length}×`).join(', ');
+  $('#coachBody').innerHTML=(cam?`<div class="coachfigs"><div><b>${pc(COACH.face)}</b><span class="small mut">in view</span></div><div><b>${pc(COACH.contact)}</b><span class="small mut">looking at patient</span></div><div><b>${pc(COACH.steady)}</b><span class="small mut">calm and attentive</span></div></div>`:COACH.on?'<p class="mut">Not enough camera data this time. Start your video and stay in view.</p>':'')
+    +(rows?`<ul>${rows}</ul>`:'<p>No frowning, long look-aways, ill-timed smiles, sharp tone or aggressive words noticed.</p>')+(good?`<p class="small">Noticed and welcomed: ${esc(good)}.</p>`:'')
+    +'<p class="note">Estimates from one webcam and microphone, compared with your own usual voice. Lighting, glasses, background noise and your resting face affect them. They describe how you came across, not what you felt.</p>';
 }
 async function camStart(){
   camUI(false,'Starting…');
@@ -2181,7 +2225,8 @@ function attending(q){
   const t=q.toLowerCase(),told=id=>S.st[id]==='told';
   const drop=S.log.filter(l=>l.who==='s').sort((a,b)=>a.d-b.d)[0];
   for(const [re,fn] of CASE.qa)if(re.test(t))return fn();
-  if(/differ|better|improv|wrong|mistake|feedback/.test(t)){const miss=CASE.facts.filter(f=>!told(f.id)).map(f=>f.label.toLowerCase());return (drop&&drop.d<0?`The key moment was at ${mmss(drop.t)}, when you said “${drop.text}”. Trust dropped there. `:'You kept the trust steady, good. ')+(miss.length?'Next time, also cover: '+miss.slice(0,3).join(', ')+'. ':'')+'And summarise back to the patient before you close. It catches mistakes and builds trust.'}
+  if(/tone|voice|angry|manner|come across|came across|eye contact|aggress|express/.test(t)){const [ok,txt2]=mannerSummary(),first=COACH.events.find(e=>coachDef(e.kind)&&!coachDef(e.kind).good);return txt2?txt2+(first?coachDef(first.kind).advice:'Keep doing that.'):'I can’t say: coaching was off, so your face and tone weren’t looked at. Switch it on in the waiting room.'}
+  if(/differ|better|improv|wrong|mistake|feedback/.test(t)){const ms=mannerSummary();const miss=CASE.facts.filter(f=>!told(f.id)).map(f=>f.label.toLowerCase());return (ms[0]?'':ms[1])+(drop&&drop.d<0?`The key moment was at ${mmss(drop.t)}, when you said “${drop.text}”. Trust dropped there. `:'You kept the trust steady, good. ')+(miss.length?'Next time, also cover: '+miss.slice(0,3).join(', ')+'. ':'')+'And summarise back to the patient before you close. It catches mistakes and builds trust.'}
   if(/downplay|honest|truth|lie|guard|hide/.test(t))return 'Patients who play things down usually aren’t lying. They’re scared or embarrassed. Name it gently (“Some people don’t like coming to the doctor”), ask open questions, and come back to sensitive topics later, once trust is higher.';
   if(/ice|worr|concern|expect/.test(t))return 'ICE means Ideas, Concerns, Expectations. “What do you think is causing this? What worries you most? What were you hoping we’d do today?” '+(told('ice')||told('fear')?'You found the real worry.':'You never found out what really worried them. Here it was: “'+((CASE.facts.find(f=>f.id==='ice'||f.id==='fear')||{a:{}}).a[pid]||['',''])[1]+'”');
   if(/osce|mark|score|pass|exam/.test(t))return 'In an OSCE you get marks for each checklist item (0, 1 or 2) plus the examiner’s global rating. The quick wins: introduce yourself, check identity, ask consent, summarise back, and close properly. Those are 10 marks most people forget.';
@@ -2200,7 +2245,7 @@ function debrief(){
   $('#figs').innerHTML=[[sc.res,`Station result (pass mark ${STATION.passMark}%)`,sc.res.toLowerCase()],[`${sc.pct}%`,'Checklist score',''],[`${sc.g}/5`,'Examiner global rating: '+GLOBAL[sc.g],''],[`${sc.pr}/5`,'Patient’s rating of you','hl'],[`${redOk}/${reds.length}`,'Red flags found','']].map(([b,s,c])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   $('#passNote').textContent=`Pass ${STATION.passMark}%, borderline ${STATION.borderline}–${STATION.passMark-1}%. Fixed for the demo; set by borderline regression once real cohort data exists.`;
   $('#ms').innerHTML=buildMarks().map(m=>{if(m.dom)return `<tr class="dom"><td colspan="3">${esc(m.dom)}</td></tr>`;const [v,ev]=m.how();return `<tr><td data-l="Item">${esc(m.label)}</td><td data-l="Score" class="sc${v}">${v} / 2</td><td data-l="Evidence">${esc(ev||'')}</td></tr>`}).join('');
-  $('#globalWhy').innerHTML=`<strong>Examiner’s global rating: ${esc(GLOBAL[sc.g])}.</strong> ${esc((sc.pct>=70?'A structured, safe history. ':sc.pct>=50?'The structure was there, but important parts were missing. ':'The history was incomplete and would not be safe in practice. ')+(sc.redMiss?`${sc.redMiss} red flag${sc.redMiss>1?'s were':' was'} missed, which pulls the rating down. `:'All red flags were found. ')+`The patient rated you ${sc.pr}/5: `+(sc.pr>=4?'they would happily see you again.':sc.pr>=3?'polite, but they didn’t fully open up.':'they felt you weren’t really listening.'))} <span class="note">The system suggests; a real examiner can confirm or change the score.</span>`;
+  $('#globalWhy').innerHTML=`<strong>Examiner’s global rating: ${esc(GLOBAL[sc.g])}.</strong> ${esc((sc.pct>=70?'A structured, safe history. ':sc.pct>=50?'The structure was there, but important parts were missing. ':'The history was incomplete and would not be safe in practice. ')+(sc.redMiss?`${sc.redMiss} red flag${sc.redMiss>1?'s were':' was'} missed, which pulls the rating down. `:'All red flags were found. ')+mannerSummary()[1]+`The patient rated you ${sc.pr}/5: `+(sc.pr>=4?'they would happily see you again.':sc.pr>=3?'polite, but they didn’t fully open up.':'they felt you weren’t really listening.'))} <span class="note">The system suggests; a real examiner can confirm or change the score.</span>`;
   notesVsTruth();renderHistory();renderCoach();
   $('#eyesTitle').textContent='Through '+p.first+'’s eyes';
   const th=[];
@@ -2216,11 +2261,11 @@ function debrief(){
   $('#copyMsg').textContent='';
   const missed=f.filter(x=>S.st[x.id]!=='told').length;
   $('#clog').innerHTML='';
-  addMsg($('#clog'),'p','Dr. Haddad',(S.trust>=60?'You built real rapport and the patient opened up. ':S.trust>=35?'Polite and structured, but the patient never fully trusted you. ':'The patient stayed closed today. ')+(missed?`You missed ${missed} topic${missed>1?'s':''}; check the table on the left. `:'You covered the full history. ')+'What would you like to go through?');
+  addMsg($('#clog'),'p','Dr. Haddad',(S.trust>=60?'You built real rapport and the patient opened up. ':S.trust>=35?'Polite and structured, but the patient never fully trusted you. ':'The patient stayed closed today. ')+mannerSummary()[1]+(missed?`You missed ${missed} topic${missed>1?'s':''}; check the table on the left. `:'You covered the full history. ')+'What would you like to go through?');
   renderCChips();
   go('deb');
 }
-function renderCChips(){$('#cchips').innerHTML=CASE.cq.filter(q=>!S.chat.includes(q)).slice(0,3).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+function renderCChips(){$('#cchips').innerHTML=[...(COACH.events.length?['How did I come across?']:[]),...CASE.cq].filter(q=>!S.chat.includes(q)).slice(0,3).map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
 function ask(q){if(!q)return;S.chat.push(q);addMsg($('#clog'),'s','You',q);const w=document.createElement('div');w.className='msg p dots';w.innerHTML='<span></span><span></span><span></span>';$('#clog').append(w);setTimeout(()=>{w.remove();addMsg($('#clog'),'p','Dr. Haddad',attending(q));renderCChips()},650)}
 
 /* ---------- LOCAL VOICE ENGINE (voice/main.py) ----------
@@ -2293,7 +2338,7 @@ function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(
 function engCase(){
   const p=P();
   return{id:pid,sex:p.sex,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
-    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,hello:p.hello,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye,judge:CASE.judgeLine||'',plan:CASE.planLine||'',warms:CASE.warms||[]},th:p.th,
+    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,hello:p.hello,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye,judge:CASE.judgeLine||'',plan:CASE.planLine||'',warms:CASE.warms||[],react:REACTIONS[pid]||{}},th:p.th,
     scripted:!!CASE.scripted,extras:(CASE.extras||[]).map(([k,say])=>({kw:k.source,say})),
     facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:topicOf(f),label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
@@ -2304,7 +2349,7 @@ function engControls(){
 }
 function engStart(){
   resetPause();ENG.live=false;ENG.muted=false;ENG.r=null;ENG.last=null;
-  engSend({type:'mute',on:false});engSend({type:'start',case:engCase()});
+  engSend({type:'mute',on:false});engSend({type:'coach',on:COACH.on});engSend({type:'start',case:engCase()});
   $('#status').textContent='Connecting';
   $('#toast').textContent=ENG.info&&ENG.info.barge_in===false?'Voice engine on. To cut in, press Space, then speak. With headphones you can just talk over them.':'Voice engine on. Just talk; you can interrupt.';
 }
@@ -2357,10 +2402,11 @@ function engState(m){
   if(/sorry|apologi/i.test(txt))S.apol=1;
   if(jar)S.jar++;
   if(judge)S.judge++;
+  if(m.manner)spokeEvent(m.manner,txt);
   if(revealed.some(f=>f.id===CASE.pc)&&OPEN.test(txt))S.openPC=1;
   S.recovered+=revealed.filter(f=>ENG.guarded&&ENG.guarded.has(f.id)).length;
   ENG.guarded=new Set(Object.keys(S.st).filter(k=>S.st[k]==='guarded'));
-  const rx=reactTo(txt,{jar,judge,red:revealed.find(f=>f.red),revealed,guard,cues:[],d:m.delta||0});
+  const rx=reactTo(txt,{jar,judge,manner:m.manner,red:revealed.find(f=>f.red),revealed,guard,cues:[],d:m.delta||0});
   rigEmotion(rx.emotion,rx.intensity,9000);S.lastPatEmo=rx.emotion;
   if(rx.gesture)rigGesture(rx.gesture,5500);
   if(rx.gaze)rigGaze(rx.gaze,2600);

@@ -33,7 +33,19 @@
    "bye": "Right. Can I go back to work now?",
    "judge": "",
    "plan": "",
-   "warms": []
+   "warms": [],
+   "react": {
+    "hostile": "There’s no need for that, doc.",
+    "sharp": "You sound angry, doc. Did I say something wrong?",
+    "raised": "Easy, doc. I can hear you fine.",
+    "rushed": "Slow down a bit, doc.",
+    "refuse": "I’m not answering anything while you talk to me like that.",
+    "sorry": "Alright. No hard feelings.",
+    "away": "You still with me, doc?",
+    "tense": "That’s quite a frown, doc.",
+    "smile_distress": "Not sure what’s funny, doc.",
+    "unsettled": "You look worried, doc. Should I be?"
+   }
   },
   "th": {
    "emp": "That was decent of them. I relaxed a bit.",
@@ -277,7 +289,19 @@
    "bye": "Thank you. Will someone call me about the results?",
    "judge": "",
    "plan": "",
-   "warms": []
+   "warms": [],
+   "react": {
+    "hostile": "Please don’t talk to me like that.",
+    "sharp": "Are you angry with me? I’m sorry. I’m trying.",
+    "raised": "Please don’t raise your voice. It makes me more nervous.",
+    "rushed": "Sorry, that was too quick for me.",
+    "refuse": "I can’t do this. I’d like to speak to someone else, please.",
+    "sorry": "Thank you. I just got scared.",
+    "away": "Is something wrong? You keep looking away.",
+    "tense": "You’re frowning. Is it bad?",
+    "smile_distress": "Why are you smiling? I’m really scared.",
+    "unsettled": "You look worried. Is it serious?"
+   }
   },
   "th": {
    "emp": "They were kind. I could breathe again.",
@@ -521,7 +545,19 @@
    "bye": "Cool. Can I still get the inhaler today?",
    "judge": "",
    "plan": "",
-   "warms": []
+   "warms": [],
+   "react": {
+    "hostile": "Whoa. What’s your problem?",
+    "sharp": "Okay, why are you so angry?",
+    "raised": "You don’t have to shout.",
+    "rushed": "Wow, slow down.",
+    "refuse": "Yeah, no. Not if you talk to me like that.",
+    "sorry": "It’s fine. Thanks.",
+    "away": "Hello? Are you even listening?",
+    "tense": "Why are you looking at me like that?",
+    "smile_distress": "What’s funny?",
+    "unsettled": "You look kind of worried. Is that bad?"
+   }
   },
   "th": {
    "emp": "Okay, they’re not judging me. That helps.",
@@ -721,7 +757,19 @@
    "bye": "Fine. You said 30 minutes. I’m holding you to that.",
    "judge": "",
    "plan": "",
-   "warms": []
+   "warms": [],
+   "react": {
+    "hostile": "Don’t you dare talk to me like that.",
+    "sharp": "You’re angry? I’m the one who waited four hours!",
+    "raised": "Don’t shout at me!",
+    "rushed": "Don’t rush me. I’ve waited long enough for this.",
+    "refuse": "Get me somebody else. Now.",
+    "sorry": "…Fine. Okay. Let’s just help my son.",
+    "away": "Look at me when I’m talking to you.",
+    "tense": "Don’t make that face at me.",
+    "smile_distress": "You think this is funny?",
+    "unsettled": "What’s that look? What is it?"
+   }
   },
   "th": {
    "emp": "Finally someone who listens. I can stop shouting.",
@@ -870,7 +918,19 @@
     "Thank you. It’s been a lot lately.",
     "That helps, actually. Go on.",
     "Okay. I didn’t think anyone would ask."
-   ]
+   ],
+   "react": {
+    "hostile": "Excuse me? Please don’t speak to me like that.",
+    "sharp": "You sound angry. I only came to ask for help.",
+    "raised": "There’s no need to raise your voice.",
+    "rushed": "Sorry, could you slow down a little?",
+    "refuse": "I’m not going to answer while you talk to me like that.",
+    "sorry": "Okay. Thank you for saying that.",
+    "away": "Are you still with me?",
+    "tense": "You’re frowning. Did I say something wrong?",
+    "smile_distress": "Sorry, is this funny to you?",
+    "unsettled": "You look worried. Should I be?"
+   }
   },
   "th": {
    "emp": "They took me seriously. I can say a bit more.",

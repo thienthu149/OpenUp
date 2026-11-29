@@ -222,7 +222,7 @@ FEELS = {                               # feel: directions for anyone
 }
 MANNER = {                              # what is particular to one patient
     "klaus": {"early": ["dry"], "settled": ["wry"], "guarded": ["evasive", "dry"], "touched": ["wry"], "judged": ["gruff", "firm"]},
-    "weber": {"early": ["nervous"], "settled": ["anxious"], "serious": ["worried"], "open": ["nervous", "candid"]},
+    "weber": {"early": ["nervous"], "settled": ["anxious"], "serious": ["worried"], "open": ["nervous", "candid"], "judged": ["upset", "hesitant"]},
     "jonas": {"early": ["brisk"], "settled": ["casual"], "guarded": ["defensive", "casual"], "judged": ["annoyed", "defensive"]},
     "marco": {"early": ["agitated", "frustrated"], "settled": ["frustrated"], "guarded": ["curt", "firm"],
               "touched": ["calmer"], "open": ["calmer", "quietly"], "judged": ["angry", "firm"]},

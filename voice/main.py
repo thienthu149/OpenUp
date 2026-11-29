@@ -30,6 +30,7 @@ from typing import Any, AsyncIterator, Callable
 import numpy as np
 
 import cloud
+import tone
 from patient import VOICE_STYLES, Case, Patient, Turn, load_cases
 
 HERE = Path(__file__).resolve().parent
@@ -468,6 +469,8 @@ class Chunker:
 @dataclass
 class Reply:
     audio: np.ndarray | None = None          # None for typed input
+    sound: Any = None                        # how it was said, only measured with coaching on
+    tone: str = ""
     text: str = ""                           # what the student said
     t_voice: float = 0.0                     # when the student stopped speaking
     committed: asyncio.Event = field(default_factory=asyncio.Event)
@@ -497,6 +500,8 @@ class Engine:
         self.voices: dict[str, PiperTTS] = {}
         self.player: Player | None = None
         self.vad_worker: VADWorker | None = None
+        self.coach = False                     # the student agreed to have their tone noticed
+        self.tone = tone.Tone()
         self.budget: cloud.Budget | None = None
         self.eleven: cloud.ElevenLabs | None = None
         self.spec: Reply | None = None         # reply being prepared while the student may still be talking
@@ -588,6 +593,7 @@ class Engine:
         await self.stop_session(say_bye=False)
         self.set_pause(False)
         self.patient = Patient(case)
+        self.tone = tone.Tone()
         if self.budget:
             self.budget.new_session()                          # the per-consultation limits start again
         self.history = [{"role": "system", "content": self.patient.system_prompt(opening=True)}]
@@ -747,7 +753,10 @@ class Engine:
                     await r.committed.wait()
                     await asyncio.sleep(self.args.hold_ms / 1000)   # "and…" usually means more is coming
                     r.carry = False
-            turn = p.evaluate(r.text)
+            if self.coach and r.audio is not None:
+                r.sound = await asyncio.to_thread(tone.measure, r.audio, r.text)
+                r.tone = self.tone.label(r.sound)
+            turn = p.evaluate(r.text, r.tone)
             r.turn = turn
             user_msg = {"role": "user", "content": p.turn_message(turn)}
             mood = turn.voice
@@ -761,6 +770,10 @@ class Engine:
                 if use_llm:
                     chunker = Chunker(p.case.first)
                     first, spoke, blocked = True, False, False
+                    if turn.remark:                      # what the patient noticed comes from the case, not the model
+                        ch = Chunker(p.case.first)
+                        for s in ch.feed(turn.remark + " ") + ch.flush():
+                            synth_q.put_nowait(s)
 
                     def say(sentences: list[str]) -> None:
                         nonlocal spoke, blocked
@@ -779,7 +792,7 @@ class Engine:
                     say(chunker.flush())
                     if not spoke:                        # the whole reply was unusable: use the case's own words
                         ch = Chunker(p.case.first)
-                        for s in ch.feed(turn.scripted + " ") + ch.flush():
+                        for s in ch.feed(turn.answer + " ") + ch.flush():
                             synth_q.put_nowait(s)
                 else:
                     r.m["llm_first_ms"] = 0.0
@@ -817,11 +830,16 @@ class Engine:
         self.carry_audio = None
         self.reply = r
         self.patient.apply(r.turn)
+        if self.coach:
+            self.tone.learn(r.sound, r.tone)
         self.history.append(user_msg)
         print(f"\n  You: {r.text}", flush=True)
         self.send({"type": "user", "text": r.text})
         self.send({"type": "state", **self.patient.state_dict(), "delta": r.turn.delta,
-                   "revealed": [f.id for f in r.turn.revealed], "notes": r.turn.notes})
+                   "revealed": [f.id for f in r.turn.revealed], "notes": r.turn.notes,
+                   "manner": r.turn.manner})
+        if r.turn.manner:
+            print(f"  (came across as: {r.turn.manner})", flush=True)
         self.status("thinking")
         for audio, tag in r.pending:
             self._out(r, audio, tag)
@@ -929,6 +947,10 @@ class Engine:
                     if self.patient.cue(str(msg.get("kind"))):
                         self.send({"type": "trust", "trust": self.patient.trust})
                         print(f"  (the patient noticed: {msg.get('kind')}, trust {self.patient.trust})", flush=True)
+                elif t == "coach":
+                    self.coach = bool(msg.get("on"))
+                    if not self.coach:
+                        self.tone = tone.Tone()          # forget what was learned
                 elif t == "interrupt":
                     self.interrupt()
                 elif t == "pause":

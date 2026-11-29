@@ -34,6 +34,33 @@ CUES = {
     "composed": (3, "They seem calm and interested. That helps."),
 }
 
+# rude or aggressive words
+HOSTILE = re.compile(
+    r"\b(shut up|hurry up|just answer|answer me|stop (wasting|whining|complaining|moaning|lying)|wast(e|ing) my time|"
+    r"(don['’]?t|do not) have (the )?time for (this|you)|what the hell|are you (deaf|stupid)|i (really )?don['’]?t care|"
+    r"you['’]?re (lying|pathetic|ridiculous|an? idiot|being (ridiculous|difficult|dramatic))|idiot|moron|pathetic|"
+    r"for (god|christ|heaven)['’]?s sake|damn it|get (on with it|to the point)|(i['’]?m|i am) (sick of|fed up|losing my patience)|"
+    r"fuck\w*|bullshit)\b", re.I)
+SORRY = re.compile(r"\b(sorry|apologi[sz]e|apologies)\b", re.I)
+
+# how the student came across: (trust change, inner reaction). Tone is only judged when coaching is on.
+MANNER = {
+    "hostile": (-18, "They were aggressive with me."),
+    "sharp": (-12, "They sound angry with me."),
+    "raised": (-8, "They raised their voice at me."),
+    "rushed": (-3, "They are rushing me."),
+}
+# observations from the camera or microphone stay out of the language model's prompt
+SENSED = {note for _, note in CUES.values()} | {note for k, (_, note) in MANNER.items() if k != "hostile"}
+REACT = {
+    "hostile": "Please don't speak to me like that.", "sharp": "You sound angry. Did I say something wrong?",
+    "raised": "There's no need to raise your voice.", "rushed": "Sorry, could you slow down a little?",
+    "refuse": "I'm not answering while you talk to me like that.", "sorry": "Okay. Thank you for apologising.",
+    "away": "Are you listening?", "tense": "You're frowning. Is something wrong?",
+    "smile_distress": "I don't find this funny.", "unsettled": "You look worried. Should I be?",
+}
+REMARK_GAP = 3              # turns before the same thing is mentioned again
+
 INTRO = re.compile(r"my name is|i['’]?m (dr|doctor|sam|one of|a (medical )?student)|i am (dr|doctor|a (medical )?student)|nice to meet|is it (ok|okay|alright) if|may i ask|^\s*(hi|hello|good (morning|afternoon|evening))\b", re.I)
 
 PLAN = re.compile(r"\b(we|i)(['’]ll| will|['’]re going to|['’]m going to| am going to| are going to)\b|get back to you|"
@@ -174,16 +201,20 @@ class Turn:
 
     voice: str = "neutral"     # how this reply should sound, see voice_style()
     cue_seen: int = 0          # trust from visible cues already included in `trust`
+    manner: str = ""           # hostile | sharp | raised | rushed, how the student came across
+    remark: str = ""           # what the patient says about it, before the answer
+    remark_kind: str = ""
+    calmed: bool = False       # an apology after hostility
 
     @property
     def exact(self) -> bool:
         """A purely guarded answer or a hello: say the case's words, so the model can't invent anything."""
-        return self.kind in ("hello", "unsure") or (self.kind == "facts" and bool(self.hold) and not self.share)
+        return self.kind in ("hello", "unsure", "react") or (self.kind == "facts" and bool(self.hold) and not self.share)
 
     @property
     def feel(self) -> str:
         """What just happened, for the voice: finer than `voice`, and it changes as the conversation does."""
-        if self.judge:
+        if self.judge or self.manner in ("hostile", "sharp", "raised"):
             return "judged"
         if self.jargon:
             return "confused"
@@ -204,6 +235,10 @@ class Turn:
     @property
     def scripted(self) -> str:
         """The deterministic reply, used in scripted mode and as a reference."""
+        return f"{self.remark} {self.answer}".strip()
+
+    @property
+    def answer(self) -> str:
         if self.kind != "facts":
             return self.line
         return " ".join([f.says for f in self.share] + [f.hides or "" for f in self.hold]).strip()
@@ -244,12 +279,18 @@ class Patient:
         self.turns = 0
         self.cue_total = 0
         self.cue_notes: list[str] = []
+        self.noticed: list[str] = []            # camera cues not mentioned yet
+        self.remarked: dict[str, int] = {}      # kind: turn it was last mentioned
+        self.hostility = 0
 
     @property
     def mood(self) -> str:
         return "guarded" if self.trust < 30 else "neutral" if self.trust < 60 else "open"
 
-    def evaluate(self, text: str) -> Turn:
+    def _may_remark(self, kind: str) -> bool:
+        return self.turns - self.remarked.get(kind, -99) >= REMARK_GAP
+
+    def evaluate(self, text: str, tone: str = "") -> Turn:
         c, t = self.case, text.strip()
         notes: list[str] = []
         emp, opn = bool(EMP.search(t)), bool(OPEN.search(t))
@@ -266,14 +307,32 @@ class Patient:
             d += 4
         if jar:
             d -= 8; notes.append(c.th["jar"])
+        manner = "hostile" if HOSTILE.search(t) else tone if tone in MANNER else ""
         if judge:
-            d -= 15; notes.append(c.th["judge"])
+            notes.append(c.th["judge"])
+            if manner != "hostile":
+                d -= 15
+        if manner:
+            d += MANNER[manner][0]; notes.append(MANNER[manner][1])
+        react = {**REACT, **(c.lines.get("react") or {})}
+        attack = manner in ("hostile", "sharp")
+        calmed = bool(self.hostility and not attack and SORRY.search(t))
+        remark_kind = ""
+        if manner and (manner == "hostile" or self._may_remark(manner)):
+            remark_kind = manner
+        elif calmed:
+            remark_kind = "sorry"
+        elif not manner:
+            remark_kind = next((k for k in ("smile_distress", "away", "tense", "unsettled")
+                                if k in self.noticed and self._may_remark(k)), "")
         trust = max(0, min(100, self.trust + d))
         notes += self.cue_notes
         st = dict(self.states)
         share: list[Fact] = []; repeat: list[Fact] = []; hold: list[Fact] = []; revealed: list[Fact] = []
         kind, line = "facts", ""
-        if jar:
+        if attack and self.hostility:             # it happened before: no more answers until they change their tone
+            kind, line, remark_kind = "react", react["refuse"], ""
+        elif jar:
             kind, line = "jargon", c.lines["jargon"]
         else:
             hits = [f for f in c.facts if f.asked_by(t, st)]
@@ -323,10 +382,15 @@ class Patient:
                     kind, line = "warm", warms[self.turns % len(warms)]
                 else:
                     kind, line = "none", fall[self.turns % len(fall)]
+        remark = react.get(remark_kind, "")
+        if remark and kind in ("none", "warm", "unsure", "hello") and remark_kind in (*MANNER, "sorry"):
+            if not (kind == "hello" and INTRO.search(t)):     # nothing to answer: the reaction is the reply
+                kind, line, remark = "react", remark, ""
         return Turn(text=t, delta=d, trust=trust, emp=emp, jargon=jar, judge=judge, open=opn,
                     closed=not opn and bool(CLOSED.search(t)), share=share, repeat=repeat, hold=hold, kind=kind,
                     line=line, notes=[n for n in notes if n], states=st, revealed=revealed,
-                    voice=voice_style(c, trust, jar, judge, emp, hold, share), cue_seen=self.cue_total)
+                    voice=voice_style(c, trust, jar, judge or attack or manner == "raised", emp, hold, share), cue_seen=self.cue_total,
+                    manner=manner, remark=remark, remark_kind=remark_kind, calmed=calmed)
 
     def grounded(self, sentence: str, turn: Turn) -> bool:
         """False if a model-written sentence says something medical, or a number or time, that the case has not
@@ -345,6 +409,10 @@ class Patient:
         # a cue may have arrived while this reply was being prepared: don't lose it
         self.trust, self.states = max(0, min(100, turn.trust + self.cue_total - turn.cue_seen)), turn.states
         self.cue_notes = [n for n in self.cue_notes if n not in turn.notes]
+        if turn.remark_kind:
+            self.remarked[turn.remark_kind] = self.turns
+        self.noticed.clear()                      # too late to mention on a later turn
+        self.hostility = 0 if turn.calmed else self.hostility + (turn.manner in ("hostile", "sharp"))
         self.turns += 1
 
     def cue(self, kind: str) -> int:
@@ -357,6 +425,8 @@ class Patient:
         self.cue_total += self.trust - before
         if note not in self.cue_notes:
             self.cue_notes.append(note)
+        if kind not in self.noticed:
+            self.noticed.append(kind)
         return self.trust - before
 
     # ---------- prompts ----------
@@ -389,8 +459,11 @@ What you are allowed to say:
         c = self.case
         mood = mood or ("guarded" if turn.trust < 30 else "neutral" if turn.trust < 60 else "open")
         parts = [f"You feel {mood} towards the doctor."]
-        if turn.notes:
-            parts.append("Inside you think: " + " ".join(turn.notes))
+        thoughts = [n for n in turn.notes if n not in SENSED]
+        if thoughts:
+            parts.append("Inside you think: " + " ".join(thoughts))
+        if turn.remark:
+            parts.append(f'You have just said: "{turn.remark}" Carry on from there and do not repeat it.')
         for f in turn.share:
             again = " You already told them this; say the same thing again." if f in turn.repeat else ""
             parts.append(f'TELL them ({f.topic.lower()}): "{f.says}"{again}')
