@@ -1,0 +1,811 @@
+[
+ {
+  "id": "klaus",
+  "name": "Klaus Brenner",
+  "first": "Klaus",
+  "age": 58,
+  "job": "Truck driver",
+  "trait": "Dry humour, plays everything down",
+  "start": 30,
+  "reassure": false,
+  "referral": "Klaus, 58, truck driver. Came in with his wife. Says he is \"just tired\".",
+  "diagnosis": "New-onset exertional angina. Treat as possible acute coronary syndrome until ruled out.",
+  "voice": {
+   "pitch": 0.75
+  },
+  "tts": {
+   "voice": "en_GB-northern_english_male-medium",
+   "speed": 1
+  },
+  "jargon": "",
+  "judge": "",
+  "lines": {
+   "open": "Evening, doc. Honestly, it’s probably nothing. My wife made me come.",
+   "hello": "Klaus. Go ahead, fire away.",
+   "warm": "Appreciate that. Go on then, ask away.",
+   "jargon": "Angi-what? I drive trucks, doc. Normal words, please.",
+   "fall": [
+    "Hm. Not sure what you’re getting at.",
+    "Sorry, you lost me there.",
+    "Can’t say I’ve thought about it."
+   ],
+   "bye": "Right. Can I go back to work now?"
+  },
+  "th": {
+   "emp": "That was decent of them. I relaxed a bit.",
+   "jar": "Fancy words. I switched off.",
+   "judge": "Here comes a lecture. I’ll keep the rest to myself."
+  },
+  "facts": [
+   {
+    "id": "onset",
+    "topic": "started on tuesday",
+    "label": "Started on Tuesday",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "when did|since when|how long have|start|began|first notice",
+    "says": "Since Tuesday. Hoped it would sort itself out.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "trigger",
+    "topic": "comes on with effort",
+    "label": "Comes on with effort",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "stair|effort|exert|walk|(on|when you|during) exercis|trigger|worse|more about|describe|what is it like|feel like",
+    "says": "Mostly on the stairs at the depot. Like a fist in here. Sitting in the cab it’s fine.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "relief",
+    "topic": "eases with rest",
+    "label": "Eases with rest",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "\\brest\\b|go away|how long does|how long.{0,20}last|does it last|\\blasts?\\b(?! (night|week|month|year|time))|minutes|relieve|better",
+    "says": "Couple of minutes. I stand still, pretend to check my phone, and it goes.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "radiation",
+    "topic": "where the pain spreads",
+    "label": "Spreads to left arm",
+    "sec": "hpc",
+    "req": 15,
+    "kw": "spread|radiat|\\barm\\b|jaw|neck|anywhere else|move",
+    "says": "Sometimes into my left arm. I blame the steering wheel.",
+    "hides": "It stays put, mostly.",
+    "red": true
+   },
+   {
+    "id": "assoc",
+    "topic": "the other symptoms",
+    "label": "Sweating, short of breath",
+    "sec": "hpc",
+    "req": 35,
+    "kw": "sweat|breath|nause|sick|dizz|faint|other symptom",
+    "says": "I get a bit sweaty and out of puff. I’m 58, that’s normal, isn’t it?",
+    "hides": "No. Well. Nothing worth mentioning.",
+    "red": true
+   },
+   {
+    "id": "pmh",
+    "topic": "my past health",
+    "label": "High blood pressure",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|operation|hospital|condition|diagnosed)",
+    "says": "Blood pressure, they said. Two years ago. Otherwise fit as a fiddle.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "meds",
+    "topic": "my tablets",
+    "label": "BP tablets, not taken",
+    "sec": "dh",
+    "req": 40,
+    "kw": "medication|medicine|tablet|pill|drug|take anything|prescri",
+    "says": "Blood-pressure tablets. I forget them more than I take them, to be honest.",
+    "hides": "Nothing special.",
+    "red": false
+   },
+   {
+    "id": "allergy",
+    "topic": "allergies",
+    "label": "Allergies",
+    "sec": "dh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Not that I know of.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "family",
+    "topic": "my family history",
+    "label": "Father had heart attack",
+    "sec": "fh",
+    "req": 20,
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad|brothers?|sisters?|relatives?)\\b|\\brun in\\b",
+    "says": "My dad had a heart attack at 60. Didn’t stop him complaining for another twenty years.",
+    "hides": "Everyone’s got something, haven’t they?",
+    "red": true
+   },
+   {
+    "id": "smoking",
+    "topic": "smoking",
+    "label": "Smoker",
+    "sec": "sh",
+    "req": 50,
+    "kw": "smok|cigar|tobacco|vape",
+    "says": "Twenty a day, for thirty years. I’m very good at it.",
+    "hides": "Now and then.",
+    "red": false
+   },
+   {
+    "id": "alcohol",
+    "topic": "my drinking",
+    "label": "Alcohol",
+    "sec": "sh",
+    "req": 20,
+    "kw": "alcohol|drink|beer|wine",
+    "says": "Couple of beers most nights. More at the weekend.",
+    "hides": "A beer or two, like everyone.",
+    "red": false
+   },
+   {
+    "id": "social",
+    "topic": "work and home",
+    "label": "Work and home",
+    "sec": "sh",
+    "req": 0,
+    "kw": "work|job|live|home|wife|husband|typical day",
+    "says": "Long-haul trucks. My wife Petra runs the house, and apparently me too.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ros",
+    "topic": "other systems",
+    "label": "Other systems",
+    "sec": "ros",
+    "req": 0,
+    "kw": "cough|fever|weight|appetite|sleep|bowel|urine|headache|anything else",
+    "says": "Nothing else, really. Sleeping badly, that’s all.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ice",
+    "topic": "what really worries me",
+    "label": "Fears it is the heart",
+    "sec": "ice",
+    "req": 30,
+    "kw": "worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind",
+    "says": "If I’m honest… my dad. That’s what I keep thinking about.",
+    "hides": "Worried? I’m worried about missing my Thursday route.",
+    "red": false
+   },
+   {
+    "id": "site",
+    "topic": "middle of the chest",
+    "label": "Middle of the chest",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "where (exactly|is|does it hurt|do you feel)|point to|show me where|which part of|where.{0,20}(pain|tight|chest|hurt)",
+    "says": "Middle of the chest. Right here, behind the bone.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "severity",
+    "topic": "how bad it is",
+    "label": "How bad it is",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "how bad|out of (ten|10)|\\bscale\\b|how severe|severity|how painful|rate (it|the)",
+    "says": "Five out of ten, maybe. I’ve had worse hangovers.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "surgery",
+    "topic": "no operations",
+    "label": "No operations",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "surger|operat",
+    "says": "No operations. Never been under the knife.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "complaint",
+    "topic": "chest tightness",
+    "label": "Chest tightness",
+    "sec": "pc",
+    "req": 0,
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "says": "A tightness in my chest. Nothing dramatic.",
+    "hides": "",
+    "red": false
+   }
+  ]
+ },
+ {
+  "id": "weber",
+  "name": "Ingrid Weber",
+  "first": "Ingrid",
+  "age": 58,
+  "job": "Primary school teacher",
+  "trait": "Anxious, says a lot, hides what she is ashamed of",
+  "start": 25,
+  "reassure": true,
+  "referral": "Ingrid, 58, teacher. Came alone. Asked twice whether the doctor is \"a real one\".",
+  "diagnosis": "New-onset exertional angina. Treat as possible acute coronary syndrome until ruled out.",
+  "voice": {
+   "pitch": 1.15
+  },
+  "tts": {
+   "voice": "en_GB-jenny_dioco-medium",
+   "speed": 1.08
+  },
+  "jargon": "",
+  "judge": "",
+  "lines": {
+   "open": "Hello. Sorry. I’m a bit nervous. I’ve been reading things online.",
+   "hello": "Yes, of course. Ingrid. Sorry, yes.",
+   "warm": "Thank you. Sorry, I just get worked up.",
+   "jargon": "What does that mean? Is that serious? Please just tell me.",
+   "fall": [
+    "Sorry, I don’t understand. Is that important?",
+    "I don’t know. Should I know that?",
+    "I’m not sure. Sorry."
+   ],
+   "bye": "Thank you. Will someone call me about the results?"
+  },
+  "th": {
+   "emp": "They were kind. I could breathe again.",
+   "jar": "I didn’t understand that and it frightened me.",
+   "judge": "I felt ashamed. I won’t tell them anything else."
+  },
+  "facts": [
+   {
+    "id": "onset",
+    "topic": "started on tuesday",
+    "label": "Started on Tuesday",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "when did|since when|how long have|start|began|first notice",
+    "says": "Tuesday morning. I remember because I had playground duty.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "trigger",
+    "topic": "comes on with effort",
+    "label": "Comes on with effort",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "stair|effort|exert|walk|(on|when you|during) exercis|trigger|worse|more about|describe|what is it like|feel like",
+    "says": "When I climb the stairs to my classroom. It squeezes, here. I have to stop halfway.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "relief",
+    "topic": "eases with rest",
+    "label": "Eases with rest",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "\\brest\\b|go away|how long does|how long.{0,20}last|does it last|\\blasts?\\b(?! (night|week|month|year|time))|minutes|relieve|better",
+    "says": "A few minutes if I sit down. But every time I think: is this it?",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "radiation",
+    "topic": "where the pain spreads",
+    "label": "Spreads to left arm",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "spread|radiat|\\barm\\b|jaw|neck|anywhere else|move",
+    "says": "Into my left arm, sometimes. Is that bad? Please tell me if that’s bad.",
+    "hides": "",
+    "red": true
+   },
+   {
+    "id": "assoc",
+    "topic": "the other symptoms",
+    "label": "Sweating, short of breath",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "sweat|breath|nause|sick|dizz|faint|other symptom",
+    "says": "I get short of breath and clammy. I looked it up and now I can’t sleep.",
+    "hides": "",
+    "red": true
+   },
+   {
+    "id": "pmh",
+    "topic": "my past health",
+    "label": "High blood pressure",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|operation|hospital|condition|diagnosed)",
+    "says": "High blood pressure, two years ago. And a lot of headaches, but that’s the children.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "meds",
+    "topic": "my tablets",
+    "label": "BP tablets, not taken",
+    "sec": "dh",
+    "req": 40,
+    "kw": "medication|medicine|tablet|pill|drug|take anything|prescri",
+    "says": "I stopped my blood-pressure tablets two weeks ago. I read about side effects. Please don’t tell my GP.",
+    "hides": "Just my blood-pressure ones.",
+    "red": false
+   },
+   {
+    "id": "allergy",
+    "topic": "allergies",
+    "label": "Allergies",
+    "sec": "dh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Penicillin. I got a rash as a child.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "family",
+    "topic": "my family history",
+    "label": "Father had heart attack",
+    "sec": "fh",
+    "req": 0,
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad|brothers?|sisters?|relatives?)\\b|\\brun in\\b",
+    "says": "My father died of a heart attack. He was 61. I’m 58.",
+    "hides": "",
+    "red": true
+   },
+   {
+    "id": "smoking",
+    "topic": "smoking",
+    "label": "Smoker",
+    "sec": "sh",
+    "req": 50,
+    "kw": "smok|cigar|tobacco|vape",
+    "says": "Ten a day, behind the school gym. Nobody knows. Not even my husband.",
+    "hides": "I quit. Mostly.",
+    "red": false
+   },
+   {
+    "id": "alcohol",
+    "topic": "my drinking",
+    "label": "Alcohol",
+    "sec": "sh",
+    "req": 0,
+    "kw": "alcohol|drink|beer|wine",
+    "says": "A glass of wine on Fridays. Maybe two.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "social",
+    "topic": "work and home",
+    "label": "Work and home",
+    "sec": "sh",
+    "req": 0,
+    "kw": "work|job|live|home|wife|husband|typical day",
+    "says": "I teach year three. Twenty-six children. And a husband who thinks I’m being dramatic.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ros",
+    "topic": "other systems",
+    "label": "Other systems",
+    "sec": "ros",
+    "req": 0,
+    "kw": "cough|fever|weight|appetite|sleep|bowel|urine|headache|anything else",
+    "says": "I don’t sleep. Since Tuesday I check my pulse at night.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ice",
+    "topic": "what really worries me",
+    "label": "Fears it is the heart",
+    "sec": "ice",
+    "req": 0,
+    "kw": "worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind",
+    "says": "That it’s my heart. Like my father. It’s all I think about.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "site",
+    "topic": "middle of the chest",
+    "label": "Middle of the chest",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "where (exactly|is|does it hurt|do you feel)|point to|show me where|which part of|where.{0,20}(pain|tight|chest|hurt)",
+    "says": "Here, in the middle. It feels like it fills my whole chest.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "severity",
+    "topic": "how bad it is",
+    "label": "How bad it is",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "how bad|out of (ten|10)|\\bscale\\b|how severe|severity|how painful|rate (it|the)",
+    "says": "Seven, maybe. It feels worse because I panic.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "surgery",
+    "topic": "no operations",
+    "label": "No operations",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "surger|operat",
+    "says": "No, I’ve never had an operation.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "complaint",
+    "topic": "chest tightness",
+    "label": "Chest tightness",
+    "sec": "pc",
+    "req": 0,
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "says": "It’s my chest. It goes tight, and it scares me.",
+    "hides": "",
+    "red": false
+   }
+  ]
+ },
+ {
+  "id": "jonas",
+  "name": "Jonas Keller",
+  "first": "Jonas",
+  "age": 24,
+  "job": "Engineering student",
+  "trait": "Casual, in a hurry, defensive about “steroids”",
+  "start": 35,
+  "reassure": false,
+  "referral": "Jonas, 24, student. Booked as “needs a new inhaler”. Has a lecture at 2 pm.",
+  "diagnosis": "Poorly controlled asthma: preventer stopped, high reliever use, night symptoms, a past intensive-care admission.",
+  "voice": {
+   "pitch": 1
+  },
+  "tts": {
+   "voice": "en_GB-alan-medium",
+   "speed": 1.06
+  },
+  "jargon": "bronchospas|exacerbat|atop|corticoster|beta.?agon|spirometr|\\bICS\\b|\\bSABA\\b",
+  "judge": "",
+  "lines": {
+   "open": "Hey. Sorry, I’ve got a lecture at 2. I basically just need a new inhaler.",
+   "hello": "Jonas. Sure, go ahead.",
+   "warm": "Okay. Thanks, yeah.",
+   "jargon": "Broncho-what? Sorry, I study engineering, not medicine.",
+   "fall": [
+    "Not sure, to be honest.",
+    "Hm, never thought about it.",
+    "Is that important for the inhaler?"
+   ],
+   "bye": "Cool. Can I still get the inhaler today?"
+  },
+  "th": {
+   "emp": "Okay, they’re not judging me. That helps.",
+   "jar": "They lost me. I just nodded.",
+   "judge": "Great, a lecture. Not telling them about the vaping now."
+  },
+  "facts": [
+   {
+    "id": "onset",
+    "topic": "worse for three weeks",
+    "label": "Worse for three weeks",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "when did|since when|how long have|start|began|getting worse",
+    "says": "Got worse about three weeks ago. Since I started staying at my girlfriend’s.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "reliever",
+    "topic": "reliever 5–6 times a day",
+    "label": "Reliever 5–6 times a day",
+    "sec": "hpc",
+    "req": 25,
+    "kw": "how often|how many times|blue inhaler|reliever|puff|use it|^(?!.*brown).*\\boften\\b.{0,30}inhaler",
+    "says": "Five, six times a day lately. It’s nearly empty, that’s why I’m here.",
+    "hides": "A couple of times, I guess.",
+    "red": true
+   },
+   {
+    "id": "night",
+    "topic": "wakes most nights",
+    "label": "Wakes most nights",
+    "sec": "hpc",
+    "req": 15,
+    "kw": "night|sleep|wake",
+    "says": "Most nights, around 3 am. Coughing, tight chest. I sit up until it passes.",
+    "hides": "Sometimes, maybe.",
+    "red": true
+   },
+   {
+    "id": "trigger",
+    "topic": "cat, cold air, exercise",
+    "label": "Cat, cold air, exercise",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "trigger|worse|bring it on|\\bcat\\b|pet|animal|cold|exercis",
+    "says": "Cold air, running for the tram, and my girlfriend’s cat, I think.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "limits",
+    "topic": "stopped playing football",
+    "label": "Stopped playing football",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "activit|sport|stop you|daily life|limit|football|affect",
+    "says": "I had to stop five-a-side football. I couldn’t finish a game.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "pmh",
+    "topic": "my past health",
+    "label": "Intensive care at 16",
+    "sec": "pmh",
+    "req": 30,
+    "kw": "^(?!.*\\bfamily\\b).*(past|before|history|illness|hospital|intensive|admitted|condition|ever been)",
+    "says": "Asthma since I was a kid. I was in intensive care once, when I was 16.",
+    "hides": "Just asthma, since I was a kid.",
+    "red": true
+   },
+   {
+    "id": "meds",
+    "topic": "my tablets",
+    "label": "Stopped preventer",
+    "sec": "dh",
+    "req": 40,
+    "kw": "medication|medicine|which inhalers|inhalers do you|brown|preventer|take anything|prescri|tablet",
+    "says": "Honestly? I stopped the brown one months ago. It’s a steroid, right? I don’t want that stuff.",
+    "hides": "The blue one and the brown one.",
+    "red": false
+   },
+   {
+    "id": "allergy",
+    "topic": "hay fever, cats",
+    "label": "Hay fever, cats",
+    "sec": "dh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Hay fever. And cats, apparently.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "family",
+    "topic": "my family history",
+    "label": "Mum has asthma",
+    "sec": "fh",
+    "req": 0,
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad)\\b|\\brun in\\b",
+    "says": "My mum has asthma. Dad has hay fever.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "smoking",
+    "topic": "smoking",
+    "label": "Vapes, shisha",
+    "sec": "sh",
+    "req": 50,
+    "kw": "smok|cigar|tobacco|vape|shisha",
+    "says": "Not cigarettes. I vape at parties. And shisha with friends, maybe twice a week.",
+    "hides": "I don’t smoke.",
+    "red": false
+   },
+   {
+    "id": "social",
+    "topic": "student, exams soon",
+    "label": "Student, exams soon",
+    "sec": "sh",
+    "req": 0,
+    "kw": "^(?!.*\\b(pets?|animals?|cats?|dogs?)\\b).*(work|job|studying|your studies|exams?|course|live|home|girlfriend|typical day)",
+    "says": "Third year mechanical engineering. Exams in two weeks. I’m half at my flat, half at my girlfriend’s.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ros",
+    "topic": "night cough, no fever",
+    "label": "Night cough, no fever",
+    "sec": "ros",
+    "req": 0,
+    "kw": "cough|fever|weight|appetite|chest pain|anything else",
+    "says": "No fever. Just the cough, mostly at night.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "ice",
+    "topic": "what really worries me",
+    "label": "Fears intensive care again",
+    "sec": "ice",
+    "req": 35,
+    "kw": "worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind",
+    "says": "I’m scared I’ll end up in intensive care again. Right before exams. That was terrifying.",
+    "hides": "I just need a new blue inhaler, honestly.",
+    "red": false
+   },
+   {
+    "id": "complaint",
+    "topic": "breathing worse",
+    "label": "Breathing worse",
+    "sec": "pc",
+    "req": 0,
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "says": "My breathing’s been rubbish. I’m using my blue inhaler loads.",
+    "hides": "",
+    "red": false
+   }
+  ]
+ },
+ {
+  "id": "marco",
+  "name": "Marco Rossi",
+  "first": "Marco",
+  "age": 41,
+  "job": "Bus mechanic",
+  "trait": "Angry after a 4-hour wait, scared underneath",
+  "start": 12,
+  "reassure": false,
+  "referral": "Mr Rossi, 41, father of Luca (7, wrist injury). Waited 4 hours. Shouting at reception.",
+  "diagnosis": "De-escalation. Under the anger: fear of a missed fracture (it happened before) and guilt about not watching Luca.",
+  "voice": {
+   "pitch": 0.7
+  },
+  "tts": {
+   "voice": "en_GB-northern_english_male-medium",
+   "speed": 1.12
+  },
+  "jargon": "triage categor|analges|fracture|non.?accidental|radiograph|immobili",
+  "judge": "calm down|don'?t shout|lower your voice|security|be patient|everyone has to wait",
+  "lines": {
+   "open": "Finally! Are you a doctor? Four hours. FOUR HOURS. Nobody tells us anything!",
+   "hello": "Marco. Rossi. Yes, sit, whatever. Just help him.",
+   "warm": "Okay. …Okay. Thank you for saying that.",
+   "jargon": "Don’t give me hospital words. Is his arm broken or not?",
+   "fall": [
+    "That’s not an answer.",
+    "I don’t care about that right now.",
+    "What does that have to do with my son?"
+   ],
+   "bye": "Fine. You said 30 minutes. I’m holding you to that."
+  },
+  "th": {
+   "emp": "Finally someone who listens. I can stop shouting.",
+   "jar": "More excuses in fancy words.",
+   "judge": "“Calm down”? Now I’m really angry."
+  },
+  "facts": [
+   {
+    "id": "injury",
+    "topic": "fell, swollen wrist",
+    "label": "Fell, swollen wrist",
+    "sec": "story",
+    "req": 15,
+    "kw": "\\barm\\b|wrist|hurt|injur|fell|\\bfall\\b|happened to",
+    "says": "He fell off the climbing frame at the playground. Landed on his hand. His wrist is swollen and he won’t move it.",
+    "hides": "He hurt his arm. Isn’t that obvious?",
+    "red": false
+   },
+   {
+    "id": "pain",
+    "topic": "no pain relief yet",
+    "label": "No pain relief yet",
+    "sec": "story",
+    "req": 0,
+    "kw": "painkiller|anything for|had anything|comfortable|how is he|medicine",
+    "says": "Nobody has given him anything! He’s crying on and off.",
+    "hides": "",
+    "red": true
+   },
+   {
+    "id": "wait",
+    "topic": "no update in 4 hours",
+    "label": "No update in 4 hours",
+    "sec": "story",
+    "req": 0,
+    "kw": "wait|how long|updat|been told|anyone (told|spoken)",
+    "says": "We got here at 2. The nurse looked at him for one minute. Since then, nothing. No update, nothing.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "previous",
+    "topic": "missed fracture last year",
+    "label": "Missed fracture last year",
+    "sec": "story",
+    "req": 25,
+    "kw": "before|last time|previous|experience|trust",
+    "says": "Last year they sent us home with his ankle and it turned out to be broken. So no, I don’t trust you people.",
+    "hides": "Don’t get me started on this place.",
+    "red": true
+   },
+   {
+    "id": "mother",
+    "topic": "mother on night shift",
+    "label": "Mother on night shift",
+    "sec": "story",
+    "req": 0,
+    "kw": "wife|mother|\\bmum\\b|anyone else|alone|partner|family",
+    "says": "His mum is on a night shift. She keeps texting me and I have nothing to tell her.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "work",
+    "topic": "missing his shift",
+    "label": "Missing his shift",
+    "sec": "concern",
+    "req": 20,
+    "kw": "work|job|shift|time off|boss|money",
+    "says": "I’m missing my shift for this. If I lose another one, my boss will kill me.",
+    "hides": "I have things to do, okay?",
+    "red": false
+   },
+   {
+    "id": "fear",
+    "topic": "fears another missed fracture",
+    "label": "Fears another missed fracture",
+    "sec": "concern",
+    "req": 40,
+    "kw": "worr|concern|afraid|scared|expect|hoping|most important|on your mind",
+    "says": "That it’s broken and they miss it again. That he’ll have problems with that hand for life.",
+    "hides": "I’m worried this place is useless!",
+    "red": false
+   },
+   {
+    "id": "guilt",
+    "topic": "feels guilty",
+    "label": "Feels guilty",
+    "sec": "concern",
+    "req": 55,
+    "kw": "fault|blame|hard for you|how are you (feeling|doing|coping)|must be hard|yourself|watching",
+    "says": "…I was on my phone. I wasn’t watching him. If it’s broken, that’s on me.",
+    "hides": "I’m fine. This isn’t about me.",
+    "red": true
+   },
+   {
+    "id": "complaint",
+    "topic": "angry about the wait",
+    "label": "Angry about the wait",
+    "sec": "emotion",
+    "req": 0,
+    "kw": "going on|what happened|how can i help|matter|wrong|today|tell me",
+    "says": "Four hours! My son is in pain and nobody has even looked at him properly.",
+    "hides": "",
+    "red": false
+   }
+  ]
+ }
+]

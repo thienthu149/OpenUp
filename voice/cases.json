@@ -1,0 +1,637 @@
+[
+ {
+  "id": "klaus",
+  "name": "Klaus Brenner",
+  "first": "Klaus",
+  "age": 58,
+  "job": "Long-haul truck driver",
+  "trait": "Dry humour. Plays everything down.",
+  "hue": "#e0a24a",
+  "features": [
+   "moustache"
+  ],
+  "voice": {
+   "pitch": 0.8,
+   "rate": 1
+  },
+  "start": 30,
+  "area": "Cardiology",
+  "tts": {
+   "voice": "en_GB-northern_english_male-medium",
+   "speed": 1
+  },
+  "referral": "Booked by his wife. Says he is “just a bit tired lately”.",
+  "diagnosis": "Stable angina; acute coronary syndrome must be ruled out",
+  "dx": "angina|acs|coronary|cardiac|heart|myocard|infarct|isch",
+  "plans": [
+   {
+    "t": "ECG and troponin today",
+    "ok": 2,
+    "fb": "Right call: rule out a heart attack today."
+   },
+   {
+    "t": "Exercise test next week",
+    "ok": 1,
+    "fb": "Useful later, but with red flags he needs an ECG today."
+   },
+   {
+    "t": "Send home, review in two weeks",
+    "ok": 0,
+    "fb": "Too risky: chest tightness on exertion with red flags needs an ECG today."
+   }
+  ],
+  "lines": {
+   "open": "Evening, doc. Don’t worry, I won’t keep you long.",
+   "warm": "Appreciate that. Go on then, ask away.",
+   "jargon": "Angi-what? I drive trucks, doc. Normal words, please.",
+   "fall": [
+    "Hm. Not sure what you’re getting at.",
+    "Sorry, you lost me there.",
+    "Can’t say I’ve thought about it."
+   ],
+   "deflect": "Let’s not make a fuss about that.",
+   "bye": "Right. Can I get back to work now?"
+  },
+  "th": {
+   "emp": "That was decent of them. I relaxed a bit.",
+   "jar": "Fancy words. I switched off.",
+   "judge": "Here comes the lecture. I’ll keep the rest to myself."
+  },
+  "suggest": [
+   "What brings you in today?",
+   "Is there anything else going on?",
+   "Can you tell me more about the tightness?",
+   "When did it start?",
+   "Does it spread anywhere?",
+   "Any sweating or feeling short of breath?",
+   "Thanks for coming in. I know it’s hard to make time.",
+   "Do you take any medication?",
+   "Do you smoke?",
+   "Lots of drivers smoke to stay awake. Roughly how many a day?",
+   "Does heart trouble run in your family?",
+   "What worries you most about it?",
+   "Any exertional angina or dyspnoea?"
+  ],
+  "facts": [
+   {
+    "id": "complaint",
+    "topic": "Reason for visit",
+    "label": "Feeling tired lately",
+    "sec": "pc",
+    "req": 0,
+    "kw": "brings? you|today|what['’]?s (wrong|up|going on|the matter)|what is (wrong|going on)|help you|problem|what happened|how are you|how can i|reason for",
+    "says": "Just a bit tired lately. Nothing dramatic."
+   },
+   {
+    "id": "chest",
+    "topic": "Chest",
+    "label": "Chest tightness",
+    "sec": "pc",
+    "req": 0,
+    "kw": "chest|tight|pain|ache",
+    "follow": {
+     "after": "complaint",
+     "kw": "tell me more|anything else|\\belse\\b|what do you mean|go on|explain|tired how|in what way|say more"
+    },
+    "says": "Well… my chest goes tight sometimes. Probably nothing."
+   },
+   {
+    "id": "onset",
+    "topic": "Onset",
+    "label": "Started on Tuesday",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "when did|since when|how long (have|has|ago)|start|began|begin|first notice",
+    "says": "Since Tuesday. Figured it’d sort itself out."
+   },
+   {
+    "id": "trigger",
+    "topic": "Trigger",
+    "label": "Comes on climbing stairs",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "stairs?|effort|exert|walk|exercis|worse|brings? it on|what makes|lift",
+    "follow": {
+     "after": "chest",
+     "kw": "more about|tell me more|describe|what['’]?s it like|what is it like|feel like|when does"
+    },
+    "says": "Mostly on the stairs at the depot. Sitting in the cab, it’s fine."
+   },
+   {
+    "id": "relief",
+    "topic": "Relief",
+    "label": "Settles with rest in a few minutes",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "how long does it last|it lasts?|go(es)? away|\\brest\\b|minutes|relieve|better|settle",
+    "says": "Couple of minutes. I stand still, pretend to check my phone, and it goes."
+   },
+   {
+    "id": "radiation",
+    "topic": "Radiation",
+    "label": "Spreads to the left arm",
+    "sec": "hpi",
+    "red": 1,
+    "req": 15,
+    "kw": "spread|radiat|\\barm\\b|jaw|neck|anywhere else|move",
+    "hides": "It stays put, mostly.",
+    "says": "Sometimes down my left arm. I blame the steering wheel."
+   },
+   {
+    "id": "assoc",
+    "topic": "Other symptoms",
+    "label": "Sweating and breathlessness",
+    "sec": "hpi",
+    "red": 1,
+    "req": 35,
+    "kw": "sweat|breath|nause|sick|dizz|faint|other symptom|clammy|puff",
+    "hides": "No. Well. Nothing worth mentioning.",
+    "says": "Bit sweaty, bit out of puff. I’m 58, that’s normal, isn’t it?"
+   },
+   {
+    "id": "meds",
+    "topic": "Medication",
+    "label": "Blood-pressure tablets, often forgotten",
+    "sec": "pmh",
+    "req": 40,
+    "kw": "medic|tablet|pill|drugs?\\b|take anything|prescri|blood.?pressure|\\bbp\\b",
+    "hides": "Nothing special.",
+    "says": "Blood-pressure tablets. I forget them more than I take them, to be honest."
+   },
+   {
+    "id": "allergy",
+    "topic": "Allergies",
+    "label": "No known allergies",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Not that I know of."
+   },
+   {
+    "id": "family",
+    "topic": "Family",
+    "label": "Father had a heart attack at 60",
+    "sec": "fh",
+    "red": 1,
+    "req": 20,
+    "kw": "family|father|mother|\\bdad\\b|\\bmum\\b|\\bmom\\b|parent|run in|brother|sister|relative",
+    "hides": "Everyone’s got something, haven’t they?",
+    "says": "My dad had a heart attack at 60."
+   },
+   {
+    "id": "smoking",
+    "topic": "Smoking",
+    "label": "20 a day for 30 years",
+    "sec": "sh",
+    "req": 50,
+    "kw": "smok|cigar|tobacco|vape",
+    "hides": "Now and then.",
+    "says": "Twenty a day. Thirty years. I’m very good at it."
+   },
+   {
+    "id": "alcohol",
+    "topic": "Alcohol",
+    "label": "A few beers most nights",
+    "sec": "sh",
+    "req": 20,
+    "kw": "alcohol|drink|beer|wine",
+    "hides": "A beer or two, like everyone.",
+    "says": "Couple of beers most nights. More at the weekend."
+   },
+   {
+    "id": "social",
+    "topic": "Work and home",
+    "label": "Long-haul truck driver, married",
+    "sec": "sh",
+    "req": 0,
+    "kw": "\\bwork|\\bjob\\b|\\blive\\b|at home|typical day|occupation|for a living",
+    "says": "Long-haul trucks. My wife Petra runs the house, and apparently me too."
+   },
+   {
+    "id": "ice",
+    "topic": "Concerns",
+    "label": "Afraid it is his heart, like his father",
+    "sec": "ice",
+    "req": 30,
+    "kw": "worr|concern|afraid|scared|fear|what do you think|think (it|this) (is|might|could)|expect|hoping|on your mind",
+    "hides": "Worried? Only about missing my Thursday route.",
+    "says": "If I’m honest… my dad. That’s what I keep thinking about."
+   }
+  ]
+ },
+ {
+  "id": "ingrid",
+  "name": "Ingrid Weber",
+  "first": "Ingrid",
+  "age": 46,
+  "job": "Primary school teacher",
+  "trait": "Anxious and chatty. Hides what she is ashamed of.",
+  "hue": "#9b7be0",
+  "features": [
+   "glasses"
+  ],
+  "voice": {
+   "pitch": 1.2,
+   "rate": 1.08
+  },
+  "start": 25,
+  "reassure": true,
+  "area": "Neurology",
+  "tts": {
+   "voice": "en_GB-jenny_dioco-medium",
+   "speed": 1.08
+  },
+  "referral": "Came alone. Asked twice whether the doctor is “a real one”.",
+  "diagnosis": "Medication-overuse headache on a background of tension-type headache",
+  "dx": "overuse|rebound|analgesic|painkiller|medication|tension",
+  "plans": [
+   {
+    "t": "Explain medication overuse, plan a painkiller break and a headache diary",
+    "ok": 2,
+    "fb": "Right: there are no red flags, so tackle the painkiller overuse."
+   },
+   {
+    "t": "Order an urgent brain scan",
+    "ok": 0,
+    "fb": "No red flags here. A scan won’t help and may feed her fear."
+   },
+   {
+    "t": "Prescribe a stronger painkiller",
+    "ok": 0,
+    "fb": "More painkillers would make a medication-overuse headache worse."
+   }
+  ],
+  "lines": {
+   "open": "Hello. Sorry, I’m a bit nervous. I’ve been reading things online.",
+   "warm": "Thank you. Sorry, I just get worked up.",
+   "jargon": "What does that mean? Is that serious? Please just tell me.",
+   "fall": [
+    "Sorry, I don’t understand. Is that important?",
+    "I don’t know. Should I know that?",
+    "I’m not sure. Sorry."
+   ],
+   "deflect": "Can we talk about something else?",
+   "bye": "Thank you. Will someone call me about the results?"
+  },
+  "th": {
+   "emp": "They were kind. I could breathe again.",
+   "jar": "I didn’t understand that and it frightened me.",
+   "judge": "I felt ashamed. I won’t tell them anything else.",
+   "reassure": "Someone finally said it will be okay."
+  },
+  "suggest": [
+   "What brings you in today?",
+   "That sounds really frightening. Take your time.",
+   "Can you describe the headache?",
+   "When did it start?",
+   "When is it at its worst?",
+   "Did it ever come on suddenly, like a thunderclap?",
+   "Any problems with your vision, weakness or speech?",
+   "Any fever or a stiff neck?",
+   "Have you been sick, or is it worse lying down?",
+   "How often do you take painkillers? Lots of people with headaches do.",
+   "How are things at work and at home?",
+   "How much coffee do you drink, and how are you sleeping?",
+   "What are you most worried it might be?",
+   "Any photophobia or analgesic use?"
+  ],
+  "facts": [
+   {
+    "id": "complaint",
+    "topic": "Reason for visit",
+    "label": "Headaches",
+    "sec": "pc",
+    "req": 0,
+    "kw": "brings? you|today|what['’]?s (wrong|up|going on|the matter)|what is (wrong|going on)|help you|problem|what happened|how are you|how can i|reason for",
+    "says": "It’s these headaches. Sorry, I know it’s probably nothing, but I can’t stop thinking about them."
+   },
+   {
+    "id": "onset",
+    "topic": "Onset",
+    "label": "Three months, now almost daily",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "when did|since when|how long (have|has|ago)|start|began|begin|first notice",
+    "says": "Since the start of term, so three months? Now it’s nearly every day."
+   },
+   {
+    "id": "character",
+    "topic": "Character",
+    "label": "Pressing band, both sides",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "describe|what['’]?s it like|what is it like|feel like|where (is|does)|which side|what kind|tell me (more|about)|more about|pressing|throbbing|stabbing",
+    "says": "Like a tight band round my head. Both sides. Pressing, not stabbing."
+   },
+   {
+    "id": "timing",
+    "topic": "Pattern",
+    "label": "Worst by the end of the school day",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "time of day|morning|evening|pattern|trigger|brings? it on|what makes|when (is|does) it|at its worst",
+    "says": "Worst by the end of the school day. Twenty-six children, you can imagine."
+   },
+   {
+    "id": "sudden",
+    "topic": "Sudden onset",
+    "label": "Never sudden or “worst ever”",
+    "sec": "hpi",
+    "red": 1,
+    "req": 0,
+    "kw": "sudden|thunder|explod|out of nowhere|worst (ever|headache|pain)|of your life|came on (quick|fast)",
+    "says": "No, it creeps up. Is sudden bad? Oh God, is sudden bad?"
+   },
+   {
+    "id": "neuro",
+    "topic": "Nerve symptoms",
+    "label": "No vision change, weakness or speech problems",
+    "sec": "hpi",
+    "red": 1,
+    "req": 0,
+    "kw": "vision|blurr|double|eyesight|weak|numb|tingl|speech|speak|slurr|confus|balance|dizz",
+    "says": "My eyes are fine. No numbness. I check every morning, actually."
+   },
+   {
+    "id": "fever",
+    "topic": "Signs of infection",
+    "label": "No fever, neck moves freely",
+    "sec": "hpi",
+    "red": 1,
+    "req": 0,
+    "kw": "fever|temperature|stiff|neck|rash|infection|shiver",
+    "says": "No fever. My neck’s tense, but I can move it fine."
+   },
+   {
+    "id": "vomit",
+    "topic": "Raised-pressure signs",
+    "label": "No vomiting, not worse lying down",
+    "sec": "hpi",
+    "red": 1,
+    "req": 0,
+    "kw": "vomit|\\bsick\\b|nause|queasy|lying down|lie down|bend|cough|strain",
+    "says": "A bit queasy sometimes, but I’ve never been sick. Lying down actually helps."
+   },
+   {
+    "id": "painkillers",
+    "topic": "Painkillers",
+    "label": "Ibuprofen or paracetamol about 20 days a month",
+    "sec": "pmh",
+    "req": 35,
+    "kw": "medic|tablet|pill|drugs?\\b|take anything|prescri|painkill|ibuprofen|paracetamol|aspirin|how often do you take",
+    "hides": "Just the odd paracetamol, like everyone.",
+    "says": "Honestly? Ibuprofen or paracetamol most days. Twenty days a month, maybe more. Please don’t think I’m an addict."
+   },
+   {
+    "id": "allergy",
+    "topic": "Allergies",
+    "label": "Penicillin (rash)",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Penicillin. I got a rash as a child."
+   },
+   {
+    "id": "family",
+    "topic": "Family",
+    "label": "Mother had migraines",
+    "sec": "fh",
+    "req": 0,
+    "kw": "family|father|mother|\\bdad\\b|\\bmum\\b|\\bmom\\b|parent|run in|brother|sister|relative",
+    "says": "My mother had migraines. She’d lie in the dark for days."
+   },
+   {
+    "id": "caffeine",
+    "topic": "Caffeine and sleep",
+    "label": "5–6 coffees a day, sleeping badly",
+    "sec": "sh",
+    "req": 15,
+    "kw": "coffee|caffeine|sleep|drink|alcohol|wine|\\btea\\b",
+    "hides": "A normal amount, I suppose.",
+    "says": "Five or six coffees, just to get through the day. And I sleep badly. I lie there thinking."
+   },
+   {
+    "id": "stress",
+    "topic": "Work and home",
+    "label": "Heavy stress at school and at home",
+    "sec": "sh",
+    "req": 25,
+    "kw": "stress|\\bwork|\\bjob\\b|home|husband|pressure|cop(e|ing)|mood|\\blow\\b|teach|school",
+    "hides": "Oh, it’s fine. Busy, like everyone.",
+    "says": "We’re two teachers short. My husband thinks I’m being dramatic. Some days I cry in the car."
+   },
+   {
+    "id": "ice",
+    "topic": "Concerns",
+    "label": "Afraid it is a brain tumour",
+    "sec": "ice",
+    "req": 30,
+    "kw": "worr|concern|afraid|scared|fear|what do you think|think (it|this) (is|might|could)|expect|hoping|on your mind",
+    "hides": "I just want to know it’s nothing.",
+    "says": "That it’s a tumour. A colleague’s husband had one. I’ve read everything. It’s all I think about."
+   }
+  ]
+ },
+ {
+  "id": "jonas",
+  "name": "Jonas Keller",
+  "first": "Jonas",
+  "age": 19,
+  "job": "Apprentice electrician",
+  "trait": "Polite but brief. Embarrassed. Says as little as possible.",
+  "hue": "#3fa7a0",
+  "features": [
+   "fringe"
+  ],
+  "voice": {
+   "pitch": 1,
+   "rate": 1.12
+  },
+  "start": 20,
+  "area": "Endocrinology",
+  "tts": {
+   "voice": "en_GB-alan-medium",
+   "speed": 1.06
+  },
+  "referral": "Nearly fell asleep during a training course. His supervisor sent him.",
+  "diagnosis": "New-onset type 1 diabetes with possible early diabetic ketoacidosis",
+  "dx": "diabet|dka|ketoac|hyperglyc|glucose|sugar|insulin",
+  "plans": [
+   {
+    "t": "Finger-prick glucose and ketones now, same-day hospital referral",
+    "ok": 2,
+    "fb": "Right: vomiting and tummy pain could mean ketoacidosis."
+   },
+   {
+    "t": "Fasting blood test next week",
+    "ok": 0,
+    "fb": "Too slow: he may already be in early ketoacidosis."
+   },
+   {
+    "t": "Rest and fluids, review in a month",
+    "ok": 0,
+    "fb": "This would miss new type 1 diabetes."
+   }
+  ],
+  "lines": {
+   "open": "Hi.",
+   "warm": "Okay. Thanks.",
+   "jargon": "Sorry, what? I don’t know what that means.",
+   "fall": [
+    "Dunno.",
+    "Not sure.",
+    "Um. What do you mean?"
+   ],
+   "deflect": "Rather not say.",
+   "bye": "Okay. Cool. Thanks."
+  },
+  "th": {
+   "emp": "They were nice about it. Less awkward.",
+   "jar": "No idea what that meant. Felt stupid.",
+   "judge": "Great, a lecture. Not telling them anything else."
+  },
+  "suggest": [
+   "What brings you in today?",
+   "Tired how? Tell me more.",
+   "How long has this been going on?",
+   "Have you been more thirsty than usual?",
+   "How often are you going to the toilet, day and night?",
+   "Has your weight changed?",
+   "Any tummy pain or being sick?",
+   "Any changes in your eyesight?",
+   "Thanks for being so honest. This stays between us.",
+   "What are you worried about?",
+   "Do you drink alcohol or use anything else?",
+   "Any polyuria or polydipsia?"
+  ],
+  "facts": [
+   {
+    "id": "complaint",
+    "topic": "Reason for visit",
+    "label": "Tired all the time",
+    "sec": "pc",
+    "req": 0,
+    "kw": "brings? you|today|what['’]?s (wrong|up|going on|the matter)|what is (wrong|going on)|help you|problem|what happened|how are you|how can i|reason for",
+    "says": "Just tired. All the time."
+   },
+   {
+    "id": "thirst",
+    "topic": "Thirst",
+    "label": "Very thirsty, about 5 litres a day",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "thirst|water|fluid|how much (do|are) you drink|drinking (a lot|more)",
+    "follow": {
+     "after": "complaint",
+     "kw": "tell me more|anything else|\\belse\\b|what do you mean|go on|explain|tired how|in what way|say more"
+    },
+    "says": "I’m thirsty all the time, actually. Like five litres a day."
+   },
+   {
+    "id": "onset",
+    "topic": "Onset",
+    "label": "About a month",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "when did|since when|how long (have|has|ago)|start|began|begin|first notice",
+    "says": "Few weeks? Maybe a month."
+   },
+   {
+    "id": "urine",
+    "topic": "Passing urine",
+    "label": "Passing urine often, up 3–4 times a night",
+    "sec": "hpi",
+    "req": 25,
+    "kw": "\\bpee|urin|toilet|bathroom|\\bwee|at night|wake up|night",
+    "hides": "Normal, I guess.",
+    "says": "Loads. I’m up three, four times a night. It’s kind of embarrassing on site."
+   },
+   {
+    "id": "weight",
+    "topic": "Weight",
+    "label": "Lost 6 kg without trying",
+    "sec": "hpi",
+    "red": 1,
+    "req": 0,
+    "kw": "weight|\\blost\\b|\\bthin\\b|clothes|trousers|\\beat|appetite|food|hungry",
+    "says": "Lost about six kilos. My trousers are loose. And I’m eating more than ever."
+   },
+   {
+    "id": "vision",
+    "topic": "Vision",
+    "label": "Blurred vision at times",
+    "sec": "hpi",
+    "req": 0,
+    "kw": "vision|blurr|\\beyes|eyesight|see (clearly|properly|ok)",
+    "says": "Things go blurry sometimes. I thought I just needed glasses."
+   },
+   {
+    "id": "dka",
+    "topic": "Vomiting and tummy pain",
+    "label": "Vomited twice yesterday, tummy pain",
+    "sec": "hpi",
+    "red": 1,
+    "req": 20,
+    "kw": "vomit|\\bsick\\b|nause|tummy|stomach|abdom|belly|pain|breath",
+    "hides": "Bit of a stomach thing. It’s fine.",
+    "says": "I threw up twice yesterday. My stomach hurts. My mate said my breath smells weird, like nail polish."
+   },
+   {
+    "id": "meds",
+    "topic": "Medication",
+    "label": "No regular medication",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "medic|tablet|pill|drugs?\\b|take anything|prescri",
+    "says": "No. Nothing."
+   },
+   {
+    "id": "allergy",
+    "topic": "Allergies",
+    "label": "No known allergies",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "Don’t think so."
+   },
+   {
+    "id": "family",
+    "topic": "Family",
+    "label": "Aunt has type 1 diabetes",
+    "sec": "fh",
+    "req": 0,
+    "kw": "family|father|mother|\\bdad\\b|\\bmum\\b|\\bmom\\b|parent|run in|brother|sister|relative",
+    "says": "My aunt has diabetes. The injection kind."
+   },
+   {
+    "id": "alcohol",
+    "topic": "Alcohol and drugs",
+    "label": "A few beers at weekends, vapes",
+    "sec": "sh",
+    "req": 40,
+    "kw": "alcohol|beer|drunk|party|drugs|weed|cannabis|smok|vape|use anything",
+    "hides": "Not really.",
+    "says": "Few beers on Saturdays. And I vape. Please don’t tell my mum."
+   },
+   {
+    "id": "social",
+    "topic": "Work and home",
+    "label": "Apprentice electrician, lives with his mum",
+    "sec": "sh",
+    "req": 0,
+    "kw": "\\bwork|\\bjob\\b|\\blive\\b|at home|typical day|occupation|for a living",
+    "says": "Second-year apprentice. Electrician. I live with my mum."
+   },
+   {
+    "id": "ice",
+    "topic": "Concerns",
+    "label": "Afraid of losing his apprenticeship",
+    "sec": "ice",
+    "req": 30,
+    "kw": "worr|concern|afraid|scared|fear|what do you think|think (it|this) (is|might|could)|expect|hoping|on your mind",
+    "hides": "Dunno. Not really.",
+    "says": "That I’ve got something and I’ll lose my apprenticeship. I nearly fell asleep on a ladder last week."
+   }
+  ]
+ }
+]
