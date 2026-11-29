@@ -71,6 +71,10 @@ class Student:
                 feed(self.audio(arg))
             elif kind == "pause":
                 silence(arg)
+            elif kind == "press":                    # the Interrupt button, for open speakers
+                print("\n>>> student presses Interrupt", flush=True)
+                engine.loop.call_soon_threadsafe(engine.interrupt)
+                silence(arg)
             elif kind == "until_patient_speaks":     # wait until audio is playing, then `arg` seconds more
                 t0 = time.time()
                 while not engine.agent_audio.is_set() and time.time() - t0 < 30:
@@ -118,6 +122,7 @@ async def amain(args):
                             history_turns=24, whisper=args.whisper, stt_threads=6, voice="en_GB-alan-medium",
                             silence_ms=900, pause_ms=250, hold_ms=700, no_barge_in=False, barge_in=True, input_device=None,
                             output_device=None, host="127.0.0.1", port=8765, no_web=True, verbose=False,
+                            local=True, openai_model="gpt-4o-mini",
                             cases=args.cases)
     eng = main.Engine(ns)
     student = Student(STEPS)

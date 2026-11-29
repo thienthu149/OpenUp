@@ -39,6 +39,30 @@ INTRO = re.compile(r"my name is|i['’]?m (dr|doctor|sam|one of|a (medical )?stu
 PLAN = re.compile(r"\b(we|i)(['’]ll| will|['’]re going to|['’]m going to| am going to| are going to)\b|get back to you|"
                   r"that['’]s (all|everything)|thank you for (telling|coming|your time)|goodbye|see you", re.I)
 
+# ---- grounding: the model may chat, but only the case file may state anything medical ----
+MEDICAL = re.compile(
+    r"\b(pain\w*|ache\w*|aching|hurt\w*|fever\w*|cough\w*|breath\w*|wheez\w*|chest|heart\w*|head(?:ache)?s?|migraine\w*|"
+    r"stomach|tummy|belly|neck|arms?|legs?|ankles?|wrists?|eyes?|ears?|throat|skin|rash\w*|itch\w*|swell\w*|swollen|"
+    r"bleed\w*|blood|urin\w*|wee|pee|poo|stools?|bowels?|diarr\w*|constipat\w*|nause\w*|sick\w*|vomit\w*|dizz\w*|faint\w*|"
+    r"numb\w*|tingl\w*|weak\w*|seizures?|fits?|weight|appetite|sleep\w*|slept|tired\w*|fatigue|vision|hearing|pregnan\w*|"
+    r"allerg\w*|medic\w*|tablets?|pills?|inhalers?|insulin|antibiotic\w*|painkiller\w*|ibuprofen|paracetamol|aspirin|"
+    r"steroid\w*|injections?|vaccin\w*|jabs?|surger\w*|operations?|operated|hospital\w*|diagnos\w*|diabet\w*|asthma\w*|"
+    r"cancer|tumou?rs?|stroke|infection\w*|covid|flu|cholesterol|thyroid|depress\w*|anxi\w*|panic\w*|suicid\w*|drugs?|"
+    r"smok\w*|vap(?:e|es|ing)|cigarette\w*|alcohol|drink\w*|drank|travel\w*|abroad|symptoms?|illness\w*|disease\w*|"
+    r"kidneys?|liver|lungs?|sweat\w*|palpitat\w*|injur\w*|fell|x.?rays?|scans?)\b", re.I)
+QUANTITY = re.compile(
+    r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|forty|fifty|sixty|"
+    r"yesterday|days?|nights?|weeks?|months?|years?)\b", re.I)
+UNSURE = ["I’m not sure, to be honest. I haven’t really noticed.", "I couldn’t say for certain.",
+          "I don’t know. Could you ask me something more specific?"]
+
+# "sorry to stop you", "that's okay, but ..." with nothing else to answer: hand the floor back
+REDIRECT = re.compile(r"\b(sorry to (interrupt|stop you|cut)|let me (stop|interrupt) you|can i (stop|interrupt)|hold on|"
+                      r"wait a (moment|second|minute)|one (moment|second)|that['’]?s (ok|okay|fine|alright)\b.{0,20}\binstead|"
+                      r"(ok|okay|alright),? that['’]?s enough|let['’]?s (move on|talk about something else))", re.I)
+
+OTHER = re.compile(r"\b(other|else|another|apart from|besides)\b", re.I)
+
 DEFAULT_LINES = {
     "hello": "Hello. Yes, go ahead.",
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
@@ -95,6 +119,9 @@ class Case:
     tts: dict[str, Any] = field(default_factory=dict)
     jargon: re.Pattern | None = None   # extra case-specific words, on top of JARGON
     judge: re.Pattern | None = None    # e.g. "calm down" for an angry relative
+    sex: str = ""                       # "f" or "m", for choosing a voice
+    scripted: bool = False             # every reply comes from the case; the language model is never asked
+    extras: list[tuple[re.Pattern, str]] = field(default_factory=list)   # fixed small talk outside the history
 
     @classmethod
     def from_json(cls, o: dict[str, Any]) -> "Case":
@@ -114,7 +141,9 @@ class Case:
             start=int(o.get("start") or 35), referral=str(o.get("referral") or ""), diagnosis=str(o.get("diagnosis") or ""),
             facts=facts, lines={**DEFAULT_LINES, **(o.get("lines") or {})}, th={**DEFAULT_TH, **(o.get("th") or {})},
             reassure=bool(o.get("reassure")), pitch=float((o.get("voice") or {}).get("pitch") or 1.0), tts=dict(o.get("tts") or {}),
-            jargon=_re(o.get("jargon")), judge=_re(o.get("judge")),
+            jargon=_re(o.get("jargon")), judge=_re(o.get("judge")), scripted=bool(o.get("scripted")),
+            sex=str(o.get("sex") or ""),
+            extras=[(re.compile(e["kw"], re.I), str(e["say"])) for e in o.get("extras") or []],
         )
 
 
@@ -137,7 +166,7 @@ class Turn:
     share: list[Fact]          # facts the patient tells honestly now
     repeat: list[Fact]         # subset of share that was already told earlier (must stay identical)
     hold: list[Fact]           # facts asked about but held back (guarded answer)
-    kind: str                  # "facts" | "hello" | "jargon" | "warm" | "none"
+    kind: str                  # "facts" | "hello" | "jargon" | "warm" | "none" | "unsure"
     line: str                  # scripted fallback line for jargon/warm/none
     notes: list[str]           # the patient's inner reactions (for the debrief)
     states: dict[str, str]     # fact states after this turn
@@ -149,7 +178,28 @@ class Turn:
     @property
     def exact(self) -> bool:
         """A purely guarded answer or a hello: say the case's words, so the model can't invent anything."""
-        return self.kind == "hello" or (self.kind == "facts" and bool(self.hold) and not self.share)
+        return self.kind in ("hello", "unsure") or (self.kind == "facts" and bool(self.hold) and not self.share)
+
+    @property
+    def feel(self) -> str:
+        """What just happened, for the voice: finer than `voice`, and it changes as the conversation does."""
+        if self.judge:
+            return "judged"
+        if self.jargon:
+            return "confused"
+        if self.hold:
+            return "guarded"
+        if any(f.req >= 30 for f in self.revealed):
+            return "confiding"
+        if any(f.red for f in self.share):
+            return "serious"
+        if self.kind == "unsure":
+            return "unsure"
+        if self.emp:
+            return "touched"
+        if PLAN.search(self.text) and not self.share:
+            return "hopeful"
+        return "open" if self.trust >= 60 else "early" if self.trust < 45 else "settled"
 
     @property
     def scripted(self) -> str:
@@ -229,6 +279,10 @@ class Patient:
             hits = [f for f in c.facts if f.asked_by(t, st)]
             if len(hits) > 1:
                 hits = [f for f in hits if f.id != "complaint"]
+            # "problem" or "wrong" in passing, or "any other problems?", is not asking for the main complaint again
+            if (st.get("complaint") == "told" and [f.id for f in hits] == ["complaint"]
+                    and (OTHER.search(t) or not (t.endswith("?") or OPEN.search(t)))):
+                hits = []
             fresh = [f for f in hits if st.get(f.id) != "told"]
             hits = fresh[:2] if fresh else hits[:1]
             for f in hits:
@@ -251,14 +305,41 @@ class Patient:
                     notes.append(f"Not ready to be honest about {f.topic.lower()}.")
             if not hits:
                 fall = c.lines.get("fall") or DEFAULT_LINES["fall"]
-                if INTRO.search(t):                  # an introduction deserves a hello, not "what do you mean?"
+                if REDIRECT.search(t):
+                    kind, line = "hello", c.lines.get("cut") or ("Fine. What?" if c.judge else "Oh. Sure, go ahead.")
+                elif INTRO.search(t):                # an introduction deserves a hello, not "what do you mean?"
                     kind, line = "hello", c.lines["hello"]
+                elif judge and c.lines.get("judge"):
+                    kind, line = "none", c.lines["judge"]
+                elif c.lines.get("plan") and PLAN.search(t) and not emp:
+                    kind, line = "none", c.lines["plan"]
+                elif (extra := next((say for kw, say in c.extras if kw.search(t)), None)):
+                    kind, line = "none", extra
+                elif (MEDICAL.search(t) and not PLAN.search(t)
+                      and (t.endswith("?") or OPEN.search(t) or CLOSED.search(t))):
+                    kind, line = "unsure", UNSURE[self.turns % len(UNSURE)]
+                elif emp:
+                    warms = c.lines.get("warms") or [c.lines["warm"]]
+                    kind, line = "warm", warms[self.turns % len(warms)]
                 else:
-                    kind, line = ("warm", c.lines["warm"]) if emp else ("none", fall[self.turns % len(fall)])
+                    kind, line = "none", fall[self.turns % len(fall)]
         return Turn(text=t, delta=d, trust=trust, emp=emp, jargon=jar, judge=judge, open=opn,
                     closed=not opn and bool(CLOSED.search(t)), share=share, repeat=repeat, hold=hold, kind=kind,
                     line=line, notes=[n for n in notes if n], states=st, revealed=revealed,
                     voice=voice_style(c, trust, jar, judge, emp, hold, share), cue_seen=self.cue_total)
+
+    def grounded(self, sentence: str, turn: Turn) -> bool:
+        """False if a model-written sentence says something medical, or a number or time, that the case has not
+        given the patient. Words the doctor used may be asked back ("An inhaler?") but not asserted."""
+        c = self.case
+        known = [c.lines.get("open", ""), c.referral, turn.line]
+        known += [f.says for f in c.facts if turn.states.get(f.id) == "told"]
+        known += [f.hides for f in turn.hold]
+        allowed = " ".join(known).lower()
+        if sentence.rstrip().endswith("?"):
+            allowed += " " + turn.text.lower()
+        words = {m.group(0).lower() for rx in (MEDICAL, QUANTITY) for m in rx.finditer(sentence)}
+        return all(re.search(rf"\b{re.escape(w)}\b", allowed) for w in words)
 
     def apply(self, turn: Turn) -> None:
         # a cue may have arrived while this reply was being prepared: don't lose it
