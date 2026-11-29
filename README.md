@@ -351,7 +351,9 @@ WebSocket at `/ws`, JSON messages with a `type` field.
 ```text
 .
 ├── nextpatient-mock.html    Web app: UI, cases, 3D face, coaching, debrief
+├── vip-mockup.html          iPad mockup with a scripted patient and clinic scene
 ├── DELIVERABLES.md          Status against the challenge brief
+├── docs/datasets.md         Open dialogue datasets, licences, and how we use them
 └── voice/
     ├── main.py              Audio loop, speech, model streaming, WebSocket, CLI
     ├── patient.py           Disclosure gate, trust model, prompts
