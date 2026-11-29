@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenUp</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ouG%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%234f8dff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%232f5fe0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237a4dff%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M16%202.5C8.5%202.5%202.5%208.1%202.5%2015c0%203.4%201.5%206.5%203.9%208.8L5%2029.5l6.4-2.8c1.4.4%203%20.6%204.6.6%207.5%200%2013.5-5.6%2013.5-12.3S23.5%202.5%2016%202.5z%22%20fill%3D%22url%28%23ouG%29%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2212.6%22%20r%3D%223.7%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M14.1%2014.6h3.8l1.4%206.9h-6.6z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2224.6%22%20cy%3D%227.4%22%20r%3D%222.1%22%20fill%3D%22%23ffc94d%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('np-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>
 /* VOICE calm, premium clinical tool: quiet surfaces, one confident blue, serif for moments that matter
@@ -14,18 +15,21 @@
    COLOUR white ground, ink #121821, scrubs blue field, coral for red flags, warm yellow for trust
    TYPE Public Sans 800 display + Public Sans text
    LAYOUT laptop: room and notes left, transcript right; phone: room band, transcript, notes */
-:root{color-scheme:light dark;--serif:"IBM Plex Sans",system-ui,sans-serif;--sh:0 1px 2px rgba(16,24,40,.06),0 12px 32px -14px rgba(16,24,40,.22);--sh2:0 2px 4px rgba(16,24,40,.08),0 24px 48px -18px rgba(16,24,40,.35);--bg:light-dark(#ffffff,#0e131a);--ink:light-dark(#121821,#e9eef5);--mut:light-dark(#5b6676,#9aa6b6);--line:light-dark(#e1e6ee,#263244);--soft:light-dark(#eef3fd,#161f2e);--blue:light-dark(#1f5fd6,#6b98ff);--field:light-dark(#2254d1,#1a3d8f);--fieldk:light-dark(#163c9e,#102a66);--coral:light-dark(#d93a26,#ff6b57);--sun:#ffc94d;--ok:light-dark(#0f7d57,#3fd19a);--card:light-dark(#ffffff,#141c28)}
+:root{color-scheme:light dark;--serif:"Instrument Serif",Georgia,serif;--sh:0 1px 2px rgba(16,24,40,.06),0 12px 32px -14px rgba(16,24,40,.22);--sh2:0 2px 4px rgba(16,24,40,.08),0 24px 48px -18px rgba(16,24,40,.35);--bg:light-dark(#ffffff,#0e131a);--ink:light-dark(#121821,#e9eef5);--mut:light-dark(#5b6676,#9aa6b6);--line:light-dark(#e1e6ee,#263244);--soft:light-dark(#eef3fd,#161f2e);--blue:light-dark(#1f5fd6,#6b98ff);--field:light-dark(#2254d1,#1a3d8f);--fieldk:light-dark(#163c9e,#102a66);--coral:light-dark(#d93a26,#ff6b57);--sun:#ffc94d;--ok:light-dark(#0f7d57,#3fd19a);--card:light-dark(#ffffff,#141c28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:16px;min-height:64px;padding:8px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
 .brand{justify-self:start;display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;border-radius:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
-.brand i{width:30px;height:30px;border-radius:9px;background:var(--field);display:inline-grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.brand .mark{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 6px rgba(47,95,224,.35));transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.brand:hover .mark{transform:rotate(-8deg) scale(1.06)}
+.brand .word{font-size:20px;letter-spacing:-.03em}
+.brand .word b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;letter-spacing:0;color:var(--blue);margin-left:1px}
 .brand:hover{background:var(--soft)}
 .track{list-style:none;margin:0;padding:0;display:flex;width:100%;max-width:560px;justify-self:center}
 .track[hidden]{visibility:hidden;display:flex}
@@ -206,6 +210,8 @@ h1 em{font-style:italic}
 .rothead{display:block}
 .hwrap{max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap}
 .hwrap p{margin:0;opacity:.9;max-width:52ch}
+.tagkick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+.hwrap h1 em{color:var(--sun)}
 .rothead>*{position:relative;z-index:1}
 .rothead h1{font-size:clamp(42px,5.4vw,68px);margin-bottom:10px}
 .pulse{position:absolute;left:42%;right:0;bottom:2px;height:70px;z-index:0;opacity:.3;pointer-events:none}
@@ -245,7 +251,7 @@ h1 em{font-style:italic}
 .ward.locked p{margin:2px 0 8px;font-size:14px;color:var(--mut)}
 .ward.locked .chips{flex-wrap:wrap;overflow:visible}
 .ward.locked .chips span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--card);color:var(--mut)}
-.ward.open-new .ward-h h2::after{content:"Newly opened";font-family:"IBM Plex Sans",sans-serif;font-size:12px;font-weight:700;color:var(--ok);margin-left:10px;vertical-align:middle}
+.ward.open-new .ward-h h2::after{content:"Newly opened";font-family:"Instrument Sans",sans-serif;font-size:12px;font-weight:700;color:var(--ok);margin-left:10px;vertical-align:middle}
 @media(max-width:980px){.rotmain{grid-template-columns:minmax(0,1fr)}.rotside{position:static;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 @media(max-width:620px){.upnext{grid-template-columns:minmax(0,1fr);padding:18px}.upnext .door3d{max-width:220px;justify-self:center}.stats{gap:22px}.stats b{font-size:32px}}
 .corr{display:flex;gap:22px;overflow-x:auto;padding:16px 4px 16px;scroll-snap-type:x mandatory}
@@ -416,14 +422,6 @@ h1 em{font-style:italic}
 .facebox[hidden],.facemsg[hidden]{display:none}
 .coachfigs{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:10px}
 .coachfigs b{display:block;font-size:28px}
-/* the display headings were drawn for a narrow serif: give the sans a matching weight and size */
-h1,.figs b,.stats b,.night h3,.upnext h2,.ward-h h2,.ward.locked h2{font-weight:600;letter-spacing:-.015em}
-h1 em{font-style:normal}
-h1{font-size:clamp(28px,3.4vw,42px);line-height:1.15}
-.upnext h2{font-size:clamp(26px,3vw,36px);line-height:1.15}
-.figs b{font-size:clamp(28px,3.4vw,38px)}
-.stats b{font-size:32px}
-.night h3,.ward-h h2{font-size:23px}
 /* the call screen follows the theme */
 .call{background:light-dark(#eef1f6,#0b0f16)}
 .controls{color:light-dark(#121821,#e9eef5)}
@@ -432,46 +430,8 @@ h1{font-size:clamp(28px,3.4vw,42px);line-height:1.15}
 #chatTab[aria-pressed=true],#notesTab[aria-pressed=true]{background:light-dark(rgba(18,24,33,.1),rgba(255,255,255,.14))}
 .ctl.end,.ctl.end:hover:not(:disabled){background:#c93a2c;color:#fff}
 .controls .sep{background:light-dark(rgba(18,24,33,.18),rgba(255,255,255,.16))}
-/* ========== quieter finish: same layout and character, less decoration ========== */
-:root{--sh:0 1px 2px rgba(16,24,40,.05);--sh2:0 1px 3px rgba(16,24,40,.09)}
-body{background:light-dark(#f6f7f9,#0e131a)}
-.top{background:var(--card)}
 .top .tools{flex-wrap:nowrap;white-space:nowrap}
-.ctx .ini{background:light-dark(#e4ebf8,#1c2942)!important;color:var(--ink)}
 @media(max-width:1100px){.ctx{display:none}}
-/* header band: plain, no gradient or heartbeat line */
-.rothead{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:24px max(4vw,16px)}
-.rothead .pulse{display:none}
-.rothead h1{font-size:30px;margin-bottom:4px}
-.rothead p{color:var(--mut);opacity:1}
-.stats{color:var(--ink)}.stats b{font-size:24px;color:var(--ink)}.stats span{color:var(--mut);opacity:1}
-.wait h1,.deb h1,.hand h1{font-size:28px}
-.upnext h2{font-size:26px}
-.night h3,.ward-h h2{font-size:19px}
-/* waiting room: the door stays, the royal-blue wall goes */
-.wait>.door{background:light-dark(#e7ebf2,#121a28)!important;color:var(--ink);border-right:1px solid var(--line)}
-.wait>.door::before,.wait>.door::after{display:none}
-.wait .cta span{color:var(--mut);opacity:1}
-.wait .cta .btn{background:var(--blue);color:light-dark(#fff,#0b1220)}
-/* surfaces: one radius, a hairline border, no float */
-.upnext,.ward,.side-card,.night,.panel,.referral,.sheet,.coachopt,.result{border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);background:var(--card)}
-.night{color:var(--ink)}.night p{opacity:1!important;color:var(--mut)}
-.night .btn,.night .btn:hover{background:transparent;color:var(--blue);border:1px solid var(--blue)}
-.btn,.btn.big{background:var(--blue);color:light-dark(#fff,#0b1220);box-shadow:none;border-radius:8px;font-weight:600}
-.btn.big{font-size:17px;padding:12px 20px;min-height:50px}
-.btn.alt{background:var(--soft);color:var(--blue)}
-.btn:hover:not(:disabled){transform:none;box-shadow:none;filter:brightness(1.07)}
-.msg,.chips button,.ntabs button,.bar input,.tool,.ghost,.seg,.seg button,.att .bubble,.inv button{border-radius:8px;box-shadow:none}
-.seg button[aria-pressed=true]{background:light-dark(#e4ebf8,#1c2942)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 2px var(--blue)!important}
-.seg button[aria-pressed=true] span{color:var(--mut)}
-.chips button,#cchips button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-/* score tiles: colour as an accent, not a flood */
-.figs>div,.figs>div[class]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px}
-.figs>div span{color:var(--mut)!important;opacity:1!important}
-.figs>div b{font-size:28px;color:var(--ink)}
-.figs>div.fail{border-top-color:var(--coral)}.figs>div.fail b{color:light-dark(#b42318,#ff8a7a)}
-.figs>div.pass{border-top-color:var(--ok)}.figs>div.pass b{color:var(--ok)}
-.figs>div.borderline{border-top-color:#c2680c}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
@@ -479,7 +439,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
 <body>
 <div class="app">
   <header class="top">
-    <button class="brand" id="home" type="button" aria-label="OpenUp, back to rotations"><i><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#fff"/></svg></i><span>OpenUp</span></button>
+    <button class="brand" id="home" type="button" aria-label="OpenUp, back to rotations"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ouG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset=".55" stop-color="#2f5fe0"/><stop offset="1" stop-color="#7a4dff"/></linearGradient></defs><path d="M16 2.5C8.5 2.5 2.5 8.1 2.5 15c0 3.4 1.5 6.5 3.9 8.8L5 29.5l6.4-2.8c1.4.4 3 .6 4.6.6 7.5 0 13.5-5.6 13.5-12.3S23.5 2.5 16 2.5z" fill="url(#ouG)"/><circle cx="16" cy="12.6" r="3.7" fill="#fff"/><path d="M14.1 14.6h3.8l1.4 6.9h-6.6z" fill="#fff"/><circle cx="24.6" cy="7.4" r="2.1" fill="#ffc94d"/></svg><span class="word">Open<b>Up</b></span></button>
     <ol class="track" id="steps" aria-label="Case progress" hidden>
       <li data-s="wait"><i></i><span>Waiting room</span></li>
       <li data-s="room"><i></i><span>Consultation</span></li>
@@ -498,7 +458,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
       <div class="rothead">
         <svg class="pulse" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 H260 l10 -6 l10 6 H330 l6 10 l10 -58 l10 70 l8 -22 H420 q22 -18 44 0 H700 l10 -6 l10 6 H770 l6 10 l10 -58 l10 70 l8 -22 H860 q22 -18 44 0 H1200"/></svg>
         <div class="hwrap">
-          <div><h1>Your <em>rotations</em></h1><p>Practise history-taking and difficult conversations, ward by ward, with patients who only open up when you earn their trust.</p></div>
+          <div><span class="tagkick">Your rotations</span><h1>Every patient has a secret. <em>Earn&nbsp;it.</em></h1><p>Practise history-taking and difficult conversations, ward by ward, with patients who only open up when you earn their trust.</p></div>
           <div class="stats" id="stats"></div>
         </div>
       </div>
@@ -523,7 +483,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
     <section class="view wait" data-v="wait" hidden>
       <div class="door">
         <div class="stagewall" id="bigDoorWrap"></div>
-        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span id="engState" role="status"></span><button class="ghost" type="button" id="engRetry" hidden>Check again</button></div>
+        <div class="cta"><button class="btn big" id="callBtn">Call in the next patient</button><span class="tagline">Your patient is hiding something. Find it.</span><span id="engState" role="status"></span><button class="ghost" type="button" id="engRetry" hidden>Check again</button></div>
       </div>
       <div class="side">
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
@@ -611,7 +571,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
         <div class="figs" id="figs"></div>
         <div class="panel"><div class="row"><h2 style="margin:0">OSCE mark sheet</h2><span class="note" id="passNote"></span></div><div class="scroll" style="margin-top:10px"><table class="ms stack"><thead><tr><th>Item</th><th>Score</th><th>Evidence</th></tr></thead><tbody id="ms"></tbody></table></div><p id="globalWhy" style="margin:12px 0 0"></p></div>
         <div class="cols">
-          <div class="panel"><h2>Your notes vs. what was true</h2><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Your notes</th><th>Result</th></tr></thead><tbody id="nvt"></tbody></table></div></div>
+          <div class="panel"><h2>What they were hiding, and what you found</h2><div class="scroll"><table class="stack"><thead><tr><th>Topic</th><th>Your notes</th><th>Result</th></tr></thead><tbody id="nvt"></tbody></table></div></div>
           <div class="panel chat"><div><h2 style="margin-bottom:4px">Ask Dr. Haddad</h2><p class="note" style="margin:0 0 6px">AI attending for teaching. Not clinical advice.</p></div>
             <div class="clog" id="clog"></div>
             <div class="chips" id="cchips"></div>
