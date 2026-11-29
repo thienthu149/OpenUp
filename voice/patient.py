@@ -26,7 +26,7 @@ NORMAL = re.compile(r"lots of \w+|many (people|drivers|teachers|patients)|a lot 
 
 # what the patient can see of the student's face and attention: (trust change, inner reaction)
 CUES = {
-    "tense": (-4, "The doctor is frowning at me. Did I say something wrong?"),
+    "tense": (-4, "The doctor looks angry with me. Did I say something wrong?"),
     "unsettled": (-2, "The doctor looks unsure, and that worries me."),
     "away": (-3, "They are hardly looking at me."),
     "smile_distress": (-5, "Why are they smiling? This isn't funny."),
@@ -56,7 +56,7 @@ REACT = {
     "hostile": "Please don't speak to me like that.", "sharp": "You sound angry. Did I say something wrong?",
     "raised": "There's no need to raise your voice.", "rushed": "Sorry, could you slow down a little?",
     "refuse": "I'm not answering while you talk to me like that.", "sorry": "Okay. Thank you for apologising.",
-    "away": "Are you listening?", "tense": "You're frowning. Is something wrong?",
+    "away": "Are you listening?", "tense": "You look angry. Is something wrong?",
     "smile_distress": "I don't find this funny.", "unsettled": "You look worried. Should I be?",
 }
 REMARK_GAP = 3              # turns before the same thing is mentioned again

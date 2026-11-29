@@ -494,7 +494,7 @@ h1 em{font-style:italic}
         <div><h1>Waiting <em>room</em></h1><p class="mut" style="margin:0" id="waitSub"></p></div>
         <div class="referral"><b>Referral note</b><p id="refText"></p></div>
         <div class="seg" id="mode"><button type="button" data-m="practice" aria-pressed="true">Practice<span>Hints, suggested questions, no time limit</span></button><button type="button" data-m="osce" aria-pressed="false">OSCE station<span>8 minutes, no hints, formal mark sheet</span></button></div>
-        <label class="coachopt"><input type="checkbox" id="coachChk"><span><b>Bedside manner coaching</b>Uses your camera (eye contact, frowning, smiling) and how you speak (loudness, pitch, pace). The patient notices and reacts, and it appears in your feedback. Analysed on this computer; no video or sound is stored or sent for this. Not part of the checklist score, but it changes the patient’s trust and their rating of you.</span></label>
+        <label class="coachopt"><input type="checkbox" id="coachChk"><span><b>Bedside manner coaching</b>Uses your camera (eye contact, anger, smiling) and how you speak (loudness, pitch, pace). The patient notices and reacts, and it appears in your feedback. Analysed on this computer; no video or sound is stored or sent for this. Not part of the checklist score, but it changes the patient’s trust and their rating of you.</span></label>
         <div class="sheet" id="sheet" hidden><div class="row"><strong id="sheetTitle">Station 3</strong><strong>8 minutes</strong></div><p id="sheetTask"></p><p class="small mut" style="margin:0">You will be marked on a checklist, an examiner’s global rating and the patient’s own rating.</p></div>
         <div><h2>Before you go in</h2><ul class="tips"><li>Speak normally, as you would with a real patient.</li><li>Patients only tell you what you ask, and only when they trust you.</li><li>Watch their body language. It can be a clue.</li><li>Take notes with the Notes button. They become your handover.</li></ul></div>
       </div>
@@ -642,11 +642,11 @@ const PERSONAS={
 
 /* what each patient says when they notice how the student comes across (defaults are in voice/patient.py) */
 const REACTIONS={
-  klaus:{hostile:'There’s no need for that, doc.',sharp:'You sound angry, doc. Did I say something wrong?',raised:'Easy, doc. I can hear you fine.',rushed:'Slow down a bit, doc.',refuse:'I’m not answering anything while you talk to me like that.',sorry:'Alright. No hard feelings.',away:'You still with me, doc?',tense:'That’s quite a frown, doc.',smile_distress:'Not sure what’s funny, doc.',unsettled:'You look worried, doc. Should I be?'},
-  weber:{hostile:'Please don’t talk to me like that.',sharp:'Are you angry with me? I’m sorry. I’m trying.',raised:'Please don’t raise your voice. It makes me more nervous.',rushed:'Sorry, that was too quick for me.',refuse:'I can’t do this. I’d like to speak to someone else, please.',sorry:'Thank you. I just got scared.',away:'Is something wrong? You keep looking away.',tense:'You’re frowning. Is it bad?',smile_distress:'Why are you smiling? I’m really scared.',unsettled:'You look worried. Is it serious?'},
+  klaus:{hostile:'There’s no need for that, doc.',sharp:'You sound angry, doc. Did I say something wrong?',raised:'Easy, doc. I can hear you fine.',rushed:'Slow down a bit, doc.',refuse:'I’m not answering anything while you talk to me like that.',sorry:'Alright. No hard feelings.',away:'You still with me, doc?',tense:'You look angry, doc.',smile_distress:'Not sure what’s funny, doc.',unsettled:'You look worried, doc. Should I be?'},
+  weber:{hostile:'Please don’t talk to me like that.',sharp:'Are you angry with me? I’m sorry. I’m trying.',raised:'Please don’t raise your voice. It makes me more nervous.',rushed:'Sorry, that was too quick for me.',refuse:'I can’t do this. I’d like to speak to someone else, please.',sorry:'Thank you. I just got scared.',away:'Is something wrong? You keep looking away.',tense:'You look angry. Is it bad?',smile_distress:'Why are you smiling? I’m really scared.',unsettled:'You look worried. Is it serious?'},
   jonas:{hostile:'Whoa. What’s your problem?',sharp:'Okay, why are you so angry?',raised:'You don’t have to shout.',rushed:'Wow, slow down.',refuse:'Yeah, no. Not if you talk to me like that.',sorry:'It’s fine. Thanks.',away:'Hello? Are you even listening?',tense:'Why are you looking at me like that?',smile_distress:'What’s funny?',unsettled:'You look kind of worried. Is that bad?'},
   marco:{hostile:'Don’t you dare talk to me like that.',sharp:'You’re angry? I’m the one who waited four hours!',raised:'Don’t shout at me!',rushed:'Don’t rush me. I’ve waited long enough for this.',refuse:'Get me somebody else. Now.',sorry:'…Fine. Okay. Let’s just help my son.',away:'Look at me when I’m talking to you.',tense:'Don’t make that face at me.',smile_distress:'You think this is funny?',unsettled:'What’s that look? What is it?'},
-  lena:{hostile:'Excuse me? Please don’t speak to me like that.',sharp:'You sound angry. I only came to ask for help.',raised:'There’s no need to raise your voice.',rushed:'Sorry, could you slow down a little?',refuse:'I’m not going to answer while you talk to me like that.',sorry:'Okay. Thank you for saying that.',away:'Are you still with me?',tense:'You’re frowning. Did I say something wrong?',smile_distress:'Sorry, is this funny to you?',unsettled:'You look worried. Should I be?'}};
+  lena:{hostile:'Excuse me? Please don’t speak to me like that.',sharp:'You sound angry. I only came to ask for help.',raised:'There’s no need to raise your voice.',rushed:'Sorry, could you slow down a little?',refuse:'I’m not going to answer while you talk to me like that.',sorry:'Okay. Thank you for saying that.',away:'Are you still with me?',tense:'You look angry. Did I say something wrong?',smile_distress:'Sorry, is this funny to you?',unsettled:'You look worried. Should I be?'}};
 const HOSTILE=/\b(shut up|hurry up|just answer|answer me|stop (wasting|whining|complaining|moaning|lying)|wast(e|ing) my time|(don['’]?t|do not) have (the )?time for (this|you)|what the hell|are you (deaf|stupid)|i (really )?don['’]?t care|you['’]?re (lying|pathetic|ridiculous|an? idiot|being (ridiculous|difficult|dramatic))|idiot|moron|pathetic|for (god|christ|heaven)['’]?s sake|damn it|get (on with it|to the point)|(i['’]?m|i am) (sick of|fed up|losing my patience)|fuck\w*|bullshit)\b/i;
 
 /* ---------- NOTE SECTIONS (standard history structure) ---------- */
@@ -1921,11 +1921,11 @@ function endConsult(){
 /* ---------- SENSING THE STUDENT: camera (expression, eye contact) ---------- */
 const FACE_URL='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.esm.js',FACE_MODELS='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model';
 const CAM={gen:0,on:false,fa:null,stream:null,hist:[],timer:0,awayDuringSpeech:0,speechSamples:0,awaySamples:0,mirrorAt:0,last:null};
-const EXPR={happy:'smiling',sad:'looked sad or concerned',angry:'looked annoyed, frowning',disgusted:'looked annoyed, frowning',fearful:'looked nervous',surprised:'looked surprised',neutral:'neutral face'};
+const EXPR={happy:'smiling',sad:'looked sad or concerned',angry:'looked angry',disgusted:'looked angry',fearful:'looked nervous',surprised:'looked surprised',neutral:'neutral face'};
 /* ---------- BEDSIDE MANNER COACH: what the patient can see, not what the student feels ---------- */
 const COACH={on:false};
 const COACHING={
-  tense:{ms:1500,tip:'Your brow looks tight. Relax your face.',log:'Frowning',advice:'Let your forehead and jaw relax before you ask the next question.'},
+  tense:{ms:900,tip:'You look angry. Relax your face.',log:'Looked angry',advice:'Let your forehead and jaw relax before you ask the next question.'},
   unsettled:{ms:1500,tip:'Wide eyes. Breathe, and slow down.',log:'Raised brows, wide eyes',advice:'A short pause and a slow breath reads as calm. Patients watch for your reaction.'},
   away:{ms:3500,tip:'Look back at your patient.',log:'Looked away',advice:'Tell the patient when you need to look at your notes, then come back to them.'},
   smile_distress:{ms:1500,tip:'They are upset. Soften the smile.',log:'Smiled while the patient was upset',advice:'Match the moment: a steady, attentive face when the patient is worried.'},
@@ -1939,7 +1939,7 @@ const SPOKEN={
   rushed:{tip:'You are speaking fast. Slow down.',log:'Rushed speech',advice:'Ask one thing at a time and leave a short silence after each answer.'}};
 function coachReset(){Object.assign(COACH,{n:0,face:0,contact:0,steady:0,since:{},last:{},events:[],tipTimer:0});$('#coachTip').hidden=true}
 coachReset();
-const FACE_NAMES={happy:'Smiling',neutral:'Neutral',sad:'Downturned',angry:'Frowning',disgusted:'Frowning',fearful:'Wide eyes',surprised:'Surprised'};
+const FACE_NAMES={happy:'Smiling',neutral:'Neutral',sad:'Downturned',angry:'Angry',disgusted:'Angry',fearful:'Wide eyes',surprised:'Surprised'};
 function faceMsg(t){const m=$('#faceMsg');m.hidden=!t;m.textContent=t||''}
 function hideFace(){$('#faceBox').hidden=true;faceMsg('')}
 /* draw the box over the mirrored, cropped self-view */
@@ -1953,10 +1953,37 @@ function drawFace(v,box,name,score){
   $('#faceLbl').textContent=name+' '+Math.round(score*100)+'%';
 }
 function coachUI(){const on=!!COACH.on;$('#coachBtn').setAttribute('aria-pressed',String(on));$('#camBox').classList.toggle('analysing',on&&CAM.on)}
+/* The expression model alone calls most angry faces "neutral". So the eyebrows are also compared with how they sat
+   on this person's relaxed face: frowning pulls them down towards the eyes and closer together. */
+function frownCheck(lm,ex,facing){
+  const p=lm.positions,mid=ids=>ids.reduce((a,i)=>({x:a.x+p[i].x/ids.length,y:a.y+p[i].y/ids.length}),{x:0,y:0});
+  const le=mid([36,37,38,39,40,41]),re=mid([42,43,44,45,46,47]),d=Math.hypot(re.x-le.x,re.y-le.y)||1;
+  /* measured along the face's own axes, so tilting the head changes nothing */
+  const ux=(re.x-le.x)/d,uy=(re.y-le.y)/d,down=q=>-q.x*uy+q.y*ux,along=q=>q.x*ux+q.y*uy;
+  const now={h:(down(le)-down(mid([19,20,21]))+down(re)-down(mid([22,23,24])))/(2*d),gap:(along(p[22])-along(p[21]))/d};
+  const model=ex.angry+ex.disgusted;
+  CAM.emo.push(model);if(CAM.emo.length>3)CAM.emo.shift();
+  const seen=CAM.emo.reduce((a,v)=>a+v,0)/CAM.emo.length;
+  if(!CAM.base){
+    if(facing&&model<.4&&ex.happy<.5)CAM.cal.push(now);
+    if(CAM.cal.length>=6){const med=k=>CAM.cal.map(c=>c[k]).sort((a,b)=>a-b)[3];CAM.base={h:med('h'),gap:med('gap')}}
+    return{calibrating:true,score:seen,frown:seen>.3,lower:0,closer:0};
+  }
+  CAM.geo.push(now);if(CAM.geo.length>3)CAM.geo.shift();                    /* average out landmark jitter */
+  const mean=k=>CAM.geo.reduce((a,g)=>a+g[k],0)/CAM.geo.length;
+  const lower=(CAM.base.h-mean('h'))/CAM.base.h,closer=(CAM.base.gap-mean('gap'))/CAM.base.gap;
+  const moved=Math.max(lower/.065,closer/.10,(lower+closer)/.115);            /* 1 or more: clearly knitted */
+  const frown=ex.happy<.5&&(seen>.3||(facing&&moved>=1));
+  if(!frown&&facing&&moved<.4){CAM.base.h+=(now.h-CAM.base.h)*.02;CAM.base.gap+=(now.gap-CAM.base.gap)*.02}
+  return{frown,score:Math.min(.99,Math.max(seen,frown?.55+.2*Math.min(2,moved):0)),lower,closer};
+}
+function frownReset(){CAM.base=null;CAM.cal=[];CAM.emo=[];CAM.geo=[]}
+frownReset();
 async function startAnalysis(){
+  frownReset();
   const g=++CAM.gen;coachUI();faceMsg('Loading face analysis…');
   try{
-    if(!CAM.fa){const fa=await import(FACE_URL);await fa.nets.tinyFaceDetector.loadFromUri(FACE_MODELS);await fa.nets.faceLandmark68TinyNet.loadFromUri(FACE_MODELS);await fa.nets.faceExpressionNet.loadFromUri(FACE_MODELS);CAM.fa=fa}
+    if(!CAM.fa){const fa=await import(FACE_URL);await fa.nets.tinyFaceDetector.loadFromUri(FACE_MODELS);await fa.nets.faceLandmark68Net.loadFromUri(FACE_MODELS);await fa.nets.faceExpressionNet.loadFromUri(FACE_MODELS);CAM.fa=fa}
   }catch(e){faceMsg('Face analysis couldn’t load. Check the internet connection.');return}
   if(g!==CAM.gen||!CAM.stream||!COACH.on)return;
   camLoop(g);
@@ -1998,7 +2025,7 @@ function mannerSummary(){
   if(n('raised'))bad.push(`you raised your voice ${n('raised')}×`);
   if(n('rushed'))bad.push(`you rushed ${n('rushed')}×`);
   if(n('away'))bad.push(`you looked away for a while ${n('away')}×`);
-  if(n('tense'))bad.push(`you frowned ${n('tense')}×`);
+  if(n('tense'))bad.push(`you looked angry ${n('tense')}×`);
   if(n('smile_distress'))bad.push(`you smiled while ${P().first} was upset ${n('smile_distress')}×`);
   if(n('unsettled'))bad.push(`you looked alarmed ${n('unsettled')}×`);
   if(bad.length)return[false,`${P().first} noticed how you came across: ${bad.join(', ')}. `];
@@ -2023,7 +2050,7 @@ function renderCoach(){
     return `<li><b>${esc(c.log)}</b> ${es.length}× <span class="mut small">at ${es.slice(0,4).map(e=>mmss(e.t)).join(', ')}</span>${said?`<div class="small">You said: “${esc(said.text)}”</div>`:''}<div class="small">${esc(c.advice)}</div></li>`}).join('');
   const good=Object.keys(seen).filter(k=>coachDef(k).good).map(k=>`${coachDef(k).log.toLowerCase()} ${seen[k].length}×`).join(', ');
   $('#coachBody').innerHTML=(cam?`<div class="coachfigs"><div><b>${pc(COACH.face)}</b><span class="small mut">in view</span></div><div><b>${pc(COACH.contact)}</b><span class="small mut">looking at patient</span></div><div><b>${pc(COACH.steady)}</b><span class="small mut">calm and attentive</span></div></div>`:COACH.on?'<p class="mut">Not enough camera data this time. Start your video and stay in view.</p>':'')
-    +(rows?`<ul>${rows}</ul>`:'<p>No frowning, long look-aways, ill-timed smiles, sharp tone or aggressive words noticed.</p>')+(good?`<p class="small">Noticed and welcomed: ${esc(good)}.</p>`:'')
+    +(rows?`<ul>${rows}</ul>`:'<p>No angry looks, long look-aways, ill-timed smiles, sharp tone or aggressive words noticed.</p>')+(good?`<p class="small">Noticed and welcomed: ${esc(good)}.</p>`:'')
     +'<p class="note">Estimates from one webcam and microphone, compared with your own usual voice. Lighting, glasses, background noise and your resting face affect them. They describe how you came across, not what you felt.</p>';
 }
 async function camStart(){
@@ -2043,7 +2070,7 @@ async function camLoop(g){
   if(!CAM.on||!COACH.on||g!==CAM.gen)return;
   const fa=CAM.fa,v=$('#selfcam');let smp={t:Date.now(),face:false};
   try{
-    const d=await fa.detectSingleFace(v,new fa.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:.4})).withFaceLandmarks(true).withFaceExpressions();
+    const d=await fa.detectSingleFace(v,new fa.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.4})).withFaceLandmarks(false).withFaceExpressions();
     if(g!==CAM.gen)return;
     if(!d){$('#faceBox').hidden=true;faceMsg('No face found. Move into the light, facing the camera.')}
     if(d){
@@ -2051,8 +2078,10 @@ async function camLoop(g){
       const avg=pts=>pts.reduce((a,p)=>({x:a.x+p.x/pts.length,y:a.y+p.y/pts.length}),{x:0,y:0});
       const le=avg(lm.getLeftEye()),re=avg(lm.getRightEye()),no=lm.getNose()[3],dist=Math.hypot(le.x-re.x,le.y-re.y)||1;
       const yaw=(no.x-(le.x+re.x)/2)/dist,pitch=(no.y-(le.y+re.y)/2)/dist;
-      faceMsg('');drawFace(v,d.detection.box,FACE_NAMES[top]||top,ex[top]);
-      smp={t:Date.now(),face:true,top,score:ex[top],happy:ex.happy,angry:ex.angry+ex.disgusted,sad:ex.sad,fear:ex.fearful,contact:Math.abs(yaw)<.28&&pitch>.35&&pitch<1.15};
+      const contact=Math.abs(yaw)<.28&&pitch>.35&&pitch<1.15,f=frownCheck(lm,ex,contact);
+      faceMsg(f.calibrating?'Look at the camera with a relaxed face…':'');
+      drawFace(v,d.detection.box,f.frown?'Angry':FACE_NAMES[top]||top,f.frown?f.score:ex[top]);
+      smp={t:Date.now(),face:true,top:f.frown?'angry':top,score:f.frown?f.score:ex[top],happy:ex.happy,angry:f.frown?Math.max(.8,f.score):0,sad:ex.sad,fear:ex.fearful,contact,brow:[f.lower,f.closer]};
     }
   }catch(e){faceMsg('Face analysis error: '+String(e&&e.message||e).slice(0,60))}
   if(PAUSE.on){CAM.timer=setTimeout(()=>camLoop(g),350);return}
@@ -2141,6 +2170,20 @@ async function saveAi(){
   }catch(e){AI.on=false;AI.client=null;$('#aiMsg').textContent='That didn’t work: '+((e&&e.message)||'error').slice(0,140);renderAiPill()}
 }
 function clearAi(){AI.on=false;AI.key='';AI.client=null;try{localStorage.removeItem('np-key')}catch(e){}$('#aiKey').value='';$('#aiMsg').textContent='Scripted patient is active. Your key was removed from this browser.';renderAiPill()}
+/* demo shortcut: in practice mode the button also fills a ready presentation for each patient */
+const DEMO_HANDOVER={
+  klaus:{dx:'Suspected angina, possible acute coronary syndrome',plan:'ecg',text:'58-year-old truck driver with central chest tightness on exertion since Tuesday, mostly on stairs, easing with rest within minutes. Spreads to the left arm, with sweating and breathlessness. 5/10.\nPast history: high blood pressure, often forgets the tablets. No known allergies, no operations.\nFamily: father had a heart attack at 60.\nSocial: 20 cigarettes a day for 30 years (30 pack-years), a couple of beers most nights.\nConcern: afraid it is what happened to his father.'},
+  weber:{dx:'Suspected angina, possible acute coronary syndrome',plan:'ecg',text:'58-year-old teacher with squeezing central chest pain on climbing stairs since Tuesday, easing with rest. Sometimes into the left arm, with breathlessness and clamminess. 7/10.\nPast history: high blood pressure; stopped her tablets two weeks ago. Allergy: penicillin (rash).\nFamily: father died of a heart attack at 61.\nSocial: 10 cigarettes a day (hidden), wine on Fridays.\nConcern: fears it is her heart, like her father.'},
+  jonas:{dx:'Poorly controlled asthma',plan:'review',text:'24-year-old student with worsening asthma for three weeks, since staying at his girlfriend’s. Reliever 5 to 6 times a day, waking most nights, stopped football. Triggers: cat, cold air, exercise.\nPast history: asthma since childhood, intensive care at 16.\nMedication: stopped his preventer months ago for fear of steroids. Allergies: hay fever, cats.\nSocial: vapes and smokes shisha.\nConcern: another intensive care admission before exams.'},
+  marco:{dx:'Fear of another missed fracture, and guilt that he was not watching',plan:'plan',text:'Mr Rossi, 41, angry after a four-hour wait with his son Luca, 7, who fell from a climbing frame and has a swollen wrist. No pain relief and no update so far.\nLast year an ankle fracture was missed. Luca’s mother is on a night shift. He is missing his own shift.\nBehind the anger: fear of a missed fracture and guilt for being on his phone.'},
+  lena:{dx:'Medication-overuse headache',plan:'reduce',text:'34-year-old project manager with daily headaches for four months: a tight band on both sides, 5/10, worse with screens and stress. No red flags: no sudden onset, weakness, neck stiffness or visual change.\nIbuprofen or paracetamol nearly every day. Migraine as a student. No allergies.\nFamily: aunt died of a brain tumour.\nSocial: five or six coffees, about five hours’ sleep, never smoked, fears redundancy.\nConcern: that it is a tumour.'}};
+function fillFromNotes(){
+  const demo=!exam&&DEMO_HANDOVER[pid],mine=secs().filter(s=>S.notes[s.id]&&S.notes[s.id].trim()).map(s=>s.label+': '+S.notes[s.id].trim()).join('\n');
+  if(!demo){$('#hText').value=notesToText();return}
+  $('#hText').value=demo.text+(mine?'\n\nMy notes\n'+mine:'');
+  $('#hDx').value=demo.dx;$('#hPlan').value=demo.plan;
+  for(const id of ['#hText','#hDx','#hPlan'])$(id).dispatchEvent(new Event(id==='#hPlan'?'change':'input',{bubbles:true}));
+}
 function notesToText(){
   return secs().filter(s=>S.notes[s.id]).map(s=>s.label+': '+S.notes[s.id].trim()).join('\n')||CASE.hand.ph;
 }
@@ -2447,7 +2490,7 @@ $('#aiClose').addEventListener('click',()=>{try{$('#aiDlg').close()}catch(e){$('
 $('#voiceBtn').addEventListener('click',e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'Patient voice on':'Patient voice off';if(!voice)try{speechSynthesis.cancel()}catch(x){}});
 $('#endBtn').addEventListener('click',endConsult);
 $('#histCopy').addEventListener('click',()=>{const t=JSON.stringify({patient:P().name,history:extractHistory()},null,2),done=m=>$('#histMsg').textContent=m;try{navigator.clipboard.writeText(t).then(()=>done('Copied.'),()=>done(t))}catch(e){done(t)}});
-$('#useNotes').addEventListener('click',()=>{$('#hText').value=notesToText()});
+$('#useNotes').addEventListener('click',fillFromNotes);
 $('#hSend').addEventListener('click',handover);
 $('#debBtn').addEventListener('click',debrief);
 $('#againBtn').addEventListener('click',()=>openWait(PLAYABLE[(PLAYABLE.indexOf(pid)+1)%PLAYABLE.length],night));
@@ -2463,6 +2506,8 @@ const themeUI=()=>{const dark=document.documentElement.dataset.theme==='dark',b=
 $('#themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('np-theme',t)}catch(e){}themeUI()});
 themeUI();
 renderSource();go('rot');engConnect();
+/* a link can open straight onto one patient's waiting room, e.g. ?patient=lena */
+{const wanted=new URLSearchParams(location.search).get('patient');if(PLAYABLE.includes(wanted))openWait(wanted)}
 }
 </script>
 </body>

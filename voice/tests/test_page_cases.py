@@ -93,7 +93,7 @@ class PageCases(unittest.TestCase):
         p.cue("tense")
         p.apply(turn)
         self.assertEqual(p.trust, turn.trust - 4)
-        self.assertTrue(any("frowning" in n for n in p.evaluate("Any allergies?").notes))
+        self.assertTrue(any("looks angry" in n for n in p.evaluate("Any allergies?").notes))
 
     def test_an_introduction_gets_a_hello(self):
         intros = ("Hello, my name is Sam, I'm a medical student. Is it okay if I ask you some questions?",
