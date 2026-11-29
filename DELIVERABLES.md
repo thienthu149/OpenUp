@@ -4,7 +4,7 @@ Updated 29 November 2026.
 
 **What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**Evidence:** 26 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
+**Evidence:** 29 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
 
 ## Short answer
 
@@ -46,6 +46,8 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 | Pause and resume | Stops listening and the clock, holds the patient's voice mid-sentence | Browser test and a separate audio test; not confirmed by ear |
 | Bedside manner coaching (opt-in) | Live box naming the visible expression; notices frowning, wide eyes, looking away, smiles and calm attention; the patient reacts in face and trust; debrief summary; not part of the mark | Real face library on a sample picture ("Smiling 100%"); a spoken session showed the signal reaching the engine. Accuracy for frowning and other expressions not measured |
 | Introductions | The patient greets the student back | Unit tests |
+| Light and dark screens | Opens light, with a **Dark mode** button; the choice is remembered in the browser | Waiting-room screen checked by screenshot |
+| Internal notes kept out of speech | If the model copies its private notes into a reply, the reply is cut at that point; if nothing is left, the case's own words are spoken | Unit tests; 18 off-script replies replayed with no leak |
 
 **Legal check needed for coaching.** The EU AI Act restricts emotion recognition in education. The feature describes visible behaviour, is off by default and stays in the browser, but the underlying model still classifies expressions. Treat it as a prototype until someone qualified has assessed it. This is not legal advice.
 
@@ -54,8 +56,9 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 - Open speakers: voice interruption turns itself off so the patient cannot hear itself (only when the device name contains "speaker"). Use a headset to interrupt.
 - A loud room gets transcribed as questions. Use a close headset mic and mute between questions.
 - With the engine on, patient-initiated interruptions and the Claude patient option are off.
+- For questions the case does not cover, the language model can still make something up (for example about a relative). Stick to the case in the demo.
 - "We will live back to you" (a mishearing) is taken as a question about home life.
-- Coaching and the 3D face load from the internet.
+- Coaching, the 3D face and the font load from the internet.
 - A consultation longer than a few minutes has not been tried by voice.
 - `voice/cases.json` (terminal default) differs from the page's cases, which are exported to `voice/page_cases.json`.
 - The Synthea record shown for a case is an illustrative sample. `voice/README.md` cites `docs/datasets.md`, which is not in the repo.
@@ -73,7 +76,7 @@ python3.12 -m venv ~/.venvs/vip
 
 Keep the environment at a short path: speech output failed from a very long folder path. If port 8765 is taken, add `--port 8766`. Open the address it prints.
 
-Tests, from the repo root: `python3 -m unittest discover -s voice/tests`
+Tests, from the repo root: `~/.venvs/vip/bin/python -m unittest discover -s voice/tests` (without the engine's packages, some tests are skipped).
 
 ## Before submitting, in order
 
