@@ -35,7 +35,7 @@ Built at hackaTUM 2026 for the Avelios challenge *VIP: Virtual Interview Patient
 | **Personality** | Five patients with distinct manner, voice and reactions. Two share the same presenting illness. |
 | **Emotion** | Pitch, pace and loudness of the voice follow the situation; the 3D face shows expressions and gaze. |
 | **Video-call screen** | Mic, camera, pause, chat, notes and hand-over controls. |
-| **Bedside manner coaching** | Opt-in camera feedback on visible behaviour, such as frowning or looking away. |
+| **Bedside manner coaching** | Opt-in. The patient notices frowning, looking away, a raised or angry-sounding voice, and says so; it appears in the debrief. |
 | **Debrief** | Mark sheet with evidence, red flags, trust over the consultation, and the patient's point of view. |
 | **History extraction** | What was established, grouped by section, in the patient's words. Copy as JSON. |
 
@@ -228,6 +228,8 @@ Each patient starts with a trust score from 0 to 100. Every fact has a question 
 | Uses jargon | -8 |
 | Judges or lectures | -15 |
 | Visible cues (coaching on) | -5 to +3 |
+| Rushed, raised or angry-sounding voice (coaching on) | -3 to -12 |
+| Rude or aggressive words | -18 |
 
 Mood follows trust: *guarded* below 30, *neutral* below 60, *open* from 60.
 
@@ -359,6 +361,7 @@ WebSocket at `/ws`, JSON messages with a `type` field.
 └── voice/
     ├── main.py              Audio loop, speech, model streaming, WebSocket, CLI
     ├── patient.py           Disclosure gate, trust model, prompts
+    ├── tone.py              Notices a raised, sharp or rushed voice (opt-in)
     ├── cloud.py             Optional OpenAI and ElevenLabs, limits, fallbacks
     ├── demo_scenarios.py    The scripted demo scenarios
     ├── cases.json           Cases for terminal use
@@ -419,12 +422,12 @@ These used computer-generated voices, so they compare the models rather than pre
 | Voice engine with ElevenLabs key | The patient's lines are sent to ElevenLabs. |
 | Browser only, speech | The browser's speech recognition may send audio to the browser vendor. |
 | Claude patient (optional) | The conversation, with notes on how you come across (voice, typing, facial expression, eye contact), is sent to Anthropic. The API key is stored in the browser's `localStorage`; use a limited development key. |
-| Camera coaching | Opt-in. Frames are analysed in the browser; only a cue name such as `away` reaches the engine. |
+| Coaching | Opt-in. Frames are analysed in the browser and only a cue name such as `away` reaches the engine. Loudness, pitch and pace are compared with your usual voice on this computer and not stored. Neither is sent to OpenAI. |
 
 Voice models download on first start. The page loads its 3D, face and font libraries from public CDNs, so it is not fully offline. Progress and theme are kept in `localStorage`.
 
 > [!WARNING]
-> The EU AI Act restricts emotion recognition in education. Coaching is off by default and does not count towards marks, but its model classifies facial expressions. Have it assessed by someone qualified before real use. This is not legal advice.
+> The EU AI Act restricts emotion recognition in education. Coaching is off by default and not part of the checklist score, but it affects the patient's trust and rating, and it classifies facial expressions and tone of voice. Have it assessed by someone qualified before real use. This is not legal advice.
 
 ## Limitations
 

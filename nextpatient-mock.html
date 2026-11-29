@@ -430,8 +430,13 @@ h1 em{font-style:italic}
 #chatTab[aria-pressed=true],#notesTab[aria-pressed=true]{background:light-dark(rgba(18,24,33,.1),rgba(255,255,255,.14))}
 .ctl.end,.ctl.end:hover:not(:disabled){background:#c93a2c;color:#fff}
 .controls .sep{background:light-dark(rgba(18,24,33,.18),rgba(255,255,255,.16))}
-.top .tools{flex-wrap:nowrap;white-space:nowrap}
-@media(max-width:1100px){.ctx{display:none}}
+.top .tools{flex-wrap:nowrap;white-space:nowrap;flex:none}
+/* the side columns take the room they need, so the steps can never run under the patient's name */
+.top{grid-template-columns:auto minmax(0,1fr) auto;gap:24px}
+.top>:last-child{justify-self:end}
+.track li span{white-space:nowrap}
+.ctx{white-space:nowrap}
+@media(max-width:1240px){.ctx{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>

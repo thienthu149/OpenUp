@@ -4,7 +4,7 @@ Updated 29 November 2026.
 
 **What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**Evidence:** 62 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
+**Evidence:** 75 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
 
 ## Short answer
 
