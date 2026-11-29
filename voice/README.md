@@ -1,4 +1,4 @@
-# VIP local voice engine
+# OpenUp local voice engine
 
 A fully offline voice loop for the virtual patient: no cloud APIs, no API keys, no Docker.
 You talk, the patient answers in their own voice, and you can interrupt them at any time.

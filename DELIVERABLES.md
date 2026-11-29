@@ -1,4 +1,4 @@
-# VIP: deliverables check against the Avelios brief
+# OpenUp: deliverables check against the Avelios brief
 
 Updated 29 November 2026.
 

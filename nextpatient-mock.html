@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NextPatient Mock</title>
+<title>OpenUp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('np-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
@@ -479,7 +479,7 @@ body{background:light-dark(#f6f7f9,#0e131a)}
 <body>
 <div class="app">
   <header class="top">
-    <button class="brand" id="home" type="button" aria-label="NextPatient, back to rotations"><i><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#fff"/></svg></i><span>NextPatient</span></button>
+    <button class="brand" id="home" type="button" aria-label="OpenUp, back to rotations"><i><svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1h4v4h4v4H9v4H5V9H1V5h4z" fill="#fff"/></svg></i><span>OpenUp</span></button>
     <ol class="track" id="steps" aria-label="Case progress" hidden>
       <li data-s="wait"><i></i><span>Waiting room</span></li>
       <li data-s="room"><i></i><span>Consultation</span></li>
@@ -2357,7 +2357,7 @@ $('#askBtn').addEventListener('click',sendAsk);
 $('#cinp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendAsk()}});
 $('#cchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q)});
 $('#engBtn').addEventListener('click',e=>{eng=!eng;e.currentTarget.setAttribute('aria-pressed',eng);$('#engine').hidden=!eng;renderEngine()});
-$('#copyBtn').addEventListener('click',()=>{const link='https://nextpatient.app/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
+$('#copyBtn').addEventListener('click',()=>{const link='https://openup.example/review/'+Math.random().toString(36).slice(2,8);try{navigator.clipboard.writeText(link).then(()=>{$('#copyMsg').textContent='Copied: '+link},()=>{$('#copyMsg').textContent=link})}catch(x){$('#copyMsg').textContent=link}});
 
 const themeUI=()=>{const dark=document.documentElement.dataset.theme==='dark',b=$('#themeBtn');b.textContent=dark?'Light mode':'Dark mode';b.setAttribute('aria-label','Switch to '+(dark?'light':'dark')+' mode')};
 $('#themeBtn').addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('np-theme',t)}catch(e){}themeUI()});
