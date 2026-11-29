@@ -65,7 +65,7 @@
     "label": "Eases with rest",
     "sec": "hpc",
     "req": 0,
-    "kw": "\\brest\\b|go away|how long does|last|minutes|relieve|better",
+    "kw": "\\brest\\b|go away|how long does|how long.{0,20}last|does it last|\\blasts?\\b(?! (night|week|month|year|time))|minutes|relieve|better",
     "says": "Couple of minutes. I stand still, pretend to check my phone, and it goes.",
     "hides": "",
     "red": false
@@ -230,7 +230,7 @@
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you|matter",
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
     "says": "A tightness in my chest. Nothing dramatic.",
     "hides": "",
     "red": false
@@ -303,7 +303,7 @@
     "label": "Eases with rest",
     "sec": "hpc",
     "req": 0,
-    "kw": "\\brest\\b|go away|how long does|last|minutes|relieve|better",
+    "kw": "\\brest\\b|go away|how long does|how long.{0,20}last|does it last|\\blasts?\\b(?! (night|week|month|year|time))|minutes|relieve|better",
     "says": "A few minutes if I sit down. But every time I think: is this it?",
     "hides": "",
     "red": false
@@ -468,7 +468,7 @@
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you|matter",
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
     "says": "It’s my chest. It goes tight, and it scares me.",
     "hides": "",
     "red": false
@@ -530,7 +530,7 @@
     "label": "Reliever 5–6 times a day",
     "sec": "hpc",
     "req": 25,
-    "kw": "how often|how many times|blue inhaler|reliever|puff|use it",
+    "kw": "how often|how many times|blue inhaler|reliever|puff|use it|^(?!.*brown).*\\boften\\b.{0,30}inhaler",
     "says": "Five, six times a day lately. It’s nearly empty, that’s why I’m here.",
     "hides": "A couple of times, I guess.",
     "red": true
@@ -629,7 +629,7 @@
     "label": "Student, exams soon",
     "sec": "sh",
     "req": 0,
-    "kw": "work|job|studying|your studies|course|live|home|girlfriend|typical day",
+    "kw": "^(?!.*\\b(pets?|animals?|cats?|dogs?)\\b).*(work|job|studying|your studies|exams?|course|live|home|girlfriend|typical day)",
     "says": "Third year mechanical engineering. Exams in two weeks. I’m half at my flat, half at my girlfriend’s.",
     "hides": "",
     "red": false
@@ -662,7 +662,7 @@
     "label": "Breathing worse",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you|matter",
+    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
     "says": "My breathing’s been rubbish. I’m using my blue inhaler loads.",
     "hides": "",
     "red": false

@@ -36,6 +36,9 @@ CUES = {
 
 INTRO = re.compile(r"my name is|i['’]?m (dr|doctor|sam|one of|a (medical )?student)|i am (dr|doctor|a (medical )?student)|nice to meet|is it (ok|okay|alright) if|may i ask|^\s*(hi|hello|good (morning|afternoon|evening))\b", re.I)
 
+PLAN = re.compile(r"\b(we|i)(['’]ll| will|['’]re going to|['’]m going to| am going to| are going to)\b|get back to you|"
+                  r"that['’]s (all|everything)|thank you for (telling|coming|your time)|goodbye|see you", re.I)
+
 DEFAULT_LINES = {
     "hello": "Hello. Yes, go ahead.",
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
@@ -298,7 +301,7 @@ What you are allowed to say:
 - Each doctor message ends with a NOTE in square brackets from the simulation. The doctor can't see it. Never mention it.
 - Only use facts from the NOTEs and things you have already said. Put them in your own words, but keep their meaning, numbers and details exactly the same.
 - If the NOTE says HOLD BACK, give only the guarded answer and keep the truth to yourself.
-- If the doctor asks about something no NOTE covers, say briefly that you don't know or haven't noticed. Never make up symptoms, medicines, names, numbers or history.
+- If the doctor asks about something no NOTE covers, answer briefly in your own words that you don't know or haven't noticed. Never make up symptoms, medicines, names, numbers or history.
 - You don't know your diagnosis and you never give medical advice."""
 
     def turn_message(self, turn: Turn, mood: str | None = None) -> str:
@@ -316,11 +319,24 @@ What you are allowed to say:
             parts.append(f'The doctor used a medical word you don\'t understand. Say so, like: "{turn.line}"')
         elif turn.kind == "hello":
             parts.append(f'The doctor is introducing themselves. Greet them, like: "{turn.line}"')
-        elif turn.kind == "warm":
-            parts.append(f'Nothing new to tell. Respond to their kindness, like: "{turn.line}"')
-        elif turn.kind == "none":
-            parts.append(f'Nothing in your story answers this. Reply briefly and naturally, or say you don\'t know, like: "{turn.line}"')
+        elif turn.kind in ("warm", "none"):
+            # no example line here: a small model copies it word for word, and the patient sounds stuck
+            parts.append("No new fact for this turn. Reply to what the doctor actually just said, in one short sentence "
+                         f"that fits their words, the way {c.first} would say it. {self._react_to(turn)} "
+                         "Do not repeat a sentence you have already said.")
         return f'Doctor: "{turn.text}"\n[NOTE: {" ".join(parts)}]'
+
+    @staticmethod
+    def _react_to(turn: Turn) -> str:
+        t = turn.text
+        if PLAN.search(t):
+            return "They are telling you what happens next or wrapping up: react to that, perhaps asking about what you came for."
+        if turn.kind == "warm":
+            return "They are being kind: accept it your way, maybe with how you feel right now."
+        if t.endswith("?") or OPEN.search(t) or CLOSED.search(t):
+            return ("They asked something your story does not cover: answer vaguely and honestly without inventing any "
+                    "detail, for example that you are not sure or have not noticed. Do not say yes or no to anything about your health or past.")
+        return "If it is a comment, acknowledge it. If the words make no sense, ask them to say it again."
 
     def state_dict(self) -> dict[str, Any]:
         return {"trust": self.trust, "mood": self.mood, "st": self.states}
