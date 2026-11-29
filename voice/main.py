@@ -429,12 +429,19 @@ def clean(s: str, name: str) -> str:
 class Chunker:
     """Turns a token stream into speakable sentences. The first chunk may be a clause, so audio starts sooner."""
     END = re.compile(r"[.!?…]+[\"'”’)]*\s")
+    # small models sometimes copy the hidden instructions into their reply; nothing from there on is speech
+    LEAK = re.compile(r"\[|\(\s*(?i:note)\b|\bNOTE\b|\bDoctor\s*:|\b(?i:inside you think)\b")
 
     def __init__(self, name: str):
         self.buf, self.first, self.name = "", True, name
+        self.leaked = False
 
     def feed(self, delta: str) -> list[str]:
+        if self.leaked:
+            return []
         self.buf += delta
+        if (leak := self.LEAK.search(self.buf)):
+            self.buf, self.leaked = self.buf[:leak.start()], True
         out = []
         while (m := self.END.search(self.buf)):
             out.append(self.buf[:m.end()]); self.buf = self.buf[m.end():]
@@ -699,14 +706,20 @@ class Engine:
                     self.args.mode == "llm" or (self.args.mode == "hybrid" and turn.kind != "facts"))
                 if use_llm:
                     chunker = Chunker(p.case.first)
-                    first = True
+                    first, spoke = True, False
                     async for delta in self.llm.stream(self.history + [user_msg], self.args.max_tokens):
                         if first:
                             r.m["llm_first_ms"] = (time.perf_counter() - t_llm) * 1000; first = False
                         for s in chunker.feed(delta):
                             synth_q.put_nowait(s)
+                            spoke = True
                     for s in chunker.flush():
                         synth_q.put_nowait(s)
+                        spoke = True
+                    if not spoke:                        # the whole reply was unusable: use the case's own words
+                        ch = Chunker(p.case.first)
+                        for s in ch.feed(turn.scripted + " ") + ch.flush():
+                            synth_q.put_nowait(s)
                 else:
                     r.m["llm_first_ms"] = 0.0
                     ch = Chunker(p.case.first)           # sentence by sentence: faster start, precise barge-in
