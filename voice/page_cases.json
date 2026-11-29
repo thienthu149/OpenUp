@@ -1,6 +1,7 @@
 [
  {
   "id": "klaus",
+  "sex": "m",
   "name": "Klaus Brenner",
   "first": "Klaus",
   "age": 58,
@@ -29,13 +30,18 @@
     "Sorry, you lost me there.",
     "Can’t say I’ve thought about it."
    ],
-   "bye": "Right. Can I go back to work now?"
+   "bye": "Right. Can I go back to work now?",
+   "judge": "",
+   "plan": "",
+   "warms": []
   },
   "th": {
    "emp": "That was decent of them. I relaxed a bit.",
    "jar": "Fancy words. I switched off.",
    "judge": "Here comes a lecture. I’ll keep the rest to myself."
   },
+  "scripted": false,
+  "extras": [],
   "facts": [
    {
     "id": "onset",
@@ -230,7 +236,7 @@
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "kw": "bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\\b|matter",
     "says": "A tightness in my chest. Nothing dramatic.",
     "hides": "",
     "red": false
@@ -239,6 +245,7 @@
  },
  {
   "id": "weber",
+  "sex": "f",
   "name": "Ingrid Weber",
   "first": "Ingrid",
   "age": 58,
@@ -267,13 +274,18 @@
     "I don’t know. Should I know that?",
     "I’m not sure. Sorry."
    ],
-   "bye": "Thank you. Will someone call me about the results?"
+   "bye": "Thank you. Will someone call me about the results?",
+   "judge": "",
+   "plan": "",
+   "warms": []
   },
   "th": {
    "emp": "They were kind. I could breathe again.",
    "jar": "I didn’t understand that and it frightened me.",
    "judge": "I felt ashamed. I won’t tell them anything else."
   },
+  "scripted": false,
+  "extras": [],
   "facts": [
    {
     "id": "onset",
@@ -468,7 +480,7 @@
     "label": "Chest tightness",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "kw": "bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\\b|matter",
     "says": "It’s my chest. It goes tight, and it scares me.",
     "hides": "",
     "red": false
@@ -477,6 +489,7 @@
  },
  {
   "id": "jonas",
+  "sex": "m",
   "name": "Jonas Keller",
   "first": "Jonas",
   "age": 24,
@@ -505,13 +518,18 @@
     "Hm, never thought about it.",
     "Is that important for the inhaler?"
    ],
-   "bye": "Cool. Can I still get the inhaler today?"
+   "bye": "Cool. Can I still get the inhaler today?",
+   "judge": "",
+   "plan": "",
+   "warms": []
   },
   "th": {
    "emp": "Okay, they’re not judging me. That helps.",
    "jar": "They lost me. I just nodded.",
    "judge": "Great, a lecture. Not telling them about the vaping now."
   },
+  "scripted": false,
+  "extras": [],
   "facts": [
    {
     "id": "onset",
@@ -662,7 +680,7 @@
     "label": "Breathing worse",
     "sec": "pc",
     "req": 0,
-    "kw": "bring|today|wrong|help you|problem|what happened|how are you\\b|matter",
+    "kw": "bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\\b|matter",
     "says": "My breathing’s been rubbish. I’m using my blue inhaler loads.",
     "hides": "",
     "red": false
@@ -671,6 +689,7 @@
  },
  {
   "id": "marco",
+  "sex": "m",
   "name": "Marco Rossi",
   "first": "Marco",
   "age": 41,
@@ -699,13 +718,18 @@
     "I don’t care about that right now.",
     "What does that have to do with my son?"
    ],
-   "bye": "Fine. You said 30 minutes. I’m holding you to that."
+   "bye": "Fine. You said 30 minutes. I’m holding you to that.",
+   "judge": "",
+   "plan": "",
+   "warms": []
   },
   "th": {
    "emp": "Finally someone who listens. I can stop shouting.",
    "jar": "More excuses in fancy words.",
    "judge": "“Calm down”? Now I’m really angry."
   },
+  "scripted": false,
+  "extras": [],
   "facts": [
    {
     "id": "injury",
@@ -803,6 +827,339 @@
     "req": 0,
     "kw": "going on|what happened|how can i help|matter|wrong|today|tell me",
     "says": "Four hours! My son is in pain and nobody has even looked at him properly.",
+    "hides": "",
+    "red": false
+   }
+  ]
+ },
+ {
+  "id": "lena",
+  "sex": "f",
+  "name": "Lena Hoffmann",
+  "first": "Lena",
+  "age": 34,
+  "job": "Software project manager",
+  "trait": "Composed and brisk, hides how many painkillers she takes",
+  "start": 30,
+  "reassure": false,
+  "referral": "Lena, 34, project manager. Booked online: “headaches, need something stronger”. On her work break.",
+  "diagnosis": "Likely medication-overuse headache on a background of past migraine, with a tension-type pattern. Fears a brain tumour after an aunt’s death. No red flags on history.",
+  "voice": {
+   "pitch": 1.15
+  },
+  "tts": {
+   "voice": "en_GB-jenny_dioco-medium",
+   "speed": 0.98
+  },
+  "jargon": "photophob|phonophob|analges|prodrom|paraesthes|neurolog|cephalalg|aetiolog",
+  "judge": "",
+  "lines": {
+   "open": "Hi. Sorry, I’ve only got a short break. I just need something stronger for these headaches.",
+   "hello": "Yes, that’s fine. I’m Lena.",
+   "warm": "Thank you. It’s been a lot lately.",
+   "jargon": "Sorry, what does that mean? Normal words, please.",
+   "fall": [
+    "Sorry, could you ask that another way?",
+    "Hm. I’m not sure. Is that to do with the headaches?",
+    "I haven’t really noticed, to be honest."
+   ],
+   "bye": "Okay. Thank you for taking the time.",
+   "judge": "I’m not an addict. I’ve got a job to do, okay?",
+   "plan": "Okay. That makes sense. I was worried you’d just send me away.",
+   "warms": [
+    "Thank you. It’s been a lot lately.",
+    "That helps, actually. Go on.",
+    "Okay. I didn’t think anyone would ask."
+   ]
+  },
+  "th": {
+   "emp": "They took me seriously. I can say a bit more.",
+   "jar": "That word lost me.",
+   "judge": "I felt like an addict. I’m not telling them any more."
+  },
+  "scripted": true,
+  "extras": [
+   {
+    "kw": "your name|who are you|called",
+    "say": "Lena. Lena Hoffmann."
+   },
+   {
+    "kw": "how old|your age|date of birth",
+    "say": "I’m thirty-four."
+   },
+   {
+    "kw": "coping|managing|how are you (feeling|doing)|how do you feel",
+    "say": "Honestly? Not great. I’m tired all the time."
+   },
+   {
+    "kw": "hobb|spare time|free time|weekend|sport|exercise",
+    "say": "I used to run. I haven’t in months."
+   },
+   {
+    "kw": "\\beat\\b|eating|breakfast|lunch|\\bmeals?\\b|\\bdiet\\b",
+    "say": "I usually skip breakfast. Lunch is at my desk."
+   },
+   {
+    "kw": "water|hydrat",
+    "say": "Not much water, to be honest."
+   },
+   {
+    "kw": "eyes? test|eyes tested|glasses|optician",
+    "say": "I had my eyes tested last month. All normal."
+   },
+   {
+    "kw": "travel|abroad|holiday",
+    "say": "No, nowhere recently."
+   },
+   {
+    "kw": "questions for me|want to ask|any questions",
+    "say": "Do you think it could be something serious?"
+   },
+   {
+    "kw": "goodbye|take care|see you",
+    "say": "Okay. Thank you."
+   }
+  ],
+  "facts": [
+   {
+    "id": "onset",
+    "topic": "daily for four months",
+    "label": "Daily for four months",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "when did|since when|how long have|\\bstart|\\bbegan|first notice|how (often|many days).{0,20}(get|have) (them|these|it\\b|headaches?)",
+    "says": "I’ve had the odd one for years. They went daily about four months ago.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "site",
+    "topic": "both sides, band-like",
+    "label": "Both sides, band-like",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "where (exactly|is|does it hurt|do you feel)|point to|show me where|which part|where.{0,20}(pain|head)|one side",
+    "says": "Both sides. Across my forehead and round the back.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "character",
+    "topic": "tight, pressing",
+    "label": "Tight, pressing",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "what.{0,20}(feel|is it) like|describe|kind of pain|type of pain|throbbing|pressing|stabbing|more about",
+    "says": "Like a tight band pressing in. Not really throbbing.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "severity",
+    "topic": "five out of ten",
+    "label": "Five out of ten",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "how bad|out of (ten|10)|\\bscale\\b|how severe|severity|how painful|rate (it|the)",
+    "says": "Usually five out of ten. Worse by the afternoon.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "timing",
+    "topic": "wakes with it, returns as tablets wear off",
+    "label": "Wakes with it, returns as tablets wear off",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "time of day|(?<!good )morning|when you wake|come and go|constant|all day|during the day",
+    "says": "It’s often there when I wake up, and it comes back when the tablets wear off.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "triggers",
+    "topic": "worse with screens and stress",
+    "label": "Worse with screens and stress",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "trigger|worse|bring(s)? it on|better|reliev|what helps",
+    "says": "Screens and stress make it worse. Tablets help for a few hours.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "assoc",
+    "topic": "the other symptoms",
+    "label": "Mild nausea only",
+    "sec": "hpc",
+    "req": 0,
+    "kw": "nause|\\bsick\\b|vomit|\\blight\\b|noise|other symptom|flashing|zig",
+    "says": "A bit of nausea sometimes. No vomiting, no flashing lights.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "redflags",
+    "topic": "no red-flag symptoms",
+    "label": "No red-flag symptoms",
+    "sec": "ros",
+    "req": 0,
+    "kw": "sudden|thunderclap|worst (ever|headache)|weakness|numb|vision|speech|stiff neck|neck stiff|seizure|\\bfits?\\b|confus",
+    "says": "No. Never sudden like a thunderclap. No weakness, no stiff neck, and my vision’s fine.",
+    "hides": "",
+    "red": true
+   },
+   {
+    "id": "injury",
+    "topic": "no head injury",
+    "label": "No head injury",
+    "sec": "ros",
+    "req": 0,
+    "kw": "hit your head|head injury|bang(ed)? your head|accident|\\bfall\\b|\\bfallen\\b",
+    "says": "No, I haven’t hit my head.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "pmh",
+    "topic": "my past health",
+    "label": "Migraine as a student",
+    "sec": "pmh",
+    "req": 0,
+    "kw": "^(?!.*\\bfamily\\b).*(\\bpast\\b|before|history|illness|hospital|operation|condition|diagnosed|migraine|otherwise healthy)",
+    "says": "I had migraines as a student, maybe once a month. Otherwise I’m healthy.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "meds",
+    "topic": "my tablets",
+    "label": "Painkillers nearly every day",
+    "sec": "dh",
+    "req": 45,
+    "kw": "painkiller|tablet|\\bpills?\\b|medication|medicine|ibuprofen|paracetamol|take anything|taking anything|prescri",
+    "says": "Honestly? Ibuprofen or paracetamol nearly every day. Often both, for about four months.",
+    "hides": "Just the odd painkiller.",
+    "red": true
+   },
+   {
+    "id": "allergy",
+    "topic": "no allergies",
+    "label": "No allergies",
+    "sec": "dh",
+    "req": 0,
+    "kw": "allerg",
+    "says": "No, no allergies.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "pregnancy",
+    "topic": "not pregnant, has a coil",
+    "label": "Not pregnant, has a coil",
+    "sec": "ros",
+    "req": 0,
+    "kw": "pregnan|contracept|your period|\\bcoil\\b",
+    "says": "No chance I’m pregnant. I have a coil.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "family",
+    "topic": "my family history",
+    "label": "Aunt died of a brain tumour",
+    "sec": "fh",
+    "req": 30,
+    "kw": "family|\\b(grand)?(father|mother|parents?)\\b|\\b(mum|dad|aunt|uncle|brothers?|sisters?|relatives?)\\b|\\brun in\\b",
+    "says": "My aunt had a brain tumour. She died last spring.",
+    "hides": "Nothing much. Everyone gets headaches.",
+    "red": true
+   },
+   {
+    "id": "caffeine",
+    "topic": "five or six coffees a day",
+    "label": "Five or six coffees a day",
+    "sec": "sh",
+    "req": 35,
+    "kw": "coffee|caffeine|\\btea\\b|energy drink",
+    "says": "Five or six coffees a day. I know.",
+    "hides": "A couple of coffees.",
+    "red": false
+   },
+   {
+    "id": "sleep",
+    "topic": "about five hours of sleep",
+    "label": "About five hours of sleep",
+    "sec": "sh",
+    "req": 0,
+    "kw": "sleep|bed ?time",
+    "says": "Badly. About five hours. I wake up and check my work phone.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "alcohol",
+    "topic": "my drinking",
+    "label": "Little alcohol",
+    "sec": "sh",
+    "req": 0,
+    "kw": "alcohol|\\bwine\\b|\\bbeer\\b",
+    "says": "A glass of wine at the weekend, that’s all.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "smoking",
+    "topic": "smoking",
+    "label": "Never smoked",
+    "sec": "sh",
+    "req": 0,
+    "kw": "smok|cigar|tobacco|vape",
+    "says": "No, I’ve never smoked.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "social",
+    "topic": "long screen days, lives with partner",
+    "label": "Long screen days, lives with partner",
+    "sec": "sh",
+    "req": 0,
+    "kw": "what do you do|your job|for work|occupation|where do you work|\\blive\\b|at home|partner|typical day",
+    "says": "I manage software projects. Long days at a screen. I live with my partner.",
+    "hides": "",
+    "red": false
+   },
+   {
+    "id": "stress",
+    "topic": "fears redundancy",
+    "label": "Fears redundancy",
+    "sec": "sh",
+    "req": 40,
+    "kw": "stress|pressure at|under pressure|at work|how.s work|how is work|going on in your life|anything changed",
+    "says": "There are redundancies. I’m scared that if I take a sick day, I’m next.",
+    "hides": "Work’s just busy.",
+    "red": false
+   },
+   {
+    "id": "ice",
+    "topic": "what really worries me",
+    "label": "Fears a brain tumour",
+    "sec": "ice",
+    "req": 55,
+    "kw": "worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind",
+    "says": "I keep thinking it’s a tumour, like my aunt. I’ve been scared to say it out loud.",
+    "hides": "I just want something stronger, really.",
+    "red": false
+   },
+   {
+    "id": "complaint",
+    "topic": "daily headaches",
+    "label": "Daily headaches",
+    "sec": "pc",
+    "req": 0,
+    "kw": "bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\\b(?! (coping|feeling|doing|managing))|matter",
+    "says": "Headaches. I’m getting them nearly every day now.",
     "hides": "",
     "red": false
    }

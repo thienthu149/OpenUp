@@ -11,6 +11,8 @@ Built at hackaTUM 2026 for the Avelios challenge *VIP: Virtual Interview Patient
 
 - [Features](#features)
 - [Quick start](#quick-start)
+- [Cloud voices and replies](#cloud-voices-and-replies-optional)
+- [Scripted demo](#scripted-demo)
 - [Using the app](#using-the-app)
 - [Architecture](#architecture)
 - [Patient cases](#patient-cases)
@@ -30,7 +32,7 @@ Built at hackaTUM 2026 for the Avelios challenge *VIP: Virtual Interview Patient
 |---|---|
 | **Spoken consultation** | Talk in English; the patient replies in a synthetic voice. With a headset you can interrupt them. |
 | **Selective disclosure** | Facts are revealed only when asked about. Sensitive ones also need trust. |
-| **Personality** | Four patients with distinct manner, voice and reactions. Two share the same presenting illness. |
+| **Personality** | Five patients with distinct manner, voice and reactions. Two share the same presenting illness. |
 | **Emotion** | Pitch, pace and loudness of the voice follow the situation; the 3D face shows expressions and gaze. |
 | **Video-call screen** | Mic, camera, pause, chat, notes and hand-over controls. |
 | **Bedside manner coaching** | Opt-in camera feedback on visible behaviour, such as frowning or looking away. |
@@ -81,6 +83,43 @@ Then open **http://127.0.0.1:8765**. The engine serves the web app itself.
 ### Without the voice engine
 
 Open `nextpatient-mock.html` directly in a browser. The patient then runs on a built-in script, and the browser's own speech features are used where available. In the **Patient AI** dialog you can instead enter a Claude API key to have Claude play the patient. See [Privacy and data flow](#privacy-and-data-flow) before using either.
+
+## Cloud voices and replies (optional)
+
+For a more natural voice and better free conversation, the engine can use OpenAI and ElevenLabs. Copy `voice/.env.example` to `voice/.env`, paste your keys and restart the engine. `voice/.env` is ignored by git. Never commit keys.
+
+| Service | Used for | Fallback |
+|---|---|---|
+| OpenAI (`gpt-4o-mini` by default) | Replies the case file does not word itself | Ollama |
+| ElevenLabs (`eleven_v4_turbo`) | Every spoken line | Piper |
+
+Each line carries a short direction chosen by patient and mood, such as `[frightened]` or `[gruff]`, which the model performs and does not read out. Set `ELEVEN_MODEL=eleven_flash_v2_5` for a faster, plainer voice; it is also the automatic fallback if the expressive model is refused.
+
+Each built-in patient gets a different voice, picked from your account by gender, age and accent. Override one with `ELEVEN_VOICE_KLAUS=<voice id>`.
+
+The fallback takes over when a key is missing, a call fails or a limit is reached. Spending is limited by:
+
+| Guardrail | Default |
+|---|---|
+| OpenAI calls per consultation / per day | 40 / 300 |
+| OpenAI tokens per day | 150,000 |
+| Tokens per reply | 70 |
+| History sent to OpenAI | last 6 exchanges |
+| ElevenLabs characters per consultation / per day | 2,500 / 8,000 |
+| Characters in one line | 300 |
+
+Also: facts use the case's own words, so most turns need no model call; each spoken line is cached and paid for once; and a new line is only sent to ElevenLabs after you have finished your question. Change limits in `voice/.env`; today's use is kept in `voice/.cache/usage.json`. The daily limits are enforced by this program only, so also set a spending limit in each provider's account.
+
+`--local` ignores the keys.
+
+## Scripted demo
+
+**Lena Hoffmann** (headache, non-smoker) answers entirely from her case file, so the same questions give the same answers. The language model is never used for her. Print the three demo scenarios with:
+
+```bash
+cd voice
+~/.venvs/openup/bin/python demo_scenarios.py
+```
 
 ## Using the app
 
@@ -191,6 +230,16 @@ Each patient starts with a trust score from 0 to 100. Every fact has a question 
 
 Mood follows trust: *guarded* below 30, *neutral* below 60, *open* from 60.
 
+### Grounding
+
+The case file is the only source of medical statements.
+
+1. Questions that match a fact are answered in the case's own words (`hybrid` mode).
+2. A medical question the case cannot answer gets a fixed "I'm not sure" reply. The model is not asked.
+3. Anything the model does write is checked before it is spoken. A sentence with a symptom, body part, medicine, illness, number or time that the case has not given the patient is dropped, along with what follows.
+
+The check is a word list, so it limits invented claims but cannot guarantee none. The cases themselves still need review by a clinician.
+
 ### Reply modes
 
 | `--mode` | Fact answers | Everything else | Use it when |
@@ -218,6 +267,7 @@ In every mode, introductions and purely guarded answers use the case's own words
 | Ingrid Weber, 58 | Chest pain | Anxious, hides what shames them | 18 | 25 |
 | Jonas Keller, 24 | Asthma | Casual, in a hurry | 14 | 35 |
 | Marco Rossi, 41 | Angry relative of an injured child | Angry, frightened underneath | 9 | 12 |
+| Lena Hoffmann, 34 | Daily headaches (scripted demo) | Composed, hides how many painkillers she takes | 22 | 30 |
 
 Cases are defined in `nextpatient-mock.html`. When a consultation starts, the page sends the whole case to the engine. A fact looks like this:
 
@@ -260,6 +310,8 @@ Options for `voice/main.py`; run with `--help` for the full list.
 |---|---|---|
 | `--mode` | `auto` | `auto`, `llm`, `hybrid` or `scripted` |
 | `--model` | `gemma3:4b` | Any installed Ollama model (also `VIP_MODEL`) |
+| `--openai-model` | `gpt-4o-mini` | OpenAI model, when a key is set |
+| `--local` | off | Ignore cloud keys |
 | `--whisper` | `tiny.en` | `base.en` is more accurate and slightly slower |
 | `--port` | `8765` | Port for the web app and WebSocket |
 | `--input-device`, `--output-device` | system default | Device number or part of its name |
@@ -303,6 +355,8 @@ WebSocket at `/ws`, JSON messages with a `type` field.
 └── voice/
     ├── main.py              Audio loop, speech, model streaming, WebSocket, CLI
     ├── patient.py           Disclosure gate, trust model, prompts
+    ├── cloud.py             Optional OpenAI and ElevenLabs, limits, fallbacks
+    ├── demo_scenarios.py    The scripted demo scenarios
     ├── cases.json           Cases for terminal use
     ├── page_cases.json      Cases exported from the web app, used by tests
     ├── requirements.txt     Pinned Python packages
@@ -356,7 +410,9 @@ These used computer-generated voices, so they compare the models rather than pre
 
 | Mode | Where data goes |
 |---|---|
-| Voice engine | Audio, transcripts and replies are processed on your machine. The engine listens on `127.0.0.1` by default. |
+| Voice engine, no keys | Audio, transcripts and replies are processed on your machine. The engine listens on `127.0.0.1` by default. |
+| Voice engine with OpenAI key | Transcribed questions and the case notes are sent to OpenAI. Audio stays local. |
+| Voice engine with ElevenLabs key | The patient's lines are sent to ElevenLabs. |
 | Browser only, speech | The browser's speech recognition may send audio to the browser vendor. |
 | Claude patient (optional) | The conversation, with notes on how you come across (voice, typing, facial expression, eye contact), is sent to Anthropic. The API key is stored in the browser's `localStorage`; use a limited development key. |
 | Camera coaching | Opt-in. Frames are analysed in the browser; only a cue name such as `away` reaches the engine. |
@@ -369,7 +425,7 @@ Voice models download on first start. The page loads its 3D, face and font libra
 ## Limitations
 
 - Questions are recognised by patterns, so unusual phrasing can be missed or matched wrongly.
-- For questions a case does not cover, the language model can still invent small details.
+- For small talk, the language model can still invent harmless details; medical ones are filtered by a word list.
 - Speech recognition struggles with noise. There is no echo cancellation.
 - Audio devices are chosen when the engine starts.
 - With the engine running, patient-initiated interruptions and the Claude patient are off.
@@ -392,6 +448,6 @@ Voice models download on first start. The page loads its 3D, face and font libra
 
 ## Third-party components
 
-[Silero VAD](https://github.com/snakers4/silero-vad), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Piper](https://github.com/OHF-Voice/piper1-gpl), [Ollama](https://ollama.com), [Gemma 3](https://ai.google.dev/gemma), [TalkingHead](https://github.com/met4citizen/TalkingHead), [three.js](https://threejs.org), [face-api](https://github.com/vladmandic/face-api) and IBM Plex Sans.
+[Silero VAD](https://github.com/snakers4/silero-vad), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Piper](https://github.com/OHF-Voice/piper1-gpl), [Ollama](https://ollama.com), [Gemma 3](https://ai.google.dev/gemma), the [OpenAI](https://openai.com) and [ElevenLabs](https://elevenlabs.io) APIs (optional), [TalkingHead](https://github.com/met4citizen/TalkingHead), [three.js](https://threejs.org), [face-api](https://github.com/vladmandic/face-api) and IBM Plex Sans.
 
 Each has its own licence; check them before reuse. In particular, **the 3D avatars are free for non-commercial use only**. Investigation results and linked patient records shown in the app are illustrative samples. This repository does not yet include a licence of its own.

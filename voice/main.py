@@ -29,6 +29,7 @@ from typing import Any, AsyncIterator, Callable
 
 import numpy as np
 
+import cloud
 from patient import VOICE_STYLES, Case, Patient, Turn, load_cases
 
 HERE = Path(__file__).resolve().parent
@@ -491,6 +492,8 @@ class Engine:
         self.tts: PiperTTS | None = None
         self.voices: dict[str, PiperTTS] = {}
         self.player: Player | None = None
+        self.budget: cloud.Budget | None = None
+        self.eleven: cloud.ElevenLabs | None = None
         self.spec: Reply | None = None         # reply being prepared while the student may still be talking
         self.reply: Reply | None = None        # committed reply (thinking or speaking)
         self.carry_audio: np.ndarray | None = None
@@ -522,15 +525,35 @@ class Engine:
         self.vad = SileroVAD(ensure_silero())
         self.stt = STT(a.whisper, a.stt_threads)
         self.llm = None if a.mode == "scripted" else Ollama(a.ollama, a.model, a.cpu_only, a.num_ctx)
+        if not a.local:
+            cloud.load_env()
+            self.budget = cloud.Budget()
+        use_openai = bool(self.budget and self.llm and cloud.openai_key())
+        where = "CPU"
         if self.llm:
-            await self.llm.check()
-            await self.llm.warm("You are a patient.")          # loads the model so we can see where it runs
-            gpu = await self.llm.on_gpu()
-            if a.mode == "auto":
-                a.mode = "llm" if gpu else "hybrid"
-            where = "GPU" if gpu else "CPU"
-        print(f"  ready in {time.perf_counter() - t:.1f}s · STT whisper {a.whisper} int8 · "
-              f"LLM {f'{a.model} on {where}, mode {a.mode}' if self.llm else 'off (scripted)'} · TTS Piper", flush=True)
+            try:
+                await self.llm.check()
+                await self.llm.warm("You are a patient.")      # loads the model so we can see where it runs
+                gpu = await self.llm.on_gpu()
+                where = "GPU" if gpu else "CPU"
+            except (Exception, SystemExit) as e:
+                if not use_openai:
+                    raise
+                print(f"  no local backup model: {e}", flush=True)
+                self.llm, gpu = None, False
+            if a.mode == "auto":                               # hybrid asks a cloud model least often
+                a.mode = "llm" if gpu and not use_openai else "hybrid"
+        if use_openai:
+            self.llm = cloud.CloudLLM(cloud.openai_key(), a.openai_model, self.llm, self.budget)
+        if self.budget and cloud.eleven_key():
+            self.eleven = await asyncio.to_thread(cloud.ElevenLabs, cloud.eleven_key(), self.budget)
+        llm = (f"OpenAI {a.openai_model}, backup {a.model} on {where}, mode {a.mode}" if use_openai
+               else f"{a.model} on {where}, mode {a.mode}" if self.llm else "off (scripted)")
+        print(f"  ready in {time.perf_counter() - t:.1f}s · STT whisper {a.whisper} int8 · LLM {llm} · "
+              f"TTS {'ElevenLabs, backup Piper' if self.eleven else 'Piper'}", flush=True)
+        if use_openai or self.eleven:
+            print(f"  cloud is on: what is said leaves this computer (--local turns it off). {self.budget.summary()}",
+                  flush=True)
         if self.llm and a.mode == "hybrid":
             print("  hybrid: fact answers use the case's own words (fast); the LLM handles everything else", flush=True)
 
@@ -539,7 +562,10 @@ class Engine:
         key = f"{name}@{speed}"
         if key not in self.voices:
             self.voices[key] = PiperTTS(name, speed)
-        return self.voices[key]
+        if not self.eleven:
+            return self.voices[key]
+        chosen = self.eleven.voice_for(case.id, case.sex, case.age)
+        return cloud.ElevenVoice(self.eleven, chosen, self.voices[key], case.id)
 
     def set_pause(self, on: bool) -> None:
         """The student paused: stop listening, drop a half-heard question and hold the patient's voice."""
@@ -557,6 +583,8 @@ class Engine:
         await self.stop_session(say_bye=False)
         self.set_pause(False)
         self.patient = Patient(case)
+        if self.budget:
+            self.budget.new_session()                          # the per-consultation limits start again
         self.history = [{"role": "system", "content": self.patient.system_prompt(opening=True)}]
         self.tts = await asyncio.to_thread(self.voice, case)
         if self.player is None or self.player.rate != self.tts.rate:
@@ -594,7 +622,10 @@ class Engine:
         r = Reply(text="", t_voice=time.monotonic())
         r.committed.set()
         r.sentences = [text]
-        audio = await asyncio.to_thread(self.tts, text, self.patient.mood)
+        p = self.patient                      # greetings and goodbyes carry the patient's manner too
+        mood = ("upset" if p.case.judge and p.trust < 25 else "anxious" if p.case.reassure
+                else "guarded" if p.mood == "guarded" else "neutral")
+        audio = await asyncio.to_thread(self.tts, text, mood)
         self.reply = r
         self._out(r, audio, 0)
         r.produced = True
@@ -702,20 +733,27 @@ class Engine:
                         asyncio.create_task(self._commit(r, user_msg))]
             try:
                 t_llm = time.perf_counter()
-                use_llm = self.llm is not None and not turn.exact and (
+                use_llm = self.llm is not None and not turn.exact and not p.case.scripted and (
                     self.args.mode == "llm" or (self.args.mode == "hybrid" and turn.kind != "facts"))
                 if use_llm:
                     chunker = Chunker(p.case.first)
-                    first, spoke = True, False
+                    first, spoke, blocked = True, False, False
+
+                    def say(sentences: list[str]) -> None:
+                        nonlocal spoke, blocked
+                        for s in sentences:
+                            if not blocked and not p.grounded(s, turn):
+                                blocked = True            # nothing after an invented claim is trusted either
+                                print(f"  (not said, the case doesn't support it: {s!r})", flush=True)
+                            if not blocked:
+                                synth_q.put_nowait(s)
+                                spoke = True
+
                     async for delta in self.llm.stream(self.history + [user_msg], self.args.max_tokens):
                         if first:
                             r.m["llm_first_ms"] = (time.perf_counter() - t_llm) * 1000; first = False
-                        for s in chunker.feed(delta):
-                            synth_q.put_nowait(s)
-                            spoke = True
-                    for s in chunker.flush():
-                        synth_q.put_nowait(s)
-                        spoke = True
+                        say(chunker.feed(delta))
+                    say(chunker.flush())
                     if not spoke:                        # the whole reply was unusable: use the case's own words
                         ch = Chunker(p.case.first)
                         for s in ch.feed(turn.scripted + " ") + ch.flush():
@@ -768,7 +806,10 @@ class Engine:
 
     async def _synth_worker(self, r: Reply, q: "asyncio.Queue[str | None]", mood: str) -> None:
         assert self.tts
+        cached = getattr(self.tts, "cached", None)
         while (s := await q.get()) is not None:
+            if cached and not cached(s, mood):
+                await r.committed.wait()     # don't pay for a draft that is thrown away if the student carries on
             t = time.perf_counter()
             audio = await asyncio.to_thread(self.tts, s, mood)
             if not r.sentences:
@@ -851,7 +892,8 @@ class Engine:
                 t = msg.get("type")
                 if t == "hello":
                     await ws.send(json.dumps({"type": "ready", "stt": f"whisper {self.args.whisper}",
-                                              "llm": self.args.model if self.llm else "scripted", "tts": "Piper",
+                                              "llm": getattr(self.llm, "model", "scripted"),
+                                              "tts": "ElevenLabs" if self.eleven else "Piper",
                                               "barge_in": not self.args.no_barge_in}))
                 elif t == "start" and isinstance(msg.get("case"), dict):
                     await self.start_session(Case.from_json(msg["case"]))
@@ -969,7 +1011,7 @@ async def run_script(args: argparse.Namespace) -> None:
         turn = p.evaluate(q)
         msg = {"role": "user", "content": p.turn_message(turn)}
         t = time.perf_counter(); first = None; reply = ""
-        if llm and not turn.exact and (args.mode == "llm" or turn.kind != "facts"):
+        if llm and not turn.exact and not p.case.scripted and (args.mode == "llm" or turn.kind != "facts"):
             ch = Chunker(p.case.first)
             async for d in llm.stream(history + [msg], args.max_tokens):
                 first = first or (time.perf_counter() - t)
@@ -1012,6 +1054,9 @@ def main() -> None:
                     help="llm: LLM phrases every reply; hybrid: fact answers use the case's own words (fastest), "
                          "LLM handles the rest; scripted: no LLM; auto: llm if Ollama runs on a GPU, else hybrid")
     ap.add_argument("--model", default=os.environ.get("VIP_MODEL", "gemma3:4b"), help="Ollama model")
+    ap.add_argument("--openai-model", default=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+                    help="used when OPENAI_API_KEY is set (see .env.example)")
+    ap.add_argument("--local", action="store_true", help="ignore cloud keys: nothing leaves this computer")
     ap.add_argument("--ollama", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
     ap.add_argument("--cpu-only", action="store_true", help="keep the LLM off the GPU (num_gpu=0)")
     ap.add_argument("--num-ctx", type=int, default=4096)

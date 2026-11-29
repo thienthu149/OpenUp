@@ -712,7 +712,7 @@ let CASE={id:'chest-tightness-01',
  {id:'site',sec:'hpc',label:'Middle of the chest',req:0,gesture:1,kw:/where (exactly|is|does it hurt|do you feel)|point to|show me where|which part of|where.{0,20}(pain|tight|chest|hurt)/i,a:{klaus:['','Middle of the chest. Right here, behind the bone.'],weber:['','Here, in the middle. It feels like it fills my whole chest.']}},
  {id:'severity',sec:'hpc',label:'How bad it is',req:0,kw:/how bad|out of (ten|10)|\bscale\b|how severe|severity|how painful|rate (it|the)/i,a:{klaus:['','Five out of ten, maybe. I’ve had worse hangovers.'],weber:['','Seven, maybe. It feels worse because I panic.']}},
  {id:'surgery',sec:'pmh',label:'No operations',req:0,kw:/surger|operat/i,a:{klaus:['','No operations. Never been under the knife.'],weber:['','No, I’ve never had an operation.']}},
- {id:'complaint',sec:'pc',label:'Chest tightness',req:0,gesture:1,kw:/bring|today|wrong|help you|problem|what happened|how are you\b|matter/i,a:{klaus:['','A tightness in my chest. Nothing dramatic.'],weber:['','It’s my chest. It goes tight, and it scares me.']}}
+ {id:'complaint',sec:'pc',label:'Chest tightness',req:0,gesture:1,kw:/bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\b|matter/i,a:{klaus:['','A tightness in my chest. Nothing dramatic.'],weber:['','It’s my chest. It goes tight, and it scares me.']}}
 ]};
 const SKILL={open:/my name is|i'?m (dr|doctor|a (medical )?student)|i am (dr|a)|nice to meet|is it ok if|may i ask/i,close:/summar|so to recap|anything else|any questions|next step/i,
  intro:/my name is|i'?m (dr|doctor|a (medical )?student)|i am (dr|a)/i,consent:/is it ok|is that ok|may i|do you mind|happy to/i,idcheck:/your (full )?name|confirm your|date of birth|how old are you/i,summary:/summar|so to recap|let me check i|so you'?ve|to sum up/i};
@@ -728,7 +728,7 @@ function markItem(it){
   const [k,a,b,c,d]=it;
   if(k==='f')return{label:b,how:()=>[F(a),FE(a,c,d||'Accepted a vague answer')]};
   if(k==='openpc')return{label:a,how:()=>[S.openPC?2:S.st[CASE.pc]?1:0,S.openPC?'Started with an open question':S.st[CASE.pc]?'Got there, but with a closed question':'Not asked']};
-  if(k==='emp')return{label:a,how:()=>[S.empN>=2?2:S.empN?1:0,S.empN>=2?'Acknowledged his feelings more than once':S.empN?'Acknowledged once':'Feelings not acknowledged']};
+  if(k==='emp')return{label:a,how:()=>[S.empN>=2?2:S.empN?1:0,S.empN>=2?'Acknowledged their feelings more than once':S.empN?'Acknowledged once':'Feelings not acknowledged']};
   if(k==='apol')return{label:a,how:()=>[S.apol?2:0,S.apol?'Apologised':'No apology']};
   if(k==='nocalm')return{label:a,how:()=>[S.judge?0:2,S.judge?'Told him to calm down or defended the system':'Stayed with his feelings']};
 }
@@ -885,7 +885,7 @@ const ASTHMA={id:'asthma-control-01',ward:'Breathlessness',pc:'complaint',
   {id:'social',sec:'sh',label:'Student, exams soon',req:0,kw:/^(?!.*\b(pets?|animals?|cats?|dogs?)\b).*(work|job|studying|your studies|exams?|course|live|home|girlfriend|typical day)/i,a:{jonas:['','Third year mechanical engineering. Exams in two weeks. I’m half at my flat, half at my girlfriend’s.']}},
   {id:'ros',sec:'ros',label:'Night cough, no fever',req:0,kw:/cough|fever|weight|appetite|chest pain|anything else/i,a:{jonas:['','No fever. Just the cough, mostly at night.']}},
   {id:'ice',sec:'ice',label:'Fears intensive care again',req:35,kw:/worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind/i,a:{jonas:['I just need a new blue inhaler, honestly.','I’m scared I’ll end up in intensive care again. Right before exams. That was terrifying.']}},
-  {id:'complaint',sec:'pc',label:'Breathing worse',req:0,gesture:1,kw:/bring|today|wrong|help you|problem|what happened|how are you\b|matter/i,a:{jonas:['','My breathing’s been rubbish. I’m using my blue inhaler loads.']}}],
+  {id:'complaint',sec:'pc',label:'Breathing worse',req:0,gesture:1,kw:/bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\b|matter/i,a:{jonas:['','My breathing’s been rubbish. I’m using my blue inhaler loads.']}}],
  task:p=>`You are a final-year medical student in a GP practice. ${p.name}, ${p.age}, has booked an appointment for “a new inhaler”. Take a focused history about his asthma. You will then present your findings and suggest a plan. Do not examine the patient.`,
  marks:[
   {dom:'Presenting complaint and asthma control',items:[['openpc','Open question about the complaint'],['f','onset','Onset and course','Worse for three weeks'],['f','reliever','Reliever use, quantified (red flag)','5–6 times a day','Accepted “a couple of times”'],['f','night','Night symptoms (red flag)','Most nights','Accepted “sometimes”'],['f','trigger','Triggers','Cat, cold, exercise'],['f','limits','Effect on daily life','Stopped football']]},
@@ -961,17 +961,94 @@ const ANGRY={id:'angry-parent-01',ward:'Difficult conversations',pc:'complaint',
   [/apolog|sorry|excuse/,()=>'Apologise for his experience, without excuses: “I’m sorry you’ve waited so long without an update.” Don’t blame colleagues or “the system”, and don’t promise what you can’t control.'],
   [/plan|next|promise|what now|test/,()=>'Give concrete steps with times you can keep: pain relief now, X-ray within 30 minutes, an update from you at a fixed time. Offer to call Luca’s mum or give her an update too.']]
 };
-const CASES={chest:CHEST,asthma:ASTHMA,angry:ANGRY};
+/* ---------- DEMO CASE: headache, fully scripted so a demo plays the same every time ---------- */
+PERSONAS.lena={case:'headache',sex:'f',look:'bob',name:'Lena Hoffmann',first:'Lena',age:34,job:'Software project manager',trait:'Composed and brisk, hides how many painkillers she takes',start:30,shirt:'#2f9e8f',shirtD:'#23786d',pants:'#33384a',hair:'#5a3a24',skin:'#eec1a0',pitch:1.15,rate:1,anxious:false,
+  referral:'Lena, 34, project manager. Booked online: “headaches, need something stronger”. On her work break.',
+  open:'Hi. Sorry, I’ve only got a short break. I just need something stronger for these headaches.',
+  hello:'Yes, that’s fine. I’m Lena.',warm:'Thank you. It’s been a lot lately.',
+  jargon:'Sorry, what does that mean? Normal words, please.',
+  fall:['Sorry, could you ask that another way?','Hm. I’m not sure. Is that to do with the headaches?','I haven’t really noticed, to be honest.'],
+  bye:'Okay. Thank you for taking the time.',
+  th:{emp:'They took me seriously. I can say a bit more.',jar:'That word lost me.',judge:'I felt like an addict. I’m not telling them any more.'}};
+const HEADACHE={id:'headache-overuse-01',ward:'Headache',pc:'complaint',
+ diagnosis:'Likely medication-overuse headache on a background of past migraine, with a tension-type pattern. Fears a brain tumour after an aunt’s death. No red flags on history.',
+ source:{generator:'Written demo case (no health record)',record:'Demo station',conditions:['Migraine as a student'],medications:['Ibuprofen and paracetamol, bought over the counter'],observations:['Not yet measured'],note:'Written for the demo. Not reviewed by a clinician.'},
+ jargon:/photophob|phonophob|analges|prodrom|paraesthes|neurolog|cephalalg|aetiolog/i,
+ scripted:true,
+ judgeLine:'I’m not an addict. I’ve got a job to do, okay?',
+ planLine:'Okay. That makes sense. I was worried you’d just send me away.',
+ warms:['Thank you. It’s been a lot lately.','That helps, actually. Go on.','Okay. I didn’t think anyone would ask.'],
+ extras:[
+  [/your name|who are you|called/i,'Lena. Lena Hoffmann.'],
+  [/how old|your age|date of birth/i,'I’m thirty-four.'],
+  [/coping|managing|how are you (feeling|doing)|how do you feel/i,'Honestly? Not great. I’m tired all the time.'],
+  [/hobb|spare time|free time|weekend|sport|exercise/i,'I used to run. I haven’t in months.'],
+  [/\beat\b|eating|breakfast|lunch|\bmeals?\b|\bdiet\b/i,'I usually skip breakfast. Lunch is at my desk.'],
+  [/water|hydrat/i,'Not much water, to be honest.'],
+  [/eyes? test|eyes tested|glasses|optician/i,'I had my eyes tested last month. All normal.'],
+  [/travel|abroad|holiday/i,'No, nowhere recently.'],
+  [/questions for me|want to ask|any questions/i,'Do you think it could be something serious?'],
+  [/goodbye|take care|see you/i,'Okay. Thank you.']],
+ sections:SECTIONS0,
+ facts:[
+  {id:'onset',sec:'hpc',label:'Daily for four months',req:0,kw:/when did|since when|how long have|\bstart|\bbegan|first notice|how (often|many days).{0,20}(get|have) (them|these|it\b|headaches?)/i,a:{lena:['','I’ve had the odd one for years. They went daily about four months ago.']}},
+  {id:'site',sec:'hpc',label:'Both sides, band-like',req:0,kw:/where (exactly|is|does it hurt|do you feel)|point to|show me where|which part|where.{0,20}(pain|head)|one side/i,a:{lena:['','Both sides. Across my forehead and round the back.']}},
+  {id:'character',sec:'hpc',label:'Tight, pressing',req:0,kw:/what.{0,20}(feel|is it) like|describe|kind of pain|type of pain|throbbing|pressing|stabbing|more about/i,a:{lena:['','Like a tight band pressing in. Not really throbbing.']}},
+  {id:'severity',sec:'hpc',label:'Five out of ten',req:0,kw:/how bad|out of (ten|10)|\bscale\b|how severe|severity|how painful|rate (it|the)/i,a:{lena:['','Usually five out of ten. Worse by the afternoon.']}},
+  {id:'timing',sec:'hpc',label:'Wakes with it, returns as tablets wear off',req:0,kw:/time of day|(?<!good )morning|when you wake|come and go|constant|all day|during the day/i,a:{lena:['','It’s often there when I wake up, and it comes back when the tablets wear off.']}},
+  {id:'triggers',sec:'hpc',label:'Worse with screens and stress',req:0,kw:/trigger|worse|bring(s)? it on|better|reliev|what helps/i,a:{lena:['','Screens and stress make it worse. Tablets help for a few hours.']}},
+  {id:'assoc',sec:'hpc',label:'Mild nausea only',req:0,kw:/nause|\bsick\b|vomit|\blight\b|noise|other symptom|flashing|zig/i,a:{lena:['','A bit of nausea sometimes. No vomiting, no flashing lights.']}},
+  {id:'redflags',sec:'ros',label:'No red-flag symptoms',red:1,req:0,kw:/sudden|thunderclap|worst (ever|headache)|weakness|numb|vision|speech|stiff neck|neck stiff|seizure|\bfits?\b|confus/i,a:{lena:['','No. Never sudden like a thunderclap. No weakness, no stiff neck, and my vision’s fine.']}},
+  {id:'injury',sec:'ros',label:'No head injury',req:0,kw:/hit your head|head injury|bang(ed)? your head|accident|\bfall\b|\bfallen\b/i,a:{lena:['','No, I haven’t hit my head.']}},
+  {id:'pmh',sec:'pmh',label:'Migraine as a student',req:0,kw:/^(?!.*\bfamily\b).*(\bpast\b|before|history|illness|hospital|operation|condition|diagnosed|migraine|otherwise healthy)/i,a:{lena:['','I had migraines as a student, maybe once a month. Otherwise I’m healthy.']}},
+  {id:'meds',sec:'dh',label:'Painkillers nearly every day',red:1,req:45,kw:/painkiller|tablet|\bpills?\b|medication|medicine|ibuprofen|paracetamol|take anything|taking anything|prescri/i,a:{lena:['Just the odd painkiller.','Honestly? Ibuprofen or paracetamol nearly every day. Often both, for about four months.']}},
+  {id:'allergy',sec:'dh',label:'No allergies',req:0,kw:/allerg/i,a:{lena:['','No, no allergies.']}},
+  {id:'pregnancy',sec:'ros',label:'Not pregnant, has a coil',req:0,kw:/pregnan|contracept|your period|\bcoil\b/i,a:{lena:['','No chance I’m pregnant. I have a coil.']}},
+  {id:'family',sec:'fh',label:'Aunt died of a brain tumour',red:1,req:30,kw:/family|\b(grand)?(father|mother|parents?)\b|\b(mum|dad|aunt|uncle|brothers?|sisters?|relatives?)\b|\brun in\b/i,a:{lena:['Nothing much. Everyone gets headaches.','My aunt had a brain tumour. She died last spring.']}},
+  {id:'caffeine',sec:'sh',label:'Five or six coffees a day',req:35,kw:/coffee|caffeine|\btea\b|energy drink/i,a:{lena:['A couple of coffees.','Five or six coffees a day. I know.']}},
+  {id:'sleep',sec:'sh',label:'About five hours of sleep',req:0,kw:/sleep|bed ?time/i,a:{lena:['','Badly. About five hours. I wake up and check my work phone.']}},
+  {id:'alcohol',sec:'sh',label:'Little alcohol',req:0,kw:/alcohol|\bwine\b|\bbeer\b/i,a:{lena:['','A glass of wine at the weekend, that’s all.']}},
+  {id:'smoking',sec:'sh',label:'Never smoked',req:0,kw:/smok|cigar|tobacco|vape/i,a:{lena:['','No, I’ve never smoked.']}},
+  {id:'social',sec:'sh',label:'Long screen days, lives with partner',req:0,kw:/what do you do|your job|for work|occupation|where do you work|\blive\b|at home|partner|typical day/i,a:{lena:['','I manage software projects. Long days at a screen. I live with my partner.']}},
+  {id:'stress',sec:'sh',label:'Fears redundancy',req:40,kw:/stress|pressure at|under pressure|at work|how.s work|how is work|going on in your life|anything changed/i,a:{lena:['Work’s just busy.','There are redundancies. I’m scared that if I take a sick day, I’m next.']}},
+  {id:'ice',sec:'ice',label:'Fears a brain tumour',req:55,kw:/worr|concern|afraid|scared|what do you think|think (it|this) (is|might)|causing|expect|hoping|on your mind/i,a:{lena:['I just want something stronger, really.','I keep thinking it’s a tumour, like my aunt. I’ve been scared to say it out loud.']}},
+  {id:'complaint',sec:'pc',label:'Daily headaches',req:0,gesture:1,kw:/bring|today|wrong|help you|problem(?!s? (with|in))|what happened|how are you\b(?! (coping|feeling|doing|managing))|matter/i,a:{lena:['','Headaches. I’m getting them nearly every day now.']}}],
+ task:p=>`You are a final-year medical student in a GP practice. ${p.name}, ${p.age}, has booked for headaches and wants something stronger. Take a focused history, look for red flags, then present your findings and suggest a plan. Do not examine the patient.`,
+ marks:[
+  {dom:'Presenting complaint',items:[['openpc','Open question about the complaint'],['f','onset','Onset and frequency','Daily for four months'],['f','site','Site','Both sides'],['f','character','Character','Tight, pressing'],['f','timing','Pattern through the day','Returns as tablets wear off'],['f','redflags','Red-flag symptoms (red flag)','None present'],['f','assoc','Associated symptoms','Mild nausea']]},
+  {dom:'Background',items:[['f','meds','Painkiller use, quantified (red flag)','Nearly every day','Accepted “the odd painkiller”'],['f','caffeine','Caffeine','Five or six a day','Accepted “a couple”'],['f','sleep','Sleep','Five hours'],['f','pmh','Past history','Migraine'],['f','family','Family history (red flag)','Aunt: brain tumour','Brushed off'],['f','allergy','Allergies','Asked'],['f','social','Occupation and home','Asked']]},
+  {dom:'Patient perspective',items:[['f','ice','Ideas, concerns, expectations','Found the tumour fear','Took “something stronger” at face value'],['f','stress','Pressure at work','Fears redundancy','Brushed off'],['emp','Acknowledges how this is affecting her']]}],
+ invTitle:'Next steps to check',
+ inv:[
+  {id:'bp',label:'Blood pressure',src:'Case file',res:'122/78 mmHg. Normal.'},
+  {id:'neuro',label:'Neurological examination',src:'Case file',res:'Normal, including pupils, eye movements and optic discs.'},
+  {id:'diary',label:'Headache and medication diary',src:'Action',res:'She agrees to record headache days and every tablet for four weeks.'},
+  {id:'ct',label:'CT head',src:'Case file',res:'Not indicated without red flags or abnormal examination findings.'}],
+ hand:{dxLabel:'Most likely diagnosis',dxPh:'e.g. medication-overuse headache',ph:'34-year-old project manager with daily headaches for four months…',
+  dx:/overuse|over-use|rebound|medication|analgesic|painkiller/i,dxGood:'Yes. Daily painkillers are the likely driver.',dxBad:'How many days a week is she taking painkillers?',
+  plans:[['reduce','Explain overuse, plan to cut down, diary, follow-up and safety advice'],['stronger','Prescribe a stronger painkiller'],['scan','Refer straight for a brain scan'],['other','Something else']],planOk:'reduce',
+  planOkText:'Explaining the overuse cycle, planning the reduction and arranging follow-up is the right start.',planBadText:'Stronger painkillers would deepen the cycle, and there is no red flag that calls for a scan.',
+  invNeed:['neuro','diary'],invNeedLabel:'a neurological examination and a headache diary',invOkText:'Examining her and starting a diary were the right steps.',invMissText:'Examine her and ask for a headache and medication diary.',
+  traps:{ct:'Why the CT? There are no red flags. Examine first.'}},
+ cq:['What is medication-overuse headache?','Which red flags matter in headache?','How do I ask about painkillers without judging?','What should I have done differently?'],
+ qa:[
+  [/overuse|rebound|what is/,()=>'Taking painkillers on many days each month for more than three months can itself keep a headache going. For paracetamol or ibuprofen alone the usual threshold is 15 or more days a month; for triptans or combinations it is 10. Check the current guideline.'],
+  [/red flag|danger|scan|tumou?r/,()=>'Ask about sudden or worst-ever onset, weakness, vision or speech changes, fever with a stiff neck, seizures, head injury, and a new pattern. '+(S.st.redflags==='told'?'You asked, good.':'You did not check them this time.')],
+  [/judg|painkiller|ask|different|marks/,()=>'Make it normal first: “Lots of people take painkillers most days when headaches are bad. How many days a week is it for you?” '+(S.st.meds==='told'?'You got the honest answer.':'You accepted a vague answer.')]]
+};
+const CASES={chest:CHEST,asthma:ASTHMA,angry:ANGRY,headache:HEADACHE};
 const SUGGEST2={
  jonas:['Hello, my name is Sam, I’m a medical student. Is it ok if I ask you a few questions?','What brings you in today?','How often are you using your blue inhaler?','Does your asthma wake you up at night?','What makes it worse?','Have you ever been in hospital for your asthma?','Which inhalers do you take, and how often?','Lots of people stop their preventer. Have you been taking the brown one?','Do you smoke?','Lots of students vape or smoke shisha. Do you?','Does anyone in your family have asthma?','Any bronchospasm or exacerbation recently?','What are you most worried about?','Is there anything else you want to tell me?'],
  marco:['Hello, I’m Sam, one of the doctors. Is it ok if I sit down and talk with you?','What’s been going on today?','You’ve waited four hours with your son in pain. I’d be angry too.','I’m really sorry you’ve waited so long without an update.','Please calm down, sir.','Can you tell me what happened to Luca?','Has Luca had anything for the pain?','Has something like this happened before?','What are you most worried about?','It sounds like this has been really hard for you too.','Is there anyone else we should keep updated?','Let me sum up what I’ve heard and what happens next.']};
+SUGGEST2.lena=['Hello, my name is Sam, I’m a medical student. Is it ok if I ask you a few questions?','What brings you in today?','When did these headaches start?','Any sudden onset, weakness or vision problems?','Do you take any painkillers?','Lots of people take them most days, no judgement. What medication are you taking?','What are you most worried about?'];
 Object.assign(SUGGEST,SUGGEST2);
 
 /* ---------- ROTATIONS ---------- */
 const CHAPTERS=[
  {id:'chest',name:'Chest pain',sub:'History-taking basics',cases:[{pid:'klaus'},{pid:'weber'},{syn:'Synthea patient #1183',blurb:'Pericarditis after a cold'}]},
  {id:'breath',name:'Breathlessness',sub:'Asthma, heart failure, COPD',cases:[{pid:'jonas'},{syn:'Synthea patient #0951',blurb:'Heart failure, 79, retired'},{syn:'Synthea patient #0388',blurb:'COPD, 66, former miner'}]},
- {id:'hard',name:'Difficult conversations',sub:'Angry relatives, bad news, complaints',cases:[{pid:'marco'},{syn:'Breaking bad news',blurb:'Biopsy results'}]}
+ {id:'hard',name:'Difficult conversations',sub:'Angry relatives, bad news, complaints',cases:[{pid:'marco'},{syn:'Breaking bad news',blurb:'Biopsy results'}]},
+ {id:'head',name:'Headache',sub:'Red flags and hidden habits',cases:[{pid:'lena'}]}
 ];
 const PLAYABLE=CHAPTERS.flatMap(c=>c.cases.filter(x=>x.pid).map(x=>x.pid));
 const wardOf=k=>CHAPTERS.find(c=>c.cases.some(x=>x.pid===k));
@@ -1070,6 +1147,7 @@ const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function baseLook(){
   const t=S?S.trust:50,p=pid;
   if(p==='marco')return t<35?['angry',.75,'arms_crossed']:t<60?['irritated',.5,'rest']:['worried',.4,'rest'];
+  if(p==='lena')return t<45?['guarded',.45,'rest']:t<65?['worried',.45,'rub_neck']:['relieved',.35,'rest'];
   if(p==='weber')return t<45?['worried',.75,'wring_hands']:['worried',.4,'rest'];
   if(p==='jonas')return t<40?['impatient',.5,'fidget']:t<65?['neutral',.5,'rest']:['warm',.35,'rest'];
   return t<30?['guarded',.6,'arms_crossed']:t<60?['neutral',.5,'rest']:['warm',.4,'rest'];
@@ -1251,7 +1329,7 @@ const TINT3={calm:[.85,.9,1],good:[1,.86,.66],fear:[.78,.84,1],sad:[.6,.72,1],an
 const FLUSH3={angry:.9,irritated:.45,embarrassed:1,impatient:.2};
 const GEST3={shrug:['shrug'],open_palms:['handup',true],wave_off:['side'],point_chest:['index'],rub_neck:['side',true]};
 /* the three men share one body, so each gets his own clothes (also hides the vendor logo on the shirt) */
-const SHIRT3={klaus:'#3a5372',jonas:'#7a2e3b',marco:'#43474e'};
+const SHIRT3={lena:'#2f6f66',klaus:'#3a5372',jonas:'#7a2e3b',marco:'#43474e'};
 function av3Dress(){
   const h=AV3.head,c=SHIRT3[pid];if(!h||!c)return;
   try{(h.scene||h.armature).traverse(o=>{if(o.isMesh&&o.name==='outfit_top'){if(!o.userData.np){o.material=o.material.clone();o.userData.np=1}o.material.map=null;o.material.color.set(c);o.material.needsUpdate=true}})}catch(e){}
@@ -1479,9 +1557,11 @@ const LINES={
    silence:[['Is… is something wrong?','afraid'],['Sorry. Should I be saying something?','worried']],cut:[['Oh. Sorry. Sorry, go on.','embarrassed']],calm:[]},
  jonas:{fill:['Uh,','I mean,','Honestly,'],long:[['Sorry, I kind of have a lecture at two. Is this about the inhaler?','impatient']],look:[['…Hello?','irritated']],
    silence:[['So… can I get the inhaler?','impatient'],['Uh. Should I, like, say something?','confused']],cut:[['Oh. Okay, yeah, go.','neutral']],calm:[]},
+ lena:{fill:['Um,','Honestly,'],long:[['Sorry, I’m on a short break. Could we keep it simple?','impatient']],look:[['Are you still with me?','confused']],
+   silence:[['Should I be saying something?','confused']],cut:[['Okay, go on.','neutral']],calm:[]},
  marco:{fill:['Look,','Listen,','No, no.'],long:[['Stop. Stop. Is his arm broken or not?','angry']],look:[['Hey. Look at me when I’m talking to you.','angry']],
    silence:[['Hello? Are you going to say something?','angry'],['Unbelievable. Four hours, and now silence.','angry']],cut:[['Let me finish!','angry'],['No. You listen to me first.','angry']],calm:[['Don’t. Don’t tell me to calm down!','angry']]}};
-const SILENCE_MS={klaus:16000,weber:12000,jonas:12000,marco:9000};
+const SILENCE_MS={lena:14000,klaus:16000,weber:12000,jonas:12000,marco:9000};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- PATIENT VOICE (browser speech synthesis, shaped by emotion) ---------- */
@@ -1776,7 +1856,7 @@ function aiFailed(e){
   AI.fails++;const m=(e&&(e.status===401||e.status===403))?'Claude rejected the API key. Back to the scripted patient.':'Couldn’t reach Claude ('+((e&&e.message)||'error').slice(0,80)+'). This turn used the scripted patient.';
   $('#toast').textContent=m;if(e&&(e.status===401||e.status===403)||AI.fails>=3){AI.on=false;renderAiPill()}
 }
-function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=ENG.on?'Patient: local voice':AI.on?'Patient: Claude':'Patient: scripted';const a=$('#aiBtn');if(a)a.textContent=AI.on?'Patient AI: on':'Patient AI: off'}
+function renderAiPill(){const b=$('#aiPill');if(b)b.textContent=ENG.on?'Patient: voice engine':AI.on?'Patient: Claude':'Patient: scripted';const a=$('#aiBtn');if(a)a.textContent=AI.on?'Patient AI: on':'Patient AI: off'}
 
 /* ---------- THE CONVERSATION LOOP ---------- */
 function student(txt,cuesIn){
@@ -2148,7 +2228,8 @@ function ask(q){if(!q)return;S.chat.push(q);addMsg($('#clog'),'s','You',q);const
    Without the engine the page behaves as before (browser voice, scripted or Claude patient). */
 const ENG={ws:null,ready:false,on:false,live:false,muted:false,r:null,info:null,last:null,retry:0};
 const ENG_TTS={klaus:{voice:'en_GB-northern_english_male-medium',speed:1},weber:{voice:'en_GB-jenny_dioco-medium',speed:1.08},
-  jonas:{voice:'en_GB-alan-medium',speed:1.06},marco:{voice:'en_GB-northern_english_male-medium',speed:1.12}};
+  jonas:{voice:'en_GB-alan-medium',speed:1.06},marco:{voice:'en_GB-northern_english_male-medium',speed:1.12},
+  lena:{voice:'en_GB-jenny_dioco-medium',speed:.98}};
 function engUrl(){
   if(location.protocol==='file:')return'ws://127.0.0.1:8765/ws';
   return location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'ws://'+location.host+'/ws':'';
@@ -2210,8 +2291,9 @@ function engSend(m){if(ENG.ws&&ENG.ws.readyState===1)ENG.ws.send(JSON.stringify(
 /* the page's case, in the shape voice/patient.py reads */
 function engCase(){
   const p=P();
-  return{id:pid,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
-    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,hello:p.hello,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye},th:p.th,
+  return{id:pid,sex:p.sex,name:p.name,first:p.first,age:p.age,job:p.job,trait:p.trait,start:p.start,reassure:!!p.anxious,referral:p.referral,diagnosis:CASE.diagnosis||'',
+    voice:{pitch:p.pitch},tts:ENG_TTS[pid]||{},jargon:CASE.jargon?CASE.jargon.source:'',judge:CASE.judge?CASE.judge.source:'',lines:{open:p.open,hello:p.hello,warm:p.warm,jargon:p.jargon,fall:p.fall,bye:p.bye,judge:CASE.judgeLine||'',plan:CASE.planLine||'',warms:CASE.warms||[]},th:p.th,
+    scripted:!!CASE.scripted,extras:(CASE.extras||[]).map(([k,say])=>({kw:k.source,say})),
     facts:CASE.facts.filter(f=>f.a[pid]).map(f=>{const [g,h]=f.a[pid];return{id:f.id,topic:topicOf(f),label:f.label,sec:f.sec,req:g?f.req:0,kw:f.kw.source,says:h,hides:g,red:!!f.red}})};
 }
 function engControls(){

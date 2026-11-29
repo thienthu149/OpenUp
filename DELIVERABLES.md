@@ -4,7 +4,7 @@ Updated 29 November 2026.
 
 **What this describes:** the combined app (3D patient page plus the local voice engine).
 
-**Evidence:** 33 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
+**Evidence:** 56 automated tests; a scripted consultation with the language model (14 turns each, Klaus and Ingrid); a synthetic-speech run of the real-time loop; browser checks against a silent stand-in engine; and spoken sessions on a MacBook (the longest checked: 17 turns, built-in mic and speakers).
 
 ## Short answer
 
@@ -51,12 +51,18 @@ All must-haves are now built and run on a real machine. **Still missing: the dem
 
 **Legal check needed for coaching.** The EU AI Act restricts emotion recognition in education. The feature describes visible behaviour, is off by default and stays in the browser, but the underlying model still classifies expressions. Treat it as a prototype until someone qualified has assessed it. This is not legal advice.
 
+## Added since this check
+
+- **Lena Hoffmann**, a fully scripted headache patient for the demo. Tested by typed questions and in the browser with a silent stand-in engine; not yet by voice. Medical content not reviewed.
+- **Optional OpenAI replies and ElevenLabs voices** with spending limits and local fallback. Both keys checked with small real requests; not yet tried in a spoken session.
+- **Grounding check:** unanswerable medical questions get a fixed reply, and model sentences with medical details outside the case are not spoken.
+
 ## Known problems
 
 - Open speakers: voice interruption turns itself off so the patient cannot hear itself (only when the device name contains "speaker"). Use a headset to interrupt.
 - A loud room gets transcribed as questions. Use a close headset mic and mute between questions.
 - With the engine on, patient-initiated interruptions and the Claude patient option are off.
-- For questions the case does not cover, the language model can still make something up (for example about a relative). Stick to the case in the demo.
+- In small talk the language model can still invent harmless details. Medical ones are filtered by a word list, which is not a guarantee.
 - "We will live back to you" (a mishearing) is taken as a question about home life.
 - Coaching, the 3D face and the font load from the internet.
 - A consultation longer than a few minutes has not been tried by voice.
