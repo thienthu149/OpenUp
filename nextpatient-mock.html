@@ -1325,6 +1325,10 @@ function av3Load(){
         AV3.head=new mod.TalkingHead($('#av3d'),{lipsyncModules:['en'],lipsyncLang:'en',cameraView:'upper',cameraDistance:-.55,cameraY:-.06,cameraRotateEnable:false,cameraZoomEnable:false,cameraPanEnable:false,
           avatarMood:'neutral',modelFPS:30,modelPixelRatio:1,avatarIdleEyeContact:.6,avatarIdleHeadMove:.4,avatarSpeakingEyeContact:.7,avatarSpeakingHeadMove:.5,
           lightAmbientIntensity:1.6,lightDirectColor:0xffe6cc,lightDirectIntensity:18,lightDirectPhi:.7,lightDirectTheta:2.1});
+        /* the head is prepared while its screen is still hidden: a glance worked out against a zero-size screen
+           gives NaN and breaks the skeleton (missing head), so ignore glances until there is a real size */
+        {const h=AV3.head,look=h.lookAt.bind(h),seen=()=>{const r=$('#av3d').getBoundingClientRect();return r.width>0&&r.height>0&&isFinite(h.camera.aspect)};
+          h.lookAt=(x,y,t)=>{if(seen())look(x,y,t)}}
         /* portrait lighting: warm key from the window side, soft fill, cool rim behind the head */
         try{const T=await import('three'),h=AV3.head;h.renderer.toneMappingExposure=1.05;
           const key=new T.DirectionalLight(0xffe2c4,2.4);key.position.set(1.8,2.4,2.4);key.target.position.set(0,1.45,0);
