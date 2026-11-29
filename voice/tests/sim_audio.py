@@ -71,6 +71,10 @@ class Student:
                 feed(self.audio(arg))
             elif kind == "pause":
                 silence(arg)
+            elif kind == "press":                    # the Interrupt button, for open speakers
+                print("\n>>> student presses Interrupt", flush=True)
+                engine.loop.call_soon_threadsafe(engine.interrupt)
+                silence(arg)
             elif kind == "until_patient_speaks":     # wait until audio is playing, then `arg` seconds more
                 t0 = time.time()
                 while not engine.agent_audio.is_set() and time.time() - t0 < 30:

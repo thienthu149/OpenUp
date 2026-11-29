@@ -93,7 +93,7 @@ For a more natural voice and better free conversation, the engine can use OpenAI
 | OpenAI (`gpt-4o-mini` by default) | Replies the case file does not word itself | Ollama |
 | ElevenLabs (`eleven_v4_turbo`) | Every spoken line | Piper |
 
-Each line carries a short direction chosen by patient and mood, such as `[frightened]` or `[gruff]`, which the model performs and does not read out. Set `ELEVEN_MODEL=eleven_flash_v2_5` for a faster, plainer voice; it is also the automatic fallback if the expressive model is refused.
+Expression follows the conversation. Short directions such as `[hesitant]`, `[warmly]` or `[gruff]` are chosen from the patient, what just happened (a guarded answer, kindness, a confession, being judged) and what the sentence says. The model performs them without reading them out, and the same one is never used twice running. Set `ELEVEN_MODEL=eleven_flash_v2_5` for a faster, plainer voice; it is also the automatic fallback if the expressive model is refused.
 
 Each built-in patient gets a different voice, picked from your account by gender, age and accent. Override one with `ELEVEN_VOICE_KLAUS=<voice id>`.
 
@@ -126,8 +126,9 @@ cd voice
 1. Pick a patient under **Your rotations**, then **Go to the waiting room**.
 2. Check that the waiting room says the voice engine is connected, and call the patient in.
 3. Introduce yourself, then take the history by voice or by typing.
-4. Use **Pause** (key `P`) to stop listening and stop the clock, and `M` to mute.
-5. Select **Hand over** to finish and open the debrief.
+4. To cut the patient off, press **Interrupt** (key `Space`) and then speak, for example "that's okay, but when did it start?". With a headset you can simply talk over them.
+5. Use **Pause** (key `P`) to stop listening and stop the clock, and `M` to mute.
+6. Select **Hand over** to finish and open the debrief.
 
 Two habits change what the patient tells you:
 
@@ -331,6 +332,7 @@ WebSocket at `/ws`, JSON messages with a `type` field.
 | Browser to engine | `hello` | |
 | | `start` | `case` |
 | | `text` | `text` (typed question) |
+| | `interrupt` | |
 | | `mute`, `pause` | `on` |
 | | `cue` | `kind` (visible behaviour) |
 | | `end` | |
@@ -440,7 +442,7 @@ Voice models download on first start. The page loads its 3D, face and font libra
 | Problem | What to do |
 |---|---|
 | The patient does not hear you | Restart the engine after changing headphones or earbuds. Check mic permission, mute and pause. |
-| You cannot interrupt | Expected on speakers. Use a headset and restart. |
+| You cannot talk over the patient | Expected on speakers: press `Space` to interrupt, or use a headset and restart. |
 | Frequent mishearing | Use a headset, a quiet room, and `--whisper base.en`. |
 | "Address already in use" | Another program has the port. Add `--port 8766`. |
 | "Can't reach Ollama" | Run `ollama serve`. |

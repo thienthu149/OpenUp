@@ -9,6 +9,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -205,28 +206,41 @@ STANDARD = [{"voice_id": "JBFqnCBsd6RMkjVDRZzb", "name": "George", "labels": {"g
             {"voice_id": "Xb7hH8MSUJpSzmj4jzoB", "name": "Alice", "labels": {"gender": "female", "age": "middle_aged", "accent": "british"}},
             {"voice_id": "EXAVITQu4vr4xnSDxMaL", "name": "Sarah", "labels": {"gender": "female", "age": "young", "accent": "american"}}]
 # how each mood sounds: stability (lower is more expressive), speed, loudness
-MOODS = {"neutral": (0.50, 1.00, 1.00), "guarded": (0.70, 0.92, 0.80), "anxious": (0.30, 1.10, 0.95),
-         "upset": (0.28, 1.08, 1.20), "grave": (0.65, 0.90, 0.85), "relaxed": (0.50, 0.98, 1.05)}
+MOODS = {"neutral": (0.60, 1.00, 1.00), "guarded": (0.65, 0.96, 0.90), "anxious": (0.50, 1.05, 0.97),
+         "upset": (0.45, 1.04, 1.12), "grave": (0.65, 0.95, 0.92), "relaxed": (0.60, 1.00, 1.00)}
 
 
-# Directions the expressive models act out and don't read aloud. One short tag per line keeps the extra cost small.
+# Directions the expressive models act out and don't read aloud. They follow the conversation: what just happened
+# (the "feel" of the turn) and what the sentence itself says. The same direction is never used twice running, so it
+# doesn't turn into a habit, and words the model performs as sighs ("tired", "relieved") are left out.
 EXPRESSIVE = ("eleven_v3", "eleven_v4")
 CHEAP_MODEL = "eleven_flash_v2_5"       # used if the expressive model is refused
-TAGS = {
-    "klaus": {"neutral": "dry", "guarded": "evasive", "relaxed": "wry", "grave": "quietly serious", "anxious": "uneasy", "upset": "gruff"},
-    "weber": {"neutral": "nervous", "guarded": "hesitant", "relaxed": "relieved", "grave": "frightened", "anxious": "anxious", "upset": "upset"},
-    "jonas": {"neutral": "casual", "guarded": "defensive", "relaxed": "easygoing", "grave": "quietly", "anxious": "worried", "upset": "annoyed"},
-    "marco": {"neutral": "frustrated", "guarded": "curt", "relaxed": "calmer", "grave": "voice breaking", "anxious": "worried", "upset": "angry"},
-    "lena": {"neutral": "tired", "guarded": "guarded", "relaxed": "softly", "grave": "quietly", "anxious": "worried", "upset": "defensive"},
+FEELS = {                               # feel: directions for anyone
+    "early": [], "settled": [], "guarded": ["hesitant", "careful"], "confiding": ["quietly", "hesitant"],
+    "serious": ["serious"], "touched": ["warmly", "softly"], "open": ["candid", "warmly"], "judged": ["defensive", "firm"],
+    "confused": ["confused"], "unsure": ["unsure"], "hopeful": ["hopeful"],
 }
-GENERIC = {"guarded": "hesitant", "grave": "quietly serious", "anxious": "anxious", "upset": "upset"}
+MANNER = {                              # what is particular to one patient
+    "klaus": {"early": ["dry"], "settled": ["wry"], "guarded": ["evasive", "dry"], "touched": ["wry"], "judged": ["gruff", "firm"]},
+    "weber": {"early": ["nervous"], "settled": ["anxious"], "serious": ["worried"], "open": ["nervous", "candid"]},
+    "jonas": {"early": ["brisk"], "settled": ["casual"], "guarded": ["defensive", "casual"], "judged": ["annoyed", "defensive"]},
+    "marco": {"early": ["agitated", "frustrated"], "settled": ["frustrated"], "guarded": ["curt", "firm"],
+              "touched": ["calmer"], "open": ["calmer", "quietly"], "judged": ["angry", "firm"]},
+    "lena": {"early": ["brisk"], "settled": [], "guarded": ["careful", "hesitant"], "judged": ["defensive", "firm"]},
+}
+# a sentence that says something heavy sounds like it, whatever the turn
+CUES = [(re.compile(r"\b(died|passed away)\b", re.I), "quietly"),
+        (re.compile(r"\b(scared|afraid|terrif\w+|tumou?r|intensive care|heart attack|that.s on me)\b", re.I), "worried"),
+        (re.compile(r"\bhonestly\b", re.I), "candid")]
 
 
-def tagged(text: str, patient: str, mood: str, model: str) -> str:
-    if not model.startswith(EXPRESSIVE):
-        return text                      # other models would read the tag out loud
-    tag = TAGS.get(patient, GENERIC).get(mood if mood in MOODS else "neutral")
-    return f"[{tag}] {text}" if tag else text
+def direction(text: str, patient: str, feel: str, previous: str = "", follow: bool = False) -> str:
+    """The direction for one sentence, or "" for plain speech. Later sentences of a reply only get one if what they
+    say calls for it."""
+    options = [tag for pattern, tag in CUES if pattern.search(text)]
+    if not follow:
+        options += MANNER.get(patient, {}).get(feel, FEELS.get(feel, []))
+    return next((tag for tag in options if tag != previous), "")
 
 
 def _age(v: str) -> str:
@@ -294,21 +308,32 @@ class ElevenVoice:
         self.service, self.voice, self.local, self.patient = service, voice, local, patient
         self.rate, self.name = local.rate, f"ElevenLabs {voice.get('name')}"
         self.gap = np.zeros(int(self.rate * 0.12), np.float32)
+        self.last = ""                  # the latest direction used, so the next one differs
 
-    def _path(self, text: str, mood: str) -> Path:
-        said = tagged(text, self.patient, mood, self.service.model)
-        key = f"{self.service.model}|{self.voice['voice_id']}|{mood}|{said}"
+    def _direction(self, text: str, feel: str, follow: bool) -> str:
+        if not self.service.model.startswith(EXPRESSIVE):      # other models would read it out loud
+            return ""
+        return direction(text, self.patient, feel, self.last, follow)
+
+    def _said(self, text: str, feel: str, follow: bool) -> str:
+        tag = self._direction(text, feel, follow)
+        return f"[{tag}] {text}" if tag else text
+
+    def _path(self, text: str, mood: str, feel: str = "settled", follow: bool = False) -> Path:
+        said = self._said(text, feel, follow)
+        stability, speed, _ = MOODS.get(mood, MOODS["neutral"])
+        key = f"{self.service.model}|{self.voice['voice_id']}|{stability}|{speed}|{said}"
         return self.service.cache / f"{hashlib.sha256(key.encode()).hexdigest()[:32]}.pcm"
 
-    def cached(self, text: str, mood: str = "neutral") -> bool:
+    def cached(self, text: str, mood: str = "neutral", feel: str = "settled", follow: bool = False) -> bool:
         """True if speaking this costs nothing."""
-        return self.service.off or self._path(text, mood).exists()
+        return self.service.off or self._path(text, mood, feel, follow).exists()
 
-    def _fetch(self, text: str, mood: str) -> bytes | None:
+    def _fetch(self, text: str, mood: str, feel: str, follow: bool) -> bytes | None:
         s = self.service
         if s.off:
             return None
-        said = tagged(text, self.patient, mood, s.model)
+        said = self._said(text, feel, follow)
         if not s.budget.take_chars(len(said)):
             s.budget.warn("ElevenLabs limit reached; using the local voice")
             return None
@@ -320,7 +345,7 @@ class ElevenVoice:
             if r.status_code in (400, 404, 422) and s.model != CHEAP_MODEL:
                 print(f"  ElevenLabs refused {s.model} ({r.status_code}); switching to {CHEAP_MODEL}", flush=True)
                 s.model = CHEAP_MODEL
-                return self._fetch(text, mood)
+                return self._fetch(text, mood, feel, follow)
             if r.status_code != 200:
                 s.off = r.status_code in (401, 402, 403, 429)
                 print(f"  ElevenLabs answered {r.status_code}; using the local voice", flush=True)
@@ -330,15 +355,17 @@ class ElevenVoice:
             print(f"  ElevenLabs unavailable ({type(e).__name__}); using the local voice", flush=True)
             return None
 
-    def __call__(self, text: str, mood: str = "neutral") -> np.ndarray:
-        path = self._path(text, mood)
-        data = path.read_bytes() if path.exists() else self._fetch(text, mood)
+    def __call__(self, text: str, mood: str = "neutral", feel: str = "settled", follow: bool = False) -> np.ndarray:
+        """feel: what just happened in the conversation. follow: a later sentence of the same reply."""
+        path = self._path(text, mood, feel, follow)
+        data = path.read_bytes() if path.exists() else self._fetch(text, mood, feel, follow)
         if not data:
             return self.local(text, mood)
-        path = self._path(text, mood)               # the model may have changed while fetching
+        path = self._path(text, mood, feel, follow)  # the model may have changed while fetching
         if not path.exists():                       # the same line in the same mood is never paid for twice
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+        self.last = self._direction(text, feel, follow) or self.last
         audio = np.frombuffer(data[: len(data) // 2 * 2], dtype="<i2").astype(np.float32) / 32768.0
         if self.rate != 22050:
             n = int(len(audio) * self.rate / 22050)

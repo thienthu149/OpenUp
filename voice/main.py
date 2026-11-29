@@ -122,6 +122,7 @@ class VADWorker(threading.Thread):
         self.vad, self.frames, self.emit, self.cfg = vad, frames, emit, cfg
         self.agent_audio, self.muted, self.barge_in = agent_audio, muted, barge_in
         self.stop_flag = threading.Event()
+        self.release = threading.Event()   # the student pressed Interrupt: listen at once, no echo tail
 
     def run(self) -> None:
         cfg = self.cfg
@@ -144,6 +145,9 @@ class VADWorker(threading.Thread):
                 self.vad.reset()
                 continue
             talking = self.agent_audio.is_set()
+            if self.release.is_set():
+                self.release.clear()
+                deaf_ms = 0.0
             if not self.barge_in:                  # half-duplex: ignore the mic while the patient speaks
                 if talking:
                     deaf_ms = cfg.echo_tail_ms
@@ -492,6 +496,7 @@ class Engine:
         self.tts: PiperTTS | None = None
         self.voices: dict[str, PiperTTS] = {}
         self.player: Player | None = None
+        self.vad_worker: VADWorker | None = None
         self.budget: cloud.Budget | None = None
         self.eleven: cloud.ElevenLabs | None = None
         self.spec: Reply | None = None         # reply being prepared while the student may still be talking
@@ -625,7 +630,8 @@ class Engine:
         p = self.patient                      # greetings and goodbyes carry the patient's manner too
         mood = ("upset" if p.case.judge and p.trust < 25 else "anxious" if p.case.reassure
                 else "guarded" if p.mood == "guarded" else "neutral")
-        audio = await asyncio.to_thread(self.tts, text, mood)
+        feel = {"feel": "judged" if mood == "upset" else "early"} if hasattr(self.tts, "cached") else {}
+        audio = await asyncio.to_thread(self.tts, text, mood, **feel)
         self.reply = r
         self._out(r, audio, 0)
         r.produced = True
@@ -672,6 +678,23 @@ class Engine:
             print("  [interrupted]", flush=True)
         elif r and self.player and self.player.active:   # a scripted line (greeting) is playing
             self.player.flush()
+
+    def interrupt(self) -> None:
+        """The student pressed Interrupt: the patient stops talking and listens. Works on open speakers too."""
+        if not self.listening:
+            return
+        r = self.reply
+        speaking = bool((self.player and self.player.active) or (r and r.task and not r.task.done()))
+        if not speaking:
+            return
+        self.cancel_spec()
+        was_reply = bool(r and r.task and not r.task.done())
+        self.barge_in()
+        if not was_reply:                          # a greeting was cut off
+            self.send({"type": "interrupted"})
+        if self.vad_worker:
+            self.vad_worker.release.set()
+        self.status("listening")
 
     def cancel_spec(self) -> None:
         if self.spec and self.spec.task and not self.spec.task.done():
@@ -808,10 +831,11 @@ class Engine:
         assert self.tts
         cached = getattr(self.tts, "cached", None)
         while (s := await q.get()) is not None:
-            if cached and not cached(s, mood):
+            extra = {"feel": r.turn.feel, "follow": bool(r.sentences)} if cached and r.turn else {}   # cloud voices only
+            if cached and not cached(s, mood, **extra):
                 await r.committed.wait()     # don't pay for a draft that is thrown away if the student carries on
             t = time.perf_counter()
-            audio = await asyncio.to_thread(self.tts, s, mood)
+            audio = await asyncio.to_thread(self.tts, s, mood, **extra)
             if not r.sentences:
                 r.m["tts_first_ms"] = (time.perf_counter() - t) * 1000
             idx = len(r.sentences)
@@ -905,6 +929,8 @@ class Engine:
                     if self.patient.cue(str(msg.get("kind"))):
                         self.send({"type": "trust", "trust": self.patient.trust})
                         print(f"  (the patient noticed: {msg.get('kind')}, trust {self.patient.trust})", flush=True)
+                elif t == "interrupt":
+                    self.interrupt()
                 elif t == "pause":
                     self.set_pause(bool(msg.get("on")))
                 elif t == "end":

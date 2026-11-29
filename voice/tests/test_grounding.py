@@ -30,6 +30,15 @@ class Grounding(unittest.TestCase):
         _, turn = ask("jonas", "What seems to be the problem?")
         self.assertEqual([f.id for f in turn.share], ["complaint"])
 
+    def test_the_main_complaint_is_not_repeated_in_passing(self):
+        p = Patient(CASES["lena"])
+        p.apply(p.evaluate("What brings you in today?"))
+        for text in ("I get that, but do you have any other problems?", "It's okay, that's not a big problem."):
+            turn = p.evaluate(text)
+            self.assertNotIn("complaint", [f.id for f in turn.share], text)
+            p.apply(turn)
+        self.assertIn("complaint", [f.id for f in p.evaluate("Sorry, what is the problem again?").share])
+
     def test_small_talk_and_plans_still_use_the_model(self):
         for q in ("What did you have for breakfast?", "We will get you a new inhaler."):
             _, turn = ask("jonas", q)
@@ -50,6 +59,16 @@ class Grounding(unittest.TestCase):
         p, turn = ask("klaus", "I will get you a new inhaler.")
         self.assertTrue(p.grounded("An inhaler?", turn))
         self.assertFalse(p.grounded("I need my inhaler.", turn))
+
+    def test_expression_follows_the_conversation(self):
+        p = Patient(CASES["lena"])
+        feels = []
+        for q in ("Any photophobia?", "Do you take any painkillers?", "That sounds really hard. Thank you for telling me.",
+                  "You need to stop that."):
+            turn = p.evaluate(q)
+            p.apply(turn)
+            feels.append(turn.feel)
+        self.assertEqual(feels, ["confused", "guarded", "touched", "judged"])
 
     def test_what_the_case_says_is_allowed(self):
         p, turn = ask("klaus", "When did it start?")

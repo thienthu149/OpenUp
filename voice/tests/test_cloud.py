@@ -100,11 +100,13 @@ class Cloud(unittest.TestCase):
 
     def test_a_line_is_paid_for_once(self):
         v = self.voice()
-        first, second = v("Hello there.", "neutral"), v("Hello there.", "neutral")
+        first = v("Hello there.", "neutral")
+        again = self.voice()                      # the next rehearsal of the same consultation
+        v, second = again, again("Hello there.", "neutral")
         self.assertEqual(len(self.seen), 1)
         self.assertTrue(np.array_equal(first, second))
-        self.assertEqual(self.budget.day["eleven_chars"], len("[dry] Hello there."))
-        self.assertTrue(v.cached("Hello there.", "neutral"))
+        self.assertEqual(self.budget.day["eleven_chars"], len("[wry] Hello there."))
+        self.assertTrue(self.voice().cached("Hello there.", "neutral"))
 
     def test_character_limit_uses_the_local_voice(self):
         v = self.voice()
@@ -119,14 +121,32 @@ class Cloud(unittest.TestCase):
         v("One."), v("Two.")
         self.assertEqual((len(self.seen), self.local.asked), (1, 2))
 
-    def test_expression_depends_on_the_patient_and_mood(self):
-        self.voice(patient="klaus")("It hurts.", "grave")
-        self.voice(patient="weber")("It hurts.", "grave")
-        self.assertEqual([r["text"] for r in self.seen], ["[quietly serious] It hurts.", "[frightened] It hurts."])
+    def sent(self):
+        return [r["text"] for r in self.seen]
+
+    def test_expression_depends_on_the_patient(self):
+        self.voice(patient="klaus")("Not much.", "neutral", feel="early")
+        self.voice(patient="weber")("Not much.", "neutral", feel="early")
+        self.assertEqual(self.sent(), ["[dry] Not much.", "[nervous] Not much."])
         self.assertEqual({r["model_id"] for r in self.seen}, {"eleven_v4_turbo"})
 
-    def test_older_models_never_get_tags(self):
-        self.assertEqual(cloud.tagged("Hello.", "klaus", "upset", "eleven_flash_v2_5"), "Hello.")
+    def test_expression_changes_and_never_repeats_back_to_back(self):
+        v = self.voice(patient="lena")
+        for i, feel in enumerate(("early", "guarded", "guarded", "touched", "judged", "confiding")):
+            v(f"Line {i}.", "neutral", feel=feel)
+        tags = [t.split("]")[0].lstrip("[") if t.startswith("[") else "" for t in self.sent()]
+        self.assertEqual(tags, ["brisk", "careful", "hesitant", "warmly", "defensive", "quietly"])
+
+    def test_what_is_said_shapes_a_later_sentence(self):
+        v = self.voice(patient="lena")
+        v("My aunt had a tumour.", "grave", feel="confiding")
+        v("She died last spring.", "grave", feel="confiding", follow=True)
+        v("In the spring.", "grave", feel="confiding", follow=True)
+        self.assertEqual(self.sent(), ["[worried] My aunt had a tumour.", "[quietly] She died last spring.", "In the spring."])
+
+    def test_no_direction_is_a_sigh_word(self):
+        words = {w for table in (cloud.FEELS, *cloud.MANNER.values()) for tags in table.values() for w in tags}
+        self.assertFalse(words & {"tired", "relieved", "sighs", "weary", "wearily", "exhausted"})
 
     def test_refused_model_falls_back_to_the_cheap_one_without_tags(self):
         def answer(req):
@@ -137,7 +157,7 @@ class Cloud(unittest.TestCase):
             return httpx.Response(422 if body["model_id"] == "eleven_v4_turbo" else 200, content=b"\0\0" * 50)
         client = httpx.Client(base_url="http://test", transport=httpx.MockTransport(answer))
         service = cloud.ElevenLabs("k", self.budget, client, self.dir / "tts")
-        cloud.ElevenVoice(service, cloud.STANDARD[0], Local(), "klaus")("Hello.", "upset")
+        cloud.ElevenVoice(service, cloud.STANDARD[0], Local(), "klaus")("Hello.", "upset", feel="judged")
         self.assertEqual((self.seen[-1]["model_id"], self.seen[-1]["text"]), (cloud.CHEAP_MODEL, "Hello."))
 
     def test_each_patient_gets_a_different_fitting_voice(self):

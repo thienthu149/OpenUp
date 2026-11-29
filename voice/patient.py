@@ -56,6 +56,13 @@ QUANTITY = re.compile(
 UNSURE = ["I’m not sure, to be honest. I haven’t really noticed.", "I couldn’t say for certain.",
           "I don’t know. Could you ask me something more specific?"]
 
+# "sorry to stop you", "that's okay, but ..." with nothing else to answer: hand the floor back
+REDIRECT = re.compile(r"\b(sorry to (interrupt|stop you|cut)|let me (stop|interrupt) you|can i (stop|interrupt)|hold on|"
+                      r"wait a (moment|second|minute)|one (moment|second)|that['’]?s (ok|okay|fine|alright)\b.{0,20}\binstead|"
+                      r"(ok|okay|alright),? that['’]?s enough|let['’]?s (move on|talk about something else))", re.I)
+
+OTHER = re.compile(r"\b(other|else|another|apart from|besides)\b", re.I)
+
 DEFAULT_LINES = {
     "hello": "Hello. Yes, go ahead.",
     "open": "Hello, doctor.", "warm": "Thanks. Go on.", "jargon": "Sorry, what does that mean?",
@@ -174,6 +181,27 @@ class Turn:
         return self.kind in ("hello", "unsure") or (self.kind == "facts" and bool(self.hold) and not self.share)
 
     @property
+    def feel(self) -> str:
+        """What just happened, for the voice: finer than `voice`, and it changes as the conversation does."""
+        if self.judge:
+            return "judged"
+        if self.jargon:
+            return "confused"
+        if self.hold:
+            return "guarded"
+        if any(f.req >= 30 for f in self.revealed):
+            return "confiding"
+        if any(f.red for f in self.share):
+            return "serious"
+        if self.kind == "unsure":
+            return "unsure"
+        if self.emp:
+            return "touched"
+        if PLAN.search(self.text) and not self.share:
+            return "hopeful"
+        return "open" if self.trust >= 60 else "early" if self.trust < 45 else "settled"
+
+    @property
     def scripted(self) -> str:
         """The deterministic reply, used in scripted mode and as a reference."""
         if self.kind != "facts":
@@ -251,6 +279,10 @@ class Patient:
             hits = [f for f in c.facts if f.asked_by(t, st)]
             if len(hits) > 1:
                 hits = [f for f in hits if f.id != "complaint"]
+            # "problem" or "wrong" in passing, or "any other problems?", is not asking for the main complaint again
+            if (st.get("complaint") == "told" and [f.id for f in hits] == ["complaint"]
+                    and (OTHER.search(t) or not (t.endswith("?") or OPEN.search(t)))):
+                hits = []
             fresh = [f for f in hits if st.get(f.id) != "told"]
             hits = fresh[:2] if fresh else hits[:1]
             for f in hits:
@@ -273,7 +305,9 @@ class Patient:
                     notes.append(f"Not ready to be honest about {f.topic.lower()}.")
             if not hits:
                 fall = c.lines.get("fall") or DEFAULT_LINES["fall"]
-                if INTRO.search(t):                  # an introduction deserves a hello, not "what do you mean?"
+                if REDIRECT.search(t):
+                    kind, line = "hello", c.lines.get("cut") or ("Fine. What?" if c.judge else "Oh. Sure, go ahead.")
+                elif INTRO.search(t):                # an introduction deserves a hello, not "what do you mean?"
                     kind, line = "hello", c.lines["hello"]
                 elif judge and c.lines.get("judge"):
                     kind, line = "none", c.lines["judge"]
